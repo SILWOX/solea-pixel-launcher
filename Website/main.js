@@ -28,37 +28,6 @@ const CONFIG = {
   },
 }
 
-const GITHUB_API_HEADERS = {
-  Accept: 'application/vnd.github+json',
-  'X-GitHub-Api-Version': '2022-11-28',
-}
-
-/** Merge `/releases` + `/releases/latest` (list alone can miss a brand-new Latest tag). */
-async function fetchGithubReleaseCandidates() {
-  const [listRes, latestRes] = await Promise.all([
-    fetch(CONFIG.apiReleases, { headers: GITHUB_API_HEADERS, cache: 'no-store' }),
-    fetch(CONFIG.apiLatestRelease, { headers: GITHUB_API_HEADERS, cache: 'no-store' }),
-  ])
-
-  const byTag = new Map()
-  if (listRes.ok) {
-    const list = await listRes.json()
-    if (Array.isArray(list)) {
-      for (const r of list) {
-        if (r?.tag_name) byTag.set(r.tag_name, r)
-      }
-    }
-  }
-  if (latestRes.ok) {
-    const latest = await latestRes.json()
-    if (latest?.tag_name) byTag.set(latest.tag_name, latest)
-  }
-
-  return [...byTag.values()]
-    .filter((r) => r && !r.draft && !r.prerelease)
-    .sort((a, b) => compareSemverDesc(a.tag_name, b.tag_name))
-}
-
 let activeSectionId = 'hub'
 
 const TYPEWRITER_WORDS = [
@@ -344,37 +313,27 @@ async function loadLatestRelease() {
   }
 
   try {
-    const releases = await fetchGithubReleaseCandidates()
-    if (!releases.length) {
+    const api = window.SoleaGithubReleases
+    if (!api?.resolveDownloads) {
       applyFallbackDirect()
       return
     }
 
-    let winAsset = null
-    let winTag = ''
-    let macAsset = null
-    for (const r of releases) {
-      if (!winAsset) {
-        const a = pickWindowsSetupAsset(r.assets)
-        if (a?.browser_download_url) {
-          winAsset = a
-          winTag = r.tag_name
-        }
-      }
-      if (!macAsset) {
-        const a = pickMacDmgAsset(r.assets)
-        if (a?.browser_download_url) macAsset = a
-      }
-      if (winAsset && macAsset) break
-    }
+    const resolved = await api.resolveDownloads({
+      fallbackVersion: CONFIG.fallback.version,
+    })
+    const winAsset = resolved.winAsset
+    const macAsset = resolved.macAsset
 
     if (!winAsset && !macAsset) {
       applyFallbackDirect()
       return
     }
 
-    const version = normalizeVersion(winTag || releases[0]?.tag_name)
-    cachedReleaseVersion = version || CONFIG.fallback.version
+    cachedReleaseVersion =
+      resolved.winVersion ||
+      api.normalizeVersion(resolved.releases[0]?.tag_name) ||
+      CONFIG.fallback.version
     releaseFetchResolved = true
     window.clearTimeout(slowTimer)
 
