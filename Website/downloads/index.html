@@ -6,7 +6,7 @@
     <title>Téléchargements — SOLEA PIXEL</title>
     <meta
       name="description"
-      content="Téléchargez le launcher SOLEA PIXEL pour Windows (installateur NSIS) et macOS (DMG). Builds officiels depuis GitHub, gratuits, pensés pour les modpacks Modrinth."
+      content="Téléchargez le launcher SOLEA PIXEL pour Windows (installateur NSIS) et macOS (DMG). Builds officiels, téléchargement direct, gratuits, pensés pour les modpacks Modrinth."
     />
     <link rel="canonical" href="https://soleapixel.com/downloads/" />
     <link rel="icon" type="image/png" href="/assets/logo.png" sizes="32x32" />
@@ -17,14 +17,14 @@
     <meta property="og:title" content="Téléchargements — SOLEA PIXEL" />
     <meta
       property="og:description"
-      content="Installateur Windows et DMG macOS du launcher Solea Pixel. Téléchargement officiel gratuit."
+      content="Installateur Windows et DMG macOS du launcher Solea Pixel. Téléchargement officiel direct."
     />
     <meta property="og:image" content="https://soleapixel.com/assets/logo.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Téléchargements — SOLEA PIXEL" />
     <meta
       name="twitter:description"
-      content="Installateur Windows et DMG macOS du launcher Solea Pixel. Téléchargement officiel gratuit."
+      content="Installateur Windows et DMG macOS du launcher Solea Pixel. Téléchargement officiel direct."
     />
     <meta name="twitter:image" content="https://soleapixel.com/assets/logo.png" />
     <script type="application/ld+json">
@@ -51,7 +51,8 @@
               "priceCurrency": "EUR"
             },
             "url": "https://soleapixel.com/downloads/",
-            "downloadUrl": "https://github.com/SILWOX/solea-pixel-launcher/releases/latest",
+            "downloadUrl": "https://github.com/SILWOX/solea-pixel-launcher/releases/download/v26.5.1/Solea-Pixel-Setup-26.5.1.exe",
+            "softwareVersion": "26.5.1",
             "publisher": {
               "@type": "Organization",
               "name": "SOLEA PIXEL",
@@ -114,18 +115,30 @@
       <p class="seo-eyebrow">Stable</p>
       <h1>Téléchargements</h1>
       <p class="seo-lead">
-        Récupère le launcher officiel SOLEA PIXEL. Builds Windows (NSIS) et macOS (DMG) publiés sur
-        GitHub — gratuit, sans boutique tierce.
+        Récupère le launcher officiel SOLEA PIXEL. Les boutons ci-dessous téléchargent le fichier
+        installateur <strong>directement</strong> (pas de page GitHub).
+      </p>
+      <p class="seo-lead" id="seo-dl-version" style="opacity: 0.85; margin-top: -0.5rem">
+        Dernière version Windows : <strong>26.5.1</strong>
       </p>
 
       <div class="seo-actions">
         <a
+          id="seo-btn-win"
           class="seo-btn-primary"
-          href="https://github.com/SILWOX/solea-pixel-launcher/releases/latest"
+          href="https://github.com/SILWOX/solea-pixel-launcher/releases/download/v26.5.1/Solea-Pixel-Setup-26.5.1.exe"
+          download="Solea-Pixel-Setup-26.5.1.exe"
           rel="noopener noreferrer"
-          >Ouvrir la dernière release GitHub</a
+          >Télécharger l’installateur Windows</a
         >
-        <a class="seo-btn-line" href="/#downloads">Voir les options sur l’accueil</a>
+        <a
+          id="seo-btn-mac"
+          class="seo-btn-line"
+          href="https://github.com/SILWOX/solea-pixel-launcher/releases/download/v26.5.0/Solea-Pixel-26.5.0-mac-arm64.dmg"
+          download="Solea-Pixel-mac-arm64.dmg"
+          rel="noopener noreferrer"
+          >Télécharger le DMG macOS</a
+        >
       </div>
 
       <article class="seo-card">
@@ -134,7 +147,7 @@
       </article>
       <article class="seo-card">
         <h2>macOS</h2>
-        <p>DMG arm64 (Apple Silicon) en priorité ; x64 quand publié sur la même release.</p>
+        <p>DMG arm64 (Apple Silicon) en priorité ; x64 quand publié.</p>
       </article>
       <article class="seo-card">
         <h2>Linux</h2>
@@ -163,5 +176,97 @@
         <a href="https://discord.gg/DCHQMzTAa8" rel="noopener noreferrer">Discord</a>
       </nav>
     </footer>
+
+    <script>
+      ;(async function () {
+        const winBtn = document.getElementById('seo-btn-win')
+        const macBtn = document.getElementById('seo-btn-mac')
+        const verEl = document.getElementById('seo-dl-version')
+        const FALLBACK_WIN =
+          'https://github.com/SILWOX/solea-pixel-launcher/releases/download/v26.5.1/Solea-Pixel-Setup-26.5.1.exe'
+        const FALLBACK_MAC =
+          'https://github.com/SILWOX/solea-pixel-launcher/releases/download/v26.5.0/Solea-Pixel-26.5.0-mac-arm64.dmg'
+        const pickWin = (assets) =>
+          (assets || []).find(
+            (a) =>
+              /\.exe$/i.test(a.name) &&
+              (/setup/i.test(a.name) || /Solea-Pixel-Setup/i.test(a.name)),
+          )
+        const pickMac = (assets) => {
+          const dmgs = (assets || []).filter((a) => /\.dmg$/i.test(a.name) && !/\.blockmap$/i.test(a.name))
+          return (
+            dmgs.find((a) => /arm64/i.test(a.name)) ||
+            dmgs.find((a) => /x64|intel|amd64/i.test(a.name)) ||
+            dmgs[0]
+          )
+        }
+        const parts = (tag) => {
+          const m = String(tag || '')
+            .replace(/^v/i, '')
+            .match(/^(\d+)\.(\d+)(?:\.(\d+))?/)
+          return m ? [Number(m[1]), Number(m[2]), Number(m[3] || 0)] : null
+        }
+        const cmp = (a, b) => {
+          const pa = parts(a.tag_name)
+          const pb = parts(b.tag_name)
+          if (!pa || !pb) return 0
+          for (let i = 0; i < 3; i++) if (pa[i] !== pb[i]) return pb[i] - pa[i]
+          return 0
+        }
+        try {
+          const res = await fetch(
+            'https://api.github.com/repos/SILWOX/solea-pixel-launcher/releases?per_page=20',
+            {
+              headers: {
+                Accept: 'application/vnd.github+json',
+                'X-GitHub-Api-Version': '2022-11-28',
+              },
+              cache: 'no-store',
+            },
+          )
+          if (!res.ok) return
+          const list = (await res.json())
+            .filter((r) => r && !r.draft && !r.prerelease)
+            .sort(cmp)
+          let win
+          let mac
+          let winTag = ''
+          for (const r of list) {
+            if (!win) {
+              const a = pickWin(r.assets)
+              if (a?.browser_download_url) {
+                win = a
+                winTag = r.tag_name
+              }
+            }
+            if (!mac) {
+              const a = pickMac(r.assets)
+              if (a?.browser_download_url) mac = a
+            }
+            if (win && mac) break
+          }
+          if (win?.browser_download_url && winBtn) {
+            winBtn.href = win.browser_download_url
+            winBtn.setAttribute('download', win.name || 'Solea-Pixel-Setup.exe')
+          } else if (winBtn) {
+            winBtn.href = FALLBACK_WIN
+          }
+          if (mac?.browser_download_url && macBtn) {
+            macBtn.href = mac.browser_download_url
+            macBtn.setAttribute('download', mac.name || 'Solea-Pixel-mac.dmg')
+          } else if (macBtn) {
+            macBtn.href = FALLBACK_MAC
+          }
+          if (verEl && winTag) {
+            verEl.innerHTML =
+              'Dernière version Windows : <strong>' +
+              String(winTag).replace(/^v/i, '') +
+              '</strong>'
+          }
+        } catch {
+          /* keep hardcoded direct links */
+        }
+      })()
+    </script>
   </body>
 </html>

@@ -103,7 +103,7 @@
       'downloads.tag': 'Get',
       'downloads.title': 'Downloads',
       'downloads.lead':
-        'Stable channel: **Windows** (NSIS + portable) and **macOS** DMG (arm64 preferred, x64 when published) from the same GitHub `latest` release.',
+        'Stable channel: **Windows** (NSIS installer) and **macOS** DMG (arm64 preferred). Buttons download the installer file directly — no GitHub page redirect.',
       'downloads.stable': 'Stable',
       'downloads.beta': 'Beta',
       'downloads.betaSoon': 'No separate beta channel yet — stay tuned on Discord.',
@@ -189,7 +189,7 @@
       'engage.discord': 'Join Discord',
       'engage.discordSub': 'Community & support',
       'engage.bug': 'Report a bug',
-      'engage.bugSub': 'GitHub Issues',
+      'engage.bugSub': 'On Discord',
       'legal.title': 'Legal & privacy',
       'legal.mentionsTitle': 'Publisher',
       'legal.mentionsBody':
@@ -682,7 +682,7 @@
       'downloads.tag': 'Téléchargements',
       'downloads.title': 'Téléchargements',
       'downloads.lead':
-        'Chaîne stable : **Windows** (NSIS + portable) et **macOS** (DMG arm64 en priorité, x64 sur la release GitHub si publié), depuis le même `latest`.',
+        'Chaîne stable : **Windows** (installateur NSIS) et **macOS** (DMG arm64 en priorité). Les boutons téléchargent le fichier directement — sans passer par la page GitHub.',
       'downloads.stable': 'Stable',
       'downloads.beta': 'Bêta',
       'downloads.betaSoon': 'Pas encore de canal bêta séparé — suivez les annonces sur Discord.',
@@ -769,7 +769,7 @@
       'engage.discord': 'Rejoindre Discord',
       'engage.discordSub': 'Communauté & aide',
       'engage.bug': 'Signaler un bug',
-      'engage.bugSub': 'GitHub Issues',
+      'engage.bugSub': 'Sur Discord',
       'legal.title': 'Mentions & confidentialité',
       'legal.mentionsTitle': 'Éditeur / projet',
       'legal.mentionsBody':

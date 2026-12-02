@@ -1,14 +1,26 @@
 /**
  * Solea Pixel — site vitrine (releases GitHub, scroll plein écran, machine à écrire).
+ *
+ * Note : l’endpoint GitHub `/releases/latest` suit la date de publication, pas le semver.
+ * Une rebuild mac sur un ancien tag peut donc « voler » latest. On lit la liste et on
+ * choisit la meilleure release (semver) qui contient vraiment le Setup Windows / DMG.
  */
 const CONFIG = {
   owner: 'SILWOX',
   repo: 'solea-pixel-launcher',
-  get apiLatest() {
-    return `https://api.github.com/repos/${this.owner}/${this.repo}/releases/latest`
+  get apiReleases() {
+    return `https://api.github.com/repos/${this.owner}/${this.repo}/releases?per_page=20`
   },
   get releasesLatestUrl() {
     return `https://github.com/${this.owner}/${this.repo}/releases/latest`
+  },
+  /** Fallback si l’API GitHub est indisponible (téléchargement direct, pas la page HTML). */
+  fallback: {
+    version: '26.5.1',
+    winSetup:
+      'https://github.com/SILWOX/solea-pixel-launcher/releases/download/v26.5.1/Solea-Pixel-Setup-26.5.1.exe',
+    macDmg:
+      'https://github.com/SILWOX/solea-pixel-launcher/releases/download/v26.5.0/Solea-Pixel-26.5.0-mac-arm64.dmg',
   },
 }
 
@@ -35,14 +47,16 @@ function pickWindowsSetupAsset(assets) {
       (/setup/i.test(a.name) || /Solea-Pixel-Setup/i.test(a.name)),
   )
   if (setup) return setup
-  const anyExe = assets.find((a) => /\.exe$/i.test(a.name))
+  const anyExe = assets.find(
+    (a) => /\.exe$/i.test(a.name) && !/\.blockmap$/i.test(a.name) && !/portable/i.test(a.name),
+  )
   return anyExe ?? null
 }
 
 /** DMG macOS depuis la release GitHub (préfère arm64 Apple Silicon, puis x64). */
 function pickMacDmgAsset(assets) {
   if (!assets?.length) return null
-  const dmgs = assets.filter((a) => /\.dmg$/i.test(a.name))
+  const dmgs = assets.filter((a) => /\.dmg$/i.test(a.name) && !/\.blockmap$/i.test(a.name))
   if (!dmgs.length) return null
   return (
     dmgs.find((a) => /arm64/i.test(a.name)) ||
@@ -54,7 +68,35 @@ function pickMacDmgAsset(assets) {
 
 function normalizeVersion(tag) {
   if (!tag) return ''
-  return tag.replace(/^v/i, '')
+  return String(tag).replace(/^v/i, '')
+}
+
+function parseSemverParts(tag) {
+  const v = normalizeVersion(tag)
+  const m = v.match(/^(\d+)\.(\d+)(?:\.(\d+))?/)
+  if (!m) return null
+  return [Number(m[1]), Number(m[2]), Number(m[3] || 0)]
+}
+
+function compareSemverDesc(tagA, tagB) {
+  const a = parseSemverParts(tagA)
+  const b = parseSemverParts(tagB)
+  if (!a && !b) return 0
+  if (!a) return 1
+  if (!b) return -1
+  for (let i = 0; i < 3; i += 1) {
+    if (a[i] !== b[i]) return b[i] - a[i]
+  }
+  return 0
+}
+
+function setDownloadAnchor(el, url, fileName) {
+  if (!el || !url) return
+  el.href = url
+  el.setAttribute('download', fileName || '')
+  el.rel = 'noopener noreferrer'
+  // Ne jamais laisser target=_blank : on veut un téléchargement, pas un onglet GitHub.
+  el.removeAttribute('target')
 }
 
 function escapeHtml(s) {
@@ -252,52 +294,92 @@ async function loadLatestRelease() {
     versionEl.textContent = window.SoleaI18n.t('hub.versionSlow')
   }, 1600)
 
-  const fallback = () => {
+  const applyFallbackDirect = () => {
     window.clearTimeout(slowTimer)
     releaseFetchResolved = true
-    cachedReleaseVersion = ''
-    const btnMac = document.getElementById('btn-download-mac')
-    if (btn) btn.href = CONFIG.releasesLatestUrl
-    if (btnMac) btnMac.href = CONFIG.releasesLatestUrl
-    if (versionEl) {
-      versionEl.classList.remove('hub__version--pending', 'hub__version--slow')
-      versionEl.textContent = t('hub.versionFallback')
+    cachedReleaseVersion = CONFIG.fallback.version
+    setDownloadAnchor(btn, CONFIG.fallback.winSetup, 'Solea-Pixel-Setup-26.5.1.exe')
+    setDownloadAnchor(btnMac, CONFIG.fallback.macDmg, 'Solea-Pixel-mac.dmg')
+    if (btnMac) {
+      btnMac.removeAttribute('aria-disabled')
+      btnMac.classList.remove('dl-card__btn--disabled')
     }
-    if (statVersion) statVersion.textContent = '—'
+    applyHubVersionLine()
+    if (statVersion) statVersion.textContent = CONFIG.fallback.version
   }
 
   try {
-    const res = await fetch(CONFIG.apiLatest, {
-      headers: { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
+    const res = await fetch(CONFIG.apiReleases, {
+      headers: {
+        Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+      },
+      cache: 'no-store',
     })
     if (!res.ok) {
-      fallback()
+      applyFallbackDirect()
       return
     }
-    const data = await res.json()
-    const assets = data.assets ?? []
-    const asset = pickWindowsSetupAsset(assets)
-    const macDmg = pickMacDmgAsset(assets)
-    const version = normalizeVersion(data.tag_name)
-    cachedReleaseVersion = version || '—'
+    const list = await res.json()
+    if (!Array.isArray(list) || list.length === 0) {
+      applyFallbackDirect()
+      return
+    }
+
+    const releases = list
+      .filter((r) => r && !r.draft && !r.prerelease)
+      .sort((a, b) => compareSemverDesc(a.tag_name, b.tag_name))
+
+    let winAsset = null
+    let winTag = ''
+    let macAsset = null
+    for (const r of releases) {
+      if (!winAsset) {
+        const a = pickWindowsSetupAsset(r.assets)
+        if (a?.browser_download_url) {
+          winAsset = a
+          winTag = r.tag_name
+        }
+      }
+      if (!macAsset) {
+        const a = pickMacDmgAsset(r.assets)
+        if (a?.browser_download_url) macAsset = a
+      }
+      if (winAsset && macAsset) break
+    }
+
+    if (!winAsset && !macAsset) {
+      applyFallbackDirect()
+      return
+    }
+
+    const version = normalizeVersion(winTag || releases[0]?.tag_name)
+    cachedReleaseVersion = version || CONFIG.fallback.version
     releaseFetchResolved = true
     window.clearTimeout(slowTimer)
 
-    if (asset?.browser_download_url && btn) btn.href = asset.browser_download_url
-    else if (btn) btn.href = CONFIG.releasesLatestUrl
+    if (winAsset?.browser_download_url) {
+      setDownloadAnchor(btn, winAsset.browser_download_url, winAsset.name)
+    } else {
+      setDownloadAnchor(btn, CONFIG.fallback.winSetup, 'Solea-Pixel-Setup-26.5.1.exe')
+    }
 
-    if (macDmg?.browser_download_url && btnMac) {
-      btnMac.href = macDmg.browser_download_url
+    if (macAsset?.browser_download_url) {
+      setDownloadAnchor(btnMac, macAsset.browser_download_url, macAsset.name)
+      if (btnMac) {
+        btnMac.removeAttribute('aria-disabled')
+        btnMac.classList.remove('dl-card__btn--disabled')
+      }
+    } else if (btnMac) {
+      setDownloadAnchor(btnMac, CONFIG.fallback.macDmg, 'Solea-Pixel-mac.dmg')
       btnMac.removeAttribute('aria-disabled')
       btnMac.classList.remove('dl-card__btn--disabled')
-    } else if (btnMac) {
-      btnMac.href = CONFIG.releasesLatestUrl
     }
 
     applyHubVersionLine()
-    if (statVersion) statVersion.textContent = version || '—'
+    if (statVersion) statVersion.textContent = cachedReleaseVersion || '—'
   } catch {
-    fallback()
+    applyFallbackDirect()
   }
 }
 
