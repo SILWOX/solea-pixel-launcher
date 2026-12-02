@@ -13,6 +13,27 @@ export type LauncherChangelogEntry = {
 
 export const LAUNCHER_CHANGELOG: LauncherChangelogEntry[] = [
   {
+    version: '26.5.3',
+    date: '2026-12-02',
+    fixed: [
+      '**Modpack update:** also syncs pack **config** and other overrides (`overrides/` + `client-overrides/`), not just mods from the Modrinth index.',
+      '**Modpack update:** preserves player data — **saves**, **shaderpacks**, **resourcepacks**, and **options.txt** (plus OptiFine / Iris option files) are not overwritten.'
+    ],
+    changed: [
+      '**Release branding:** footer and Home & news badge show **26.5.3 | Release** (package **26.5.3**).'
+    ]
+  },
+  {
+    version: '26.5.2',
+    date: '2026-12-02',
+    fixed: [
+      '**Auto-update:** no longer fails when GitHub’s “latest” release is a mac-only rebuild missing `latest.yml` — publish **26.5.2** as the Latest Windows release with `latest.yml` + Setup exe.'
+    ],
+    changed: [
+      '**Release branding:** footer and Home & news badge show **26.5.2 | Release** (package **26.5.2**).'
+    ]
+  },
+  {
     version: '26.5.1',
     date: '2026-12-02',
     changed: [

@@ -346,6 +346,79 @@ export type InstallProgress = {
   vanillaDone?: boolean
 }
 
+/** User data kept on modpack *update* (not first install). Pack overrides still apply elsewhere (config/, kubejs/, defaultconfigs/, …). */
+const UPDATE_PRESERVE_OPTION_FILES = new Set([
+  'options.txt',
+  'optionsof.txt',
+  'optionsshaders.txt'
+])
+const UPDATE_PRESERVE_DIR_PREFIXES = [
+  'saves/',
+  'shaderpacks/',
+  'shaders/',
+  'resourcepacks/',
+  'texturepacks/'
+] as const
+
+function normalizeMrpackRelPath(rel: string): string {
+  return rel.replace(/\\/g, '/').replace(/^\/+/, '')
+}
+
+/** True when an override path must not overwrite the player’s local files during an update. */
+export function shouldPreserveUserPathOnModpackUpdate(rel: string): boolean {
+  const n = normalizeMrpackRelPath(rel).toLowerCase()
+  if (!n || n.split('/').includes('..')) return true
+  if (UPDATE_PRESERVE_OPTION_FILES.has(n)) return true
+  return UPDATE_PRESERVE_DIR_PREFIXES.some(
+    (p) => n === p.slice(0, -1) || n.startsWith(p)
+  )
+}
+
+function overridePrefixesForProfile(installProfile: 'client' | 'server'): string[] {
+  // Modrinth mrpack: shared overrides/ + side-specific client-overrides/ | server-overrides/
+  if (installProfile === 'server') return ['overrides/', 'server-overrides/']
+  return ['overrides/', 'client-overrides/']
+}
+
+function applyMrpackOverrides(options: {
+  zip: AdmZip
+  instanceRoot: string
+  installProfile: 'client' | 'server'
+  isUpdate: boolean
+  onProgress?: (p: InstallProgress) => void
+}): number {
+  const { zip, instanceRoot, installProfile, isUpdate, onProgress } = options
+  const prefixes = overridePrefixesForProfile(installProfile)
+  const entries = zip.getEntries().filter((e) => {
+    if (e.isDirectory) return false
+    const name = normalizeMrpackRelPath(e.entryName)
+    return prefixes.some((p) => name.startsWith(p))
+  })
+
+  let written = 0
+  const total = entries.length
+  for (const e of entries) {
+    const name = normalizeMrpackRelPath(e.entryName)
+    const prefix = prefixes.find((p) => name.startsWith(p))!
+    const rel = name.slice(prefix.length)
+    const normRel = normalizeMrpackRelPath(rel)
+    if (!normRel || normRel.split('/').includes('..')) continue
+    if (isUpdate && shouldPreserveUserPathOnModpackUpdate(normRel)) continue
+
+    const out = join(instanceRoot, normRel.split('/').join(sep))
+    mkdirSync(dirname(out), { recursive: true })
+    writeFileSync(out, e.getData())
+    written++
+    onProgress?.({
+      phase: 'overrides',
+      current: written,
+      total: Math.max(total, 1),
+      detail: normRel
+    })
+  }
+  return written
+}
+
 export async function installMrpackFromModrinth(options: {
   projectSlug: string
   gameVersion: string
@@ -382,6 +455,9 @@ export async function installMrpackFromModrinth(options: {
   if (!index.files?.length) throw new Error('Index du pack vide.')
 
   mkdirSync(instanceRoot, { recursive: true })
+  const isUpdate =
+    existsSync(join(instanceRoot, '.solea-installed.json')) ||
+    existsSync(join(instanceRoot, '.solea-integrity.json'))
 
   let toInstall =
     installProfile === 'server'
@@ -399,6 +475,8 @@ export async function installMrpackFromModrinth(options: {
     for (const old of previousLock.files) {
       const rel = old.path.replace(/\\/g, '/')
       if (nextPaths.has(rel.toLowerCase())) continue
+      // Never delete preserved user paths even if they were wrongly locked once.
+      if (shouldPreserveUserPathOnModpackUpdate(rel)) continue
       const abs = join(instanceRoot, rel.split('/').join(sep))
       try {
         rmSync(abs, { force: true })
@@ -413,6 +491,18 @@ export async function installMrpackFromModrinth(options: {
     const sha512 = f.hashes?.sha512
     if (!sha512 || !f.downloads?.[0]) {
       throw new Error(`Entrée invalide dans le pack: ${f.path}`)
+    }
+    const relNorm = normalizeMrpackRelPath(f.path)
+    // Index files under user-data folders must not be force-synced on update.
+    if (isUpdate && shouldPreserveUserPathOnModpackUpdate(relNorm)) {
+      completed++
+      onProgress?.({
+        phase: 'files',
+        current: completed,
+        total,
+        detail: f.path
+      })
+      return
     }
     const rel = f.path.replace(/\//g, sep)
     const dest = join(instanceRoot, rel)
@@ -431,16 +521,14 @@ export async function installMrpackFromModrinth(options: {
     })
   })
 
-  const overridesPrefix = 'overrides/'
-  for (const e of zip.getEntries()) {
-    if (e.isDirectory) continue
-    const name = e.entryName.replace(/\\/g, '/')
-    if (!name.startsWith(overridesPrefix)) continue
-    const rel = name.slice(overridesPrefix.length)
-    const out = join(instanceRoot, rel.split('/').join(sep))
-    mkdirSync(dirname(out), { recursive: true })
-    writeFileSync(out, e.getData())
-  }
+  onProgress?.({ phase: 'overrides', current: 0, total: 1, detail: 'Application des overrides…' })
+  applyMrpackOverrides({
+    zip,
+    instanceRoot,
+    installProfile,
+    isUpdate,
+    onProgress
+  })
 
   const lockFiles: { path: string; sha512: string }[] = []
   const modJarPaths: string[] = []

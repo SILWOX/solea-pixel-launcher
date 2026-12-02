@@ -55,6 +55,15 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npm run predist && npm run build && npx electron-builder --win --publish always
 
+      # electron-updater lit GitHub « Latest ». Une republish mac sur un vieux tag peut voler Latest
+      # sans latest.yml → 404. On force le tag Windows courant comme Latest.
+      - name: Mark this tag as GitHub Latest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
+          gh release edit $tag --repo "${{ github.repository }}" --latest
+
   release-macos:
     if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && (inputs.platform == 'both' || inputs.platform == 'macos-only'))
     runs-on: macos-latest
@@ -84,3 +93,17 @@ jobs:
           # Pas de certificat Apple sur CI : build non notarisé (Gatekeeper peut avertir).
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: npm run predist && npm run build && npx electron-builder --mac --publish always
+
+      # Si on régénère seulement mac sur un ancien tag, ne pas laisser ce tag devenir Latest.
+      - name: Restore Latest to newest release that has latest.yml
+        if: github.event_name == 'workflow_dispatch' && inputs.platform == 'macos-only'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG=$(gh api "repos/${{ github.repository }}/releases?per_page=30" \
+            --jq '[.[] | select(.draft==false and .prerelease==false) | select(any(.assets[]; .name=="latest.yml"))] | sort_by(.tag_name | ltrimstr("v") | split(".") | map(tonumber)) | reverse | .[0].tag_name')
+          if [ -n "$TAG" ] && [ "$TAG" != "null" ]; then
+            echo "Marking $TAG as Latest"
+            gh release edit "$TAG" --repo "${{ github.repository }}" --latest
+          fi

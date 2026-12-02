@@ -1,5 +1,17 @@
 /** Notes affichées dans « Nouveautés » — clé = version semver du package. */
 export const RELEASE_NOTES: Record<string, { en: string; fr: string }> = {
+  '26.5.3': {
+    en:
+      '**26.5.3 | Release** (package **26.5.3**): modpack updates now refresh **configs** and other pack overrides, while keeping **saves**, **shaders**, **resource packs**, and **options.txt** untouched.',
+    fr:
+      '**26.5.3 | Release** (paquet **26.5.3**) : les mises à jour de modpack rafraîchissent aussi les **configs** et overrides, tout en préservant **saves**, **shaders**, **resource packs** et **options.txt**.'
+  },
+  '26.5.2': {
+    en:
+      '**26.5.2 | Release** (package **26.5.2**): fixes GitHub auto-update when `latest` pointed at a mac-only release without `latest.yml`; site download buttons use direct installer URLs and semver-aware release picking.',
+    fr:
+      '**26.5.2 | Release** (paquet **26.5.2**) : corrige l’auto-update GitHub quand `latest` pointait une release mac sans `latest.yml` ; téléchargements site en URL directe + choix de release par semver.'
+  },
   '26.5.1': {
     en:
       '**26.5.1 | Release** (package **26.5.1**): Discord invite **discord.gg/DCHQMzTAa8**; Home shows **release notes only**; **Report a problem** opens Discord; footer polish + GPU stability; Better MC blurb synced with Modrinth.',

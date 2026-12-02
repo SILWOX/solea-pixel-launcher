@@ -51,8 +51,8 @@
               "priceCurrency": "EUR"
             },
             "url": "https://soleapixel.com/downloads/",
-            "downloadUrl": "https://github.com/SILWOX/solea-pixel-launcher/releases/download/v26.5.1/Solea-Pixel-Setup-26.5.1.exe",
-            "softwareVersion": "26.5.1",
+            "downloadUrl": "https://github.com/SILWOX/solea-pixel-launcher/releases/download/v26.5.3/Solea-Pixel-Setup-26.5.3.exe",
+            "softwareVersion": "26.5.3",
             "publisher": {
               "@type": "Organization",
               "name": "SOLEA PIXEL",
@@ -119,15 +119,15 @@
         installateur <strong>directement</strong> (pas de page GitHub).
       </p>
       <p class="seo-lead" id="seo-dl-version" style="opacity: 0.85; margin-top: -0.5rem">
-        Dernière version Windows : <strong>26.5.1</strong>
+        Dernière version Windows : <strong>26.5.3</strong>
       </p>
 
       <div class="seo-actions">
         <a
           id="seo-btn-win"
           class="seo-btn-primary"
-          href="https://github.com/SILWOX/solea-pixel-launcher/releases/download/v26.5.1/Solea-Pixel-Setup-26.5.1.exe"
-          download="Solea-Pixel-Setup-26.5.1.exe"
+          href="https://github.com/SILWOX/solea-pixel-launcher/releases/download/v26.5.3/Solea-Pixel-Setup-26.5.3.exe"
+          download="Solea-Pixel-Setup-26.5.3.exe"
           rel="noopener noreferrer"
           >Télécharger l’installateur Windows</a
         >
@@ -183,7 +183,7 @@
         const macBtn = document.getElementById('seo-btn-mac')
         const verEl = document.getElementById('seo-dl-version')
         const FALLBACK_WIN =
-          'https://github.com/SILWOX/solea-pixel-launcher/releases/download/v26.5.1/Solea-Pixel-Setup-26.5.1.exe'
+          'https://github.com/SILWOX/solea-pixel-launcher/releases/download/v26.5.3/Solea-Pixel-Setup-26.5.3.exe'
         const FALLBACK_MAC =
           'https://github.com/SILWOX/solea-pixel-launcher/releases/download/v26.5.0/Solea-Pixel-26.5.0-mac-arm64.dmg'
         const pickWin = (assets) =>
@@ -214,20 +214,35 @@
           return 0
         }
         try {
-          const res = await fetch(
-            'https://api.github.com/repos/SILWOX/solea-pixel-launcher/releases?per_page=20',
-            {
-              headers: {
-                Accept: 'application/vnd.github+json',
-                'X-GitHub-Api-Version': '2022-11-28',
-              },
-              cache: 'no-store',
-            },
-          )
-          if (!res.ok) return
-          const list = (await res.json())
+          const headers = {
+            Accept: 'application/vnd.github+json',
+            'X-GitHub-Api-Version': '2022-11-28',
+          }
+          const [listRes, latestRes] = await Promise.all([
+            fetch(
+              'https://api.github.com/repos/SILWOX/solea-pixel-launcher/releases?per_page=30',
+              { headers, cache: 'no-store' },
+            ),
+            fetch(
+              'https://api.github.com/repos/SILWOX/solea-pixel-launcher/releases/latest',
+              { headers, cache: 'no-store' },
+            ),
+          ])
+          const byTag = new Map()
+          if (listRes.ok) {
+            const raw = await listRes.json()
+            if (Array.isArray(raw)) {
+              for (const r of raw) if (r?.tag_name) byTag.set(r.tag_name, r)
+            }
+          }
+          if (latestRes.ok) {
+            const latest = await latestRes.json()
+            if (latest?.tag_name) byTag.set(latest.tag_name, latest)
+          }
+          const list = [...byTag.values()]
             .filter((r) => r && !r.draft && !r.prerelease)
             .sort(cmp)
+          if (!list.length) return
           let win
           let mac
           let winTag = ''

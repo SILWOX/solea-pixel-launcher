@@ -43,7 +43,13 @@ export function setupAutoUpdater(mainWindow: BrowserWindow | null, channel: 'sta
     wc?.send('updater:downloaded')
   })
   autoUpdater.on('error', (err) => {
-    wc?.send('updater:error', err.message)
+    const raw = err?.message ? String(err.message) : 'Update check failed'
+    // GitHub « latest » parfois une rebuild mac sans latest.yml → 404 illisible pour l’utilisateur.
+    const missingYml = /cannot find [`']?latest\.yml[`']?/i.test(raw) || /latest\.yml.*404/i.test(raw)
+    const msg = missingYml
+      ? 'Update feed incomplete on GitHub Latest (missing latest.yml). Publish the newest Windows release as Latest, or try again later.'
+      : raw
+    wc?.send('updater:error', msg)
   })
 
   setTimeout(() => {

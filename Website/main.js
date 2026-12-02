@@ -1,27 +1,62 @@
 /**
  * Solea Pixel — site vitrine (releases GitHub, scroll plein écran, machine à écrire).
  *
- * Note : l’endpoint GitHub `/releases/latest` suit la date de publication, pas le semver.
- * Une rebuild mac sur un ancien tag peut donc « voler » latest. On lit la liste et on
- * choisit la meilleure release (semver) qui contient vraiment le Setup Windows / DMG.
+ * GitHub quirks:
+ * - `/releases/latest` follows the “Latest” flag (not always highest semver).
+ * - `/releases` list can lag and omit a just-published release while `/latest` already has it.
+ * We merge both, then pick the best semver that actually ships Windows Setup / mac DMG.
  */
 const CONFIG = {
   owner: 'SILWOX',
   repo: 'solea-pixel-launcher',
   get apiReleases() {
-    return `https://api.github.com/repos/${this.owner}/${this.repo}/releases?per_page=20`
+    return `https://api.github.com/repos/${this.owner}/${this.repo}/releases?per_page=30`
+  },
+  get apiLatestRelease() {
+    return `https://api.github.com/repos/${this.owner}/${this.repo}/releases/latest`
   },
   get releasesLatestUrl() {
     return `https://github.com/${this.owner}/${this.repo}/releases/latest`
   },
   /** Fallback si l’API GitHub est indisponible (téléchargement direct, pas la page HTML). */
   fallback: {
-    version: '26.5.1',
+    version: '26.5.3',
     winSetup:
-      'https://github.com/SILWOX/solea-pixel-launcher/releases/download/v26.5.1/Solea-Pixel-Setup-26.5.1.exe',
+      'https://github.com/SILWOX/solea-pixel-launcher/releases/download/v26.5.3/Solea-Pixel-Setup-26.5.3.exe',
     macDmg:
       'https://github.com/SILWOX/solea-pixel-launcher/releases/download/v26.5.0/Solea-Pixel-26.5.0-mac-arm64.dmg',
   },
+}
+
+const GITHUB_API_HEADERS = {
+  Accept: 'application/vnd.github+json',
+  'X-GitHub-Api-Version': '2022-11-28',
+}
+
+/** Merge `/releases` + `/releases/latest` (list alone can miss a brand-new Latest tag). */
+async function fetchGithubReleaseCandidates() {
+  const [listRes, latestRes] = await Promise.all([
+    fetch(CONFIG.apiReleases, { headers: GITHUB_API_HEADERS, cache: 'no-store' }),
+    fetch(CONFIG.apiLatestRelease, { headers: GITHUB_API_HEADERS, cache: 'no-store' }),
+  ])
+
+  const byTag = new Map()
+  if (listRes.ok) {
+    const list = await listRes.json()
+    if (Array.isArray(list)) {
+      for (const r of list) {
+        if (r?.tag_name) byTag.set(r.tag_name, r)
+      }
+    }
+  }
+  if (latestRes.ok) {
+    const latest = await latestRes.json()
+    if (latest?.tag_name) byTag.set(latest.tag_name, latest)
+  }
+
+  return [...byTag.values()]
+    .filter((r) => r && !r.draft && !r.prerelease)
+    .sort((a, b) => compareSemverDesc(a.tag_name, b.tag_name))
 }
 
 let activeSectionId = 'hub'
@@ -298,7 +333,7 @@ async function loadLatestRelease() {
     window.clearTimeout(slowTimer)
     releaseFetchResolved = true
     cachedReleaseVersion = CONFIG.fallback.version
-    setDownloadAnchor(btn, CONFIG.fallback.winSetup, 'Solea-Pixel-Setup-26.5.1.exe')
+    setDownloadAnchor(btn, CONFIG.fallback.winSetup, 'Solea-Pixel-Setup-26.5.3.exe')
     setDownloadAnchor(btnMac, CONFIG.fallback.macDmg, 'Solea-Pixel-mac.dmg')
     if (btnMac) {
       btnMac.removeAttribute('aria-disabled')
@@ -309,26 +344,11 @@ async function loadLatestRelease() {
   }
 
   try {
-    const res = await fetch(CONFIG.apiReleases, {
-      headers: {
-        Accept: 'application/vnd.github+json',
-        'X-GitHub-Api-Version': '2022-11-28',
-      },
-      cache: 'no-store',
-    })
-    if (!res.ok) {
+    const releases = await fetchGithubReleaseCandidates()
+    if (!releases.length) {
       applyFallbackDirect()
       return
     }
-    const list = await res.json()
-    if (!Array.isArray(list) || list.length === 0) {
-      applyFallbackDirect()
-      return
-    }
-
-    const releases = list
-      .filter((r) => r && !r.draft && !r.prerelease)
-      .sort((a, b) => compareSemverDesc(a.tag_name, b.tag_name))
 
     let winAsset = null
     let winTag = ''
@@ -361,7 +381,7 @@ async function loadLatestRelease() {
     if (winAsset?.browser_download_url) {
       setDownloadAnchor(btn, winAsset.browser_download_url, winAsset.name)
     } else {
-      setDownloadAnchor(btn, CONFIG.fallback.winSetup, 'Solea-Pixel-Setup-26.5.1.exe')
+      setDownloadAnchor(btn, CONFIG.fallback.winSetup, 'Solea-Pixel-Setup-26.5.3.exe')
     }
 
     if (macAsset?.browser_download_url) {

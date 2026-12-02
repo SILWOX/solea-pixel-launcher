@@ -1,2 +1,2 @@
-/** Libellé affiché quand la version IPC n’est pas encore chargée (aligné sur package.json / notes de version). */
-export const LAUNCHER_VERSION_LABEL = '26.5.1 | Release'
+/** Affiché dans le pied de page et les crédits (peut différer légèrement du semver package). */
+export const LAUNCHER_VERSION_LABEL = '26.5.3 | Release'
