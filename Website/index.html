@@ -5,28 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="BIENVENUE : installez ici notre launcher et découvrez les fonctionnalités proposées par le launcher."
+      content="SOLEA PIXEL : launcher Minecraft gratuit pour installer nos modpacks via Modrinth. Téléchargement Windows & macOS, FAQ, licence SPL et communauté Discord."
     />
-    <title data-i18n="page.title">SOLEA PIXEL</title>
+    <title data-i18n="page.title">SOLEA PIXEL — Launcher Minecraft</title>
     <link rel="canonical" href="https://soleapixel.com/" />
     <link rel="icon" type="image/png" href="/assets/logo.png" sizes="32x32" />
     <link rel="icon" type="image/png" href="/assets/logo.png" sizes="48x48" />
     <link rel="apple-touch-icon" href="/assets/logo.png" />
     <meta name="application-name" content="SOLEA PIXEL" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta property="og:site_name" content="SOLEA PIXEL" />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:url" content="https://soleapixel.com/" />
-    <meta property="og:title" content="SOLEA PIXEL" />
+    <meta property="og:title" content="SOLEA PIXEL — Launcher Minecraft" />
     <meta
       property="og:description"
-      content="BIENVENUE : installez ici notre launcher et découvrez les fonctionnalités proposées par le launcher."
+      content="Launcher Minecraft gratuit Solea Pixel : modpacks Modrinth, téléchargements officiels, FAQ et Discord."
     />
     <meta property="og:image" content="https://soleapixel.com/assets/logo.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="SOLEA PIXEL" />
+    <meta name="twitter:title" content="SOLEA PIXEL — Launcher Minecraft" />
     <meta
       name="twitter:description"
-      content="BIENVENUE : installez ici notre launcher et découvrez les fonctionnalités proposées par le launcher."
+      content="Launcher Minecraft gratuit Solea Pixel : modpacks Modrinth, téléchargements officiels, FAQ et Discord."
     />
     <meta name="twitter:image" content="https://soleapixel.com/assets/logo.png" />
     <script type="application/ld+json">
@@ -35,54 +38,97 @@
         "@graph": [
           {
             "@type": "WebSite",
+            "@id": "https://soleapixel.com/#website",
             "name": "SOLEA PIXEL",
+            "alternateName": "Solea Pixel Launcher",
             "url": "https://soleapixel.com/",
-            "description": "BIENVENUE : installez ici notre launcher et découvrez les fonctionnalités proposées par le launcher.",
+            "description": "Launcher Minecraft gratuit pour installer les modpacks SOLEA PIXEL via Modrinth.",
             "inLanguage": ["fr", "en"],
-            "publisher": {
-              "@type": "Organization",
-              "name": "SOLEA PIXEL",
-              "url": "https://soleapixel.com/"
-            }
+            "publisher": { "@id": "https://soleapixel.com/#organization" }
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://soleapixel.com/#organization",
+            "name": "SOLEA PIXEL",
+            "alternateName": "SOLEA PIXEL STUDIO",
+            "url": "https://soleapixel.com/",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://soleapixel.com/assets/logo.png"
+            },
+            "sameAs": [
+              "https://discord.gg/DCHQMzTAa8",
+              "https://modrinth.com/organization/soleapixel",
+              "https://github.com/SILWOX/solea-pixel-launcher"
+            ]
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://soleapixel.com/#launcher",
+            "name": "SOLEA PIXEL Launcher",
+            "applicationCategory": "GameApplication",
+            "operatingSystem": "Windows 10, Windows 11, macOS",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "EUR"
+            },
+            "url": "https://soleapixel.com/downloads/",
+            "downloadUrl": "https://github.com/SILWOX/solea-pixel-launcher/releases/latest",
+            "publisher": { "@id": "https://soleapixel.com/#organization" }
           },
           {
             "@type": "ItemList",
-            "name": "SOLEA PIXEL — liens principaux",
+            "name": "SOLEA PIXEL — pages principales",
             "itemListElement": [
               {
                 "@type": "ListItem",
                 "position": 1,
                 "name": "Accueil",
-                "description": "Présentation du launcher, téléchargement Windows et accès rapide aux sections du site.",
-                "item": "https://soleapixel.com/#hub"
+                "description": "Présentation du launcher Solea Pixel et accès rapide.",
+                "item": "https://soleapixel.com/"
               },
               {
                 "@type": "ListItem",
                 "position": 2,
                 "name": "À propos",
-                "description": "Le projet Solea Pixel, Modrinth, communauté et aide SmartScreen.",
-                "item": "https://soleapixel.com/#features"
+                "description": "Le projet Solea Pixel, Modrinth, Discord et SmartScreen.",
+                "item": "https://soleapixel.com/about/"
               },
               {
                 "@type": "ListItem",
                 "position": 3,
-                "name": "FAQ",
-                "description": "Questions fréquentes sur le launcher, le serveur local et les téléchargements.",
-                "item": "https://soleapixel.com/#faq"
+                "name": "Téléchargements",
+                "description": "Installateur Windows et DMG macOS officiels.",
+                "item": "https://soleapixel.com/downloads/"
               },
               {
                 "@type": "ListItem",
                 "position": 4,
-                "name": "Plan du site & contenu",
-                "description": "Hub de navigation : liens structurés vers l’accueil, la licence SPL et les futures pages contenu.",
-                "item": "https://soleapixel.com/content/"
+                "name": "FAQ",
+                "description": "Questions fréquentes sur le launcher et les modpacks.",
+                "item": "https://soleapixel.com/faq/"
               },
               {
                 "@type": "ListItem",
                 "position": 5,
+                "name": "Contenu",
+                "description": "Catalogue Modrinth des projets SOLEA PIXEL.",
+                "item": "https://soleapixel.com/content/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 6,
                 "name": "Licence SPL",
-                "description": "Solea Pixel License v1.0 — cadre légal pour le launcher, les modpacks et les contenus associés.",
+                "description": "Solea Pixel License — cadre légal launcher et contenus.",
                 "item": "https://soleapixel.com/license/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 7,
+                "name": "Mentions & confidentialité",
+                "description": "Mentions légales et confidentialité du site.",
+                "item": "https://soleapixel.com/legal/"
               }
             ]
           }
@@ -92,14 +138,15 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Press+Start+2P&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap"
       rel="stylesheet"
     />
     <link rel="preconnect" href="https://api.github.com" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="styles-renewal.css" />
+    <link rel="stylesheet" href="styles-v2.css" />
   </head>
-  <body class="site-renewal">
+  <body class="site-renewal site-v2">
     <a class="skip-link" href="#contenu-principal" data-i18n="nav.skip">Skip to content</a>
     <div class="ambient" aria-hidden="true">
       <div class="ambient__base"></div>
@@ -200,7 +247,7 @@
             </a>
             <a
               class="btn btn-social btn-social--discord"
-              href="https://discord.gg/jVGq5aZ6Wc"
+              href="https://discord.gg/DCHQMzTAa8"
               target="_blank"
               rel="noopener noreferrer"
               data-i18n-aria="nav.ariaDiscord"
@@ -246,30 +293,20 @@
       <main class="snap-root" id="contenu-principal" role="main" tabindex="-1">
         <section class="site-section site-section--hub" id="hub">
           <div class="site-section__inner site-section__inner--hub">
-            <div class="hub-wordmark" aria-hidden="true">
+            <div class="hub-wordmark">
               <img
                 class="hub-wordmark__img"
-                src="assets/solea-pixel-wordmark.png"
+                src="assets/solea-pixel-wordmark.png?v=mojang"
                 width="960"
                 height="160"
-                alt=""
+                alt="SOLEA PIXEL"
                 decoding="async"
                 fetchpriority="high"
               />
             </div>
             <div class="hub-shell">
-              <div class="hub__grid">
-                <div class="glass-surface glass-surface--hub">
-                  <span class="glass-surface__orbit" aria-hidden="true"></span>
-                  <div class="glass-surface__body">
+              <div class="hub-stage">
                 <div class="hub__copy">
-                  <div class="hub-tags" aria-label="">
-                    <span class="hub-tag hub-tag--green" data-i18n="hub.tag1">100% free</span>
-                    <span class="hub-tag hub-tag--amber" data-i18n="hub.tag2">Premium & cracked</span>
-                    <span class="hub-tag hub-tag--orange" data-i18n="hub.tag3">Solea Pixel modpacks</span>
-                    <span class="hub-tag hub-tag--blue" data-i18n="hub.tag4">Powered by Modrinth</span>
-                    <span class="hub-tag hub-tag--violet" data-i18n="hub.tag5">Community driven</span>
-                  </div>
                   <h1 class="hub__title">
                     <span class="hub__title-line" data-i18n="hub.h1a">Everything to play</span>
                     <span class="hub__title-accent" data-i18n="hub.h1b">SOLEA packs</span>
@@ -291,8 +328,6 @@
                     <a class="btn btn-line btn-lg" href="#features"><span data-i18n="hub.btnDiscover">Discover</span></a>
                   </div>
                   <p class="hub__version hub__version--pending" id="hub-version" data-i18n="hub.versionLoading">…</p>
-                </div>
-                  </div>
                 </div>
 
                 <div class="hub__showcase">
@@ -330,19 +365,9 @@
                   </div>
                 </div>
               </div>
-
-              <div class="meta-strip" aria-label="">
-                <span class="meta-strip__item"
-                  ><span class="meta-strip__key" data-i18n="meta.build">Build</span>
-                  <span id="stat-version" class="meta-strip__val">…</span></span
-                >
-                <span class="meta-strip__sep" aria-hidden="true"></span>
-                <span class="meta-strip__item"
-                  ><span class="meta-strip__key" data-i18n="meta.platform">Platform</span>
-                  <span class="meta-strip__val">Windows x64</span></span
-                >
-              </div>
             </div>
+            <!-- Kept for main.js GitHub version sync (visible line is #hub-version) -->
+            <span id="stat-version" class="sr-only">…</span>
           </div>
         </section>
 
@@ -568,7 +593,7 @@
                   <span class="engage-tile__sub" data-i18n="engage.followSub">GitHub</span>
                 </span>
               </a>
-              <a class="engage-tile engage-tile--discord" href="https://discord.gg/jVGq5aZ6Wc" target="_blank" rel="noopener noreferrer">
+              <a class="engage-tile engage-tile--discord" href="https://discord.gg/DCHQMzTAa8" target="_blank" rel="noopener noreferrer">
                 <span class="engage-tile__icon" aria-hidden="true">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
                 </span>

@@ -42,7 +42,7 @@ export const MODPACKS: ModpackSpec[] = [
     loader: 'neoforge',
     recommendedJava: '21',
     discordLargeImageKey: 'solea_pack_aeloria',
-    discordUrl: 'https://discord.gg/jVGq5aZ6Wc'
+    discordUrl: 'https://discord.gg/DCHQMzTAa8'
   },
   {
     id: 'palamod-recreated',
@@ -52,7 +52,7 @@ export const MODPACKS: ModpackSpec[] = [
     loader: 'neoforge',
     recommendedJava: '21',
     discordLargeImageKey: 'solea_pack_palamod',
-    discordUrl: 'https://discord.gg/jVGq5aZ6Wc'
+    discordUrl: 'https://discord.gg/DCHQMzTAa8'
   },
   {
     id: 'wither-storm',
@@ -62,7 +62,7 @@ export const MODPACKS: ModpackSpec[] = [
     loader: 'forge',
     recommendedJava: '17',
     discordLargeImageKey: 'solea_pack_wither',
-    discordUrl: 'https://discord.gg/jVGq5aZ6Wc'
+    discordUrl: 'https://discord.gg/DCHQMzTAa8'
   },
   {
     id: 'mythic-trials-1',
@@ -72,7 +72,7 @@ export const MODPACKS: ModpackSpec[] = [
     loader: 'forge',
     recommendedJava: '17',
     discordLargeImageKey: 'solea_pack_mythic_trials',
-    discordUrl: 'https://discord.gg/jVGq5aZ6Wc'
+    discordUrl: 'https://discord.gg/DCHQMzTAa8'
   },
   {
     id: 'mythic-trials-2',
@@ -82,7 +82,7 @@ export const MODPACKS: ModpackSpec[] = [
     loader: 'forge',
     recommendedJava: '17',
     discordLargeImageKey: 'solea_pack_mythic_trials_2',
-    discordUrl: 'https://discord.gg/jVGq5aZ6Wc'
+    discordUrl: 'https://discord.gg/DCHQMzTAa8'
   },
   {
     id: 'solea-optimised',
@@ -93,7 +93,7 @@ export const MODPACKS: ModpackSpec[] = [
     loaderBuild: '0.18.4',
     recommendedJava: '21',
     discordLargeImageKey: 'solea_pack_optimised',
-    discordUrl: 'https://discord.gg/jVGq5aZ6Wc'
+    discordUrl: 'https://discord.gg/DCHQMzTAa8'
   }
 ]
 

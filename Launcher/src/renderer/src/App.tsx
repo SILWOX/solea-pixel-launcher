@@ -36,12 +36,10 @@ import './login-v3.css'
 import './ui/v3Primitives.css'
 import './actus/actus.css'
 import './aetherV4-refonte.css'
-import { fetchAndCacheActuSolea, ACTU_SOLEA_UPDATED_EVENT } from './actus/actusoleaFetch'
-import { ActuSoleaFeed } from './actus/ActuSoleaFeed'
-import { FeedActuNewsTabs } from './actus/FeedActuNewsTabs'
 import { HomeTagPill } from './HomeTagPill'
 import { homeTagsForModpack } from './homeTagPresets'
 import { MODPACK_THEME, MODPACK_HOME_LEAD_KEY, isModpackId, type ModpackIdUi } from './modpackTheme'
+import { useShellViewTransition } from './useShellViewTransition'
 import { AccountSkinViewer, type AccountSkinViewerHandle } from './AccountSkinViewer'
 import { AccountCapeModal } from './AccountCapeModal'
 import { PackMaintConfirmModal } from './PackMaintConfirmModal'
@@ -1000,7 +998,7 @@ function IconDiscord({ className }: { className?: string } = {}) {
   )
 }
 
-const DISCORD_INVITE_URL = 'https://discord.gg/jVGq5aZ6Wc'
+const DISCORD_INVITE_URL = 'https://discord.gg/DCHQMzTAa8'
 
 /** Catégories rapport instance (jeu / modpack). */
 const REPORT_INSTANCE_CATEGORIES = ['launch', 'install', 'account', 'verify', 'mods', 'other'] as const
@@ -1700,24 +1698,6 @@ export function App() {
   const { t, setLocale, formatPercent, formatDate } = useI18n()
   const { pushToast } = useToast()
   const [screen, setScreen] = useState<'boot' | 'login' | 'app'>('boot')
-  const FEED_TAB_KEY = 'solea.feedTab'
-  const [feedTab, setFeedTab] = useState<'actu' | 'updates'>(() => {
-    try {
-      const v = localStorage.getItem(FEED_TAB_KEY)
-      if (v === 'actu' || v === 'updates') return v
-    } catch {
-      /* ignore */
-    }
-    return 'actu'
-  })
-  const setFeedTabPersist = useCallback((v: 'actu' | 'updates') => {
-    setFeedTab(v)
-    try {
-      localStorage.setItem(FEED_TAB_KEY, v)
-    } catch {
-      /* ignore */
-    }
-  }, [])
   const [testMode, setTestMode] = useState(false)
   const [modpackName, setModpackName] = useState('Palamod Recreated')
   /** Par défaut : onglet Accueil (actus). Les modpacks restent sur `home`. */
@@ -1917,6 +1897,7 @@ export function App() {
     () => settings.uiReduceMotion || prefersRm,
     [settings.uiReduceMotion, prefersRm]
   )
+  const { displayView, phase: viewPhase } = useShellViewTransition(view, reduceMotionEffective)
   const isV3 = settings.uiHomeCardVariant !== 'classic'
 
   const triggerPrimaryActionAck = useCallback(() => {
@@ -1947,12 +1928,14 @@ export function App() {
   )
 
   const chromeWallpaperUrl = useMemo(() => {
-    if (view === 'settings') return LOGIN_WALLPAPER
-    if (view === 'news' || view === 'screenshots') return NEWS_WALLPAPER
-    if (view === 'home' && isModpackId(activeModpackId)) return MODPACK_THEME[activeModpackId].wallpaper
+    if (displayView === 'settings') return LOGIN_WALLPAPER
+    if (displayView === 'news' || displayView === 'screenshots') return NEWS_WALLPAPER
+    if (displayView === 'home' && isModpackId(activeModpackId)) {
+      return MODPACK_THEME[activeModpackId].wallpaper
+    }
     if (isModpackId(activeModpackId)) return MODPACK_THEME[activeModpackId].wallpaper
     return NEWS_WALLPAPER
-  }, [view, activeModpackId])
+  }, [displayView, activeModpackId])
 
   const flushSkinAnimationRef = useRef<(v: SkinViewerAnimation) => void>(() => {})
 
@@ -2167,6 +2150,31 @@ export function App() {
     else root.removeAttribute('data-ui-v3')
     return () => root.removeAttribute('data-ui-v3')
   }, [isV3])
+
+  /** Précharge wallpapers + icônes pack pour éviter les flashs noirs / images « cassées ». */
+  useEffect(() => {
+    const urls = new Set<string>([
+      homeMinecraftWallpaperUrl,
+      loginWallpaperUrl,
+      bootSplashUrl,
+      logoUrl,
+      soleaLoginLogoUrl,
+      ...Object.values(MODPACK_THEME).flatMap((t) => [t.wallpaper, t.sidebarIcon])
+    ])
+    const imgs: HTMLImageElement[] = []
+    for (const src of urls) {
+      if (!src) continue
+      const img = new Image()
+      img.decoding = 'async'
+      img.src = src
+      imgs.push(img)
+    }
+    return () => {
+      for (const img of imgs) {
+        img.src = ''
+      }
+    }
+  }, [])
 
   useEffect(() => {
     let cancelled = false
@@ -2510,13 +2518,6 @@ export function App() {
     }, 450)
     return () => window.clearInterval(id)
   }, [screen, reduceMotionEffective])
-
-  useEffect(() => {
-    if (screen !== 'app') return
-    void fetchAndCacheActuSolea().then((r) => {
-      if (r.ok) window.dispatchEvent(new Event(ACTU_SOLEA_UPDATED_EVENT))
-    })
-  }, [screen])
 
   useEffect(() => {
     const off = window.solea.onInstallProgress((p) => {
@@ -3250,14 +3251,9 @@ export function App() {
     t
   ])
 
-  const openReportModal = () => {
-    setReportScope('instance')
-    setReportHelpOpen(false)
-    setReportModpackId(activeModpackId)
-    setReportCategory('launch')
-    setReportDetails('')
-    setReportIncludeTech(true)
-    setReportModalOpen(true)
+  /** Pas de webhook report branché : ouvrir Discord pour signaler. */
+  const openReportOnDiscord = () => {
+    void window.solea.openExternalUrl(DISCORD_INVITE_URL)
   }
 
   const copyReportToClipboard = async () => {
@@ -3406,7 +3402,7 @@ export function App() {
     !modpackUi.needsUpdate &&
     launchPhase === 'idle'
 
-  const shellFooterLegalName = view === 'home' ? modpackName : t('home.footerProductName')
+  const shellFooterLegalName = displayView === 'home' ? modpackName : t('home.footerProductName')
 
   if (screen === 'boot') {
     return (
@@ -3488,7 +3484,6 @@ export function App() {
     >
       {uiGlassBackdrop ? (
         <div
-          key={view === 'home' && isModpackId(activeModpackId) ? activeModpackId : view}
           className="app-chrome-wallpaper"
           style={{ backgroundImage: `url(${chromeWallpaperUrl})` }}
           aria-hidden
@@ -3588,31 +3583,36 @@ export function App() {
 
       <div
         className={`shell-main ${
-          view === 'settings' || view === 'account' ? 'settings-mode' : ''
-        } ${view === 'news' || view === 'screenshots' ? 'shell-main-news' : ''} ${
-          view === 'home' && isModpackId(activeModpackId) ? MODPACK_THEME[activeModpackId].themeClass : ''
-        } ${packSwitching && view === 'home' ? 'pack-switching' : ''}`}
+          displayView === 'settings' || displayView === 'account' ? 'settings-mode' : ''
+        } ${displayView === 'news' || displayView === 'screenshots' ? 'shell-main-news' : ''} ${
+          displayView === 'home' && isModpackId(activeModpackId)
+            ? MODPACK_THEME[activeModpackId].themeClass
+            : ''
+        } ${packSwitching && displayView === 'home' ? 'pack-switching' : ''}`}
       >
-        {view === 'home' && isModpackId(activeModpackId) && (
+        {(displayView === 'home' && isModpackId(activeModpackId)) ||
+        displayView === 'news' ||
+        displayView === 'screenshots' ? (
           <div
-            key={activeModpackId}
-            className="shell-main-wallpaper"
-            style={{ backgroundImage: `url(${MODPACK_THEME[activeModpackId].wallpaper})` }}
+            className={`shell-main-wallpaper${packSwitching ? ' shell-main-wallpaper--switching' : ''}`}
+            style={{
+              backgroundImage: `url(${
+                displayView === 'home' && isModpackId(activeModpackId)
+                  ? MODPACK_THEME[activeModpackId].wallpaper
+                  : NEWS_WALLPAPER
+              })`
+            }}
             aria-hidden
           />
-        )}
-        {(view === 'news' || view === 'screenshots') && (
-          <div
-            className="shell-main-wallpaper"
-            style={{ backgroundImage: `url(${NEWS_WALLPAPER})` }}
-            aria-hidden
-          />
-        )}
+        ) : null}
         <div
-          key={view === 'home' && isModpackId(activeModpackId) ? `home-${activeModpackId}` : view}
-          className="shell-view-shell"
+          key={displayView}
+          className={`shell-view-shell shell-view-shell--${
+            viewPhase === 'exit' ? 'exit' : viewPhase === 'enter' ? 'enter' : 'idle'
+          }`}
+          data-shell-view={displayView}
         >
-        {view === 'home' && (
+        {displayView === 'home' && (
           <>
           <div className="shell-content shell-content-home">
             {testMode && (
@@ -3923,11 +3923,17 @@ export function App() {
               </div>
             </div>
           </div>
-          <footer className="shell-footer">{t('home.footer', { name: shellFooterLegalName })}</footer>
+          <footer className="shell-footer shell-footer--bar">
+            <span className="shell-footer__version">{LAUNCHER_VERSION_DISPLAY}</span>
+            <span className="shell-footer__credits">
+              {t('home.footer', { name: shellFooterLegalName })}
+            </span>
+            <span className="shell-footer__spacer" aria-hidden />
+          </footer>
           </>
         )}
 
-        {view === 'news' && (
+        {displayView === 'news' && (
           <>
             <div
               className={`shell-content shell-content-news news-hub-layout news-hub-layout--${
@@ -4009,33 +4015,21 @@ export function App() {
                   <div className="news-hub-card news-hub-feed-card">
                     <section
                       className="news-hub-changelog"
-                      aria-label={
-                        feedTab === 'actu' ? t('actu.panelTitle') : t('changelog.panelTitle')
-                      }
+                      aria-label={t('changelog.panelTitle')}
                     >
-                      <div className="news-hub-changelog-toolbar news-hub-changelog-toolbar--with-tabs">
-                        <h3 className="news-hub-changelog-title">
-                          {feedTab === 'actu' ? t('actu.panelTitle') : t('changelog.panelTitle')}
-                        </h3>
-                        <FeedActuNewsTabs value={feedTab} onChange={setFeedTabPersist} />
-                        {feedTab === 'updates' ? (
-                          <span
-                            className="news-hub-version-pill"
-                            title={
-                              launcherVersion.trim()
-                                ? `${LAUNCHER_VERSION_DISPLAY} · ${launcherVersion.trim()}`
-                                : LAUNCHER_VERSION_DISPLAY
-                            }
-                          >
-                            {LAUNCHER_VERSION_DISPLAY}
-                          </span>
-                        ) : null}
+                      <div className="news-hub-changelog-toolbar">
+                        <h3 className="news-hub-changelog-title">{t('changelog.panelTitle')}</h3>
+                        <span
+                          className="news-hub-version-pill"
+                          title={
+                            launcherVersion.trim()
+                              ? `${LAUNCHER_VERSION_DISPLAY} · ${launcherVersion.trim()}`
+                              : LAUNCHER_VERSION_DISPLAY
+                          }
+                        >
+                          {LAUNCHER_VERSION_DISPLAY}
+                        </span>
                       </div>
-                      <div className="news-hub-feed-swap" key={feedTab}>
-                      {feedTab === 'actu' ? (
-                        <ActuSoleaFeed />
-                      ) : (
-                        <>
                       <p className="news-hub-changelog-lead">{t('changelog.lead')}</p>
                       {LAUNCHER_CHANGELOG.length === 0 ? (
                         <p className="news-hub-changelog-empty">{t('changelog.empty')}</p>
@@ -4108,9 +4102,6 @@ export function App() {
                           </div>
                         </div>
                       )}
-                        </>
-                      )}
-                      </div>
                     </section>
                   </div>
                 </main>
@@ -4143,7 +4134,7 @@ export function App() {
                       <button
                         type="button"
                         className="news-hub-report-cta"
-                        onClick={openReportModal}
+                        onClick={openReportOnDiscord}
                       >
                         <IconNewsHubReport className="news-hub-report-cta-icon" />
                         <span>{t('home.help.report')}</span>
@@ -4234,11 +4225,17 @@ export function App() {
                 </div>
               </div>
             </div>
-            <footer className="shell-footer">{t('home.footer', { name: shellFooterLegalName })}</footer>
+            <footer className="shell-footer shell-footer--bar">
+              <span className="shell-footer__version">{LAUNCHER_VERSION_DISPLAY}</span>
+              <span className="shell-footer__credits">
+                {t('home.footer', { name: shellFooterLegalName })}
+              </span>
+              <span className="shell-footer__spacer" aria-hidden />
+            </footer>
           </>
         )}
 
-        {view === 'screenshots' && (
+        {displayView === 'screenshots' && (
           <>
             <Suspense
               fallback={
@@ -4247,11 +4244,17 @@ export function App() {
             >
               <ScreenshotsViewLazy modpacksList={modpacksList} initialModpackId={activeModpackId} />
             </Suspense>
-            <footer className="shell-footer">{t('home.footer', { name: shellFooterLegalName })}</footer>
+            <footer className="shell-footer shell-footer--bar">
+              <span className="shell-footer__version">{LAUNCHER_VERSION_DISPLAY}</span>
+              <span className="shell-footer__credits">
+                {t('home.footer', { name: shellFooterLegalName })}
+              </span>
+              <span className="shell-footer__spacer" aria-hidden />
+            </footer>
           </>
         )}
 
-        {view === 'settings' && (
+        {displayView === 'settings' && (
           <div className="settings-layout" style={{ flex: 1, minHeight: 0 }}>
             <nav className="settings-nav" aria-label={t('settings.title')}>
               <div className="settings-nav-top">
@@ -4305,7 +4308,7 @@ export function App() {
                 >
                   {t('settings.licenseNav')}
                 </button>
-                <button type="button" className="nav-item" onClick={openReportModal}>
+                <button type="button" className="nav-item" onClick={openReportOnDiscord}>
                   {t('home.help.report')}
                 </button>
                 <button type="button" className="nav-item" onClick={() => void window.solea.openUserDataFolder()}>
@@ -5398,7 +5401,7 @@ export function App() {
           </div>
         )}
 
-        {view === 'account' && (
+        {displayView === 'account' && (
           <div className="account-layout">
             <div className="account-scroll">
               <div className="account-panel">

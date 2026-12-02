@@ -6,7 +6,7 @@ import type { CrashPayloadUi } from './crashTypes'
 import './App.css'
 import './crashReporter.css'
 
-const DISCORD_INVITE_URL = 'https://discord.gg/jVGq5aZ6Wc'
+const DISCORD_INVITE_URL = 'https://discord.gg/DCHQMzTAa8'
 
 const FAKE_DEMO_PAYLOAD: CrashPayloadUi = {
   source: 'renderer',

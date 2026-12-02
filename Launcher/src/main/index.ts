@@ -44,6 +44,15 @@ if (!soleaSingleInstanceLockOk) {
   process.exit(0)
 }
 
+/**
+ * Windows : crash GPU Chromium (exit_code=34) → écran noir puis « reload » apparent.
+ * À appeler avant ready. D3D11 + pas de vsync GPU = chemin le plus stable sur drivers NVIDIA/AMD récents.
+ */
+if (process.platform === 'win32') {
+  app.commandLine.appendSwitch('disable-gpu-vsync')
+  app.commandLine.appendSwitch('use-angle', 'd3d11')
+}
+
 const requireMjc = createRequire(import.meta.url)
 const { Microsoft } = requireMjc('minecraft-java-core') as {
   Microsoft: new (clientId?: string, redirectUri?: string) => {

@@ -189,6 +189,11 @@ html[data-ui-v3='1'] {
 /* ─── Shell layout ──────────────────────────────────────────── */
 .shell[data-ui-v3='1'] .shell-main {
   padding: clamp(0.85rem, 1.7vw, 1.25rem);
+  padding-bottom: 0.7rem;
+}
+
+.shell[data-ui-v3='1'] .shell-main.settings-mode {
+  padding-bottom: clamp(0.85rem, 1.7vw, 1.25rem);
 }
 
 .shell[data-ui-v3='1'] .shell-main.settings-mode .shell-view-shell {
@@ -556,8 +561,8 @@ html[data-ui-v3='1']:not([data-ui-preset='solea_pixel']) .app-chrome .shell-main
     0 0 0 1px rgba(255, 196, 80, 0.1) inset,
     0 32px 88px rgba(0, 0, 0, 0.58),
     0 0 140px rgba(255, 170, 40, 0.16) !important;
-  backdrop-filter: blur(36px) saturate(1.3) !important;
-  -webkit-backdrop-filter: blur(36px) saturate(1.3) !important;
+  backdrop-filter: blur(18px) saturate(1.15) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.15) !important;
   position: relative;
   overflow: hidden;
 }
@@ -817,7 +822,7 @@ html[data-theme='light'] .app-chrome[data-ui-v3='1'] .settings-body {
   }
 }
 
-.app-chrome[data-ui-v3='1'] .shell-main:not(.settings-mode) .home-panel,
+/* Enter géré par shell-view-shell — évite double fade / flash */
 .app-chrome[data-ui-v3='1'] .login-card--aether-v3 {
   animation: v4-fade-rise 0.55s var(--v4-ease) both;
 }
@@ -839,5 +844,198 @@ html[data-reduce-motion='1'] .app-chrome[data-ui-v3='1'] .shell-sidebar .sb-btn 
   .shell.shell--v3 .shell-sidebar,
   .app-chrome[data-ui-v3='1'] .shell-sidebar {
     width: 72px;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   V4.1 — polish (inspiration ASSET DIVERS / magicui : shine, beam, grid)
+   CSS only — pas de dépendance React.
+   ═══════════════════════════════════════════════════════════════ */
+
+@keyframes v4-shine-sweep {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes v4-pack-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 6px 20px rgba(0, 0, 0, 0.35),
+      0 0 0 1px var(--v4-edge),
+      0 0 0 0 rgba(255, 213, 74, 0);
+  }
+  50% {
+    box-shadow:
+      0 8px 24px rgba(0, 0, 0, 0.4),
+      0 0 0 1px var(--v4-edge-strong),
+      0 0 22px 2px rgba(255, 196, 74, 0.28);
+  }
+}
+
+@keyframes v4-play-shimmer {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+/* Grille soft retirée : mask + overlay permanent stressait le GPU (crash exit 34). */
+
+/* Ne jamais casser .shell-main-wallpaper (position:absolute + inset:0) */
+.app-chrome[data-ui-v3='1'] .shell-main-wallpaper,
+.app-chrome[data-ui-v3='1'] .app-chrome-wallpaper {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  pointer-events: none;
+  opacity: 1;
+  animation: none !important; /* pas de flash noir au HMR / switch */
+}
+
+.app-chrome[data-ui-v3='1'] .shell-main-wallpaper.shell-main-wallpaper--switching {
+  /* crossfade léger sans passer par le noir */
+  animation: shellWallpaperPackSwitch 0.34s ease-out both !important;
+}
+
+.app-chrome[data-ui-v3='1'] .shell-main > *:not(.shell-main-wallpaper) {
+  position: relative;
+  z-index: 2;
+}
+
+/* Bordure hover légère — sans mask-composite (crash GPU Windows) */
+.app-chrome[data-ui-v3='1'] .shell-main:not(.settings-mode) .home-panel {
+  transition:
+    border-color 0.22s var(--v4-ease),
+    box-shadow 0.22s var(--v4-ease);
+}
+
+.app-chrome[data-ui-v3='1'] .shell-main:not(.settings-mode) .home-panel:hover {
+  border-color: color-mix(in srgb, var(--v4-gold) 38%, rgba(255, 255, 255, 0.1)) !important;
+  box-shadow:
+    0 28px 64px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 0 36px rgba(255, 180, 40, 0.14) !important;
+}
+
+/* Shimmer Play (magicui shimmer) — ne remplace pas les couleurs de thème pack */
+.app-chrome[data-ui-v3='1'] .btn-play:not(.btn-play-close):not(.btn-play--muted) {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.app-chrome[data-ui-v3='1'] .btn-play:not(.btn-play-close):not(.btn-play--muted)::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 45%;
+  height: 100%;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.28) 48%,
+    transparent 100%
+  );
+  transform: translateX(-130%) skewX(-16deg);
+  z-index: 2;
+  opacity: 0;
+}
+
+.app-chrome[data-ui-v3='1'] .btn-play:not(.btn-play-close):not(.btn-play--muted):hover:not(:disabled)::after {
+  opacity: 1;
+  animation: v4-play-shimmer 0.85s var(--v4-ease) 1;
+}
+
+.app-chrome[data-ui-v3='1'] .btn-play:not(.btn-play-close):not(.btn-play--muted) > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Pack actif sidebar — halo or (pas d’anim infinie GPU) */
+.app-chrome[data-ui-v3='1'] .shell-sidebar .sb-btn-pack.active {
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.4),
+    0 0 0 1px var(--v4-edge-strong),
+    0 0 18px 1px rgba(255, 196, 74, 0.22);
+}
+
+/* Tags home */
+.app-chrome[data-ui-v3='1'] .tag-pill__surface {
+  transition:
+    transform 0.2s var(--v4-ease),
+    border-color 0.2s var(--v4-ease),
+    box-shadow 0.2s var(--v4-ease),
+    filter 0.2s var(--v4-ease);
+}
+
+.app-chrome[data-ui-v3='1'] .tag-pill__surface:hover,
+.app-chrome[data-ui-v3='1'] .tag-pill__surface:focus-visible {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+  box-shadow: 0 6px 16px rgba(255, 180, 40, 0.16);
+}
+
+/* News hub cards */
+.app-chrome[data-ui-v3='1'] .news-hub-card,
+.app-chrome[data-ui-v3='1'] .news-card {
+  transition:
+    transform 0.28s var(--v4-ease),
+    border-color 0.28s var(--v4-ease),
+    box-shadow 0.28s var(--v4-ease);
+}
+
+.app-chrome[data-ui-v3='1'] .news-hub-card:hover,
+.app-chrome[data-ui-v3='1'] .news-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--v4-edge-strong) !important;
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.42),
+    0 0 28px rgba(255, 180, 40, 0.1) !important;
+}
+
+
+/* Toast V3 — un cran plus « sonner » */
+.app-chrome[data-ui-v3='1'] .toast-v3,
+html[data-ui-v3='1'] .toast-v3 {
+  border-radius: 14px !important;
+  border: 1px solid var(--v4-edge) !important;
+  background: linear-gradient(
+    165deg,
+    rgba(18, 14, 18, 0.94),
+    rgba(10, 8, 12, 0.92)
+  ) !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 196, 74, 0.08) !important;
+  backdrop-filter: blur(8px) saturate(1.05);
+  -webkit-backdrop-filter: blur(8px) saturate(1.05);
+}
+
+html[data-reduce-motion='1'] .app-chrome[data-ui-v3='1'] .btn-play:not(.btn-play-close):not(.btn-play--muted)::after {
+  animation: none !important;
+  opacity: 0 !important;
+}
+
+html[data-reduce-motion='1'] .app-chrome[data-ui-v3='1'] .shell-view-shell,
+html[data-reduce-motion='1'] .app-chrome[data-ui-v3='1'] .shell-main-wallpaper--switching {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-chrome[data-ui-v3='1'] .btn-play:not(.btn-play-close):not(.btn-play--muted)::after,
+  .app-chrome[data-ui-v3='1'] .shell-view-shell,
+  .app-chrome[data-ui-v3='1'] .shell-main-wallpaper--switching,
+  .app-chrome[data-ui-v3='1'] .news-hub-card,
+  .app-chrome[data-ui-v3='1'] .news-card {
+    animation: none !important;
+    transition: none !important;
   }
 }

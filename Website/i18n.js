@@ -6,9 +6,9 @@
 
   const STR = {
     en: {
-      'page.title': 'SOLEA PIXEL',
+      'page.title': 'SOLEA PIXEL — Minecraft launcher',
       'meta.description':
-        'WELCOME: install our launcher here and discover the features offered by the launcher.',
+        'SOLEA PIXEL: free Minecraft launcher for our Modrinth modpacks. Official Windows & macOS downloads, FAQ, SPL license, and Discord community.',
       'nav.home': 'Home',
       'nav.news': 'News',
       'nav.about': 'About',
@@ -124,7 +124,7 @@
         'The Windows build is code-signed when published. If SmartScreen appears, use “More info” then “Run anyway” only if you trust Solea Pixel. The launcher can update itself from the same release channel as this page.',
       'downloads.helpTitle': 'Need help?',
       'downloads.helpBody':
-        'Read the <a href="#faq">FAQ</a> or ask on <a href="https://discord.gg/jVGq5aZ6Wc" target="_blank" rel="noopener noreferrer">Discord</a>.',
+        'Read the <a href="#faq">FAQ</a> or ask on <a href="https://discord.gg/DCHQMzTAa8" target="_blank" rel="noopener noreferrer">Discord</a>.',
       'downloads.platformsAria': 'Download options by platform',
       'about.tag': 'About',
       'about.title': 'The project behind the launcher',
@@ -226,7 +226,7 @@
       'faq.a7': 'Yes — we love seeing gameplay and tutorials. Credit Solea Pixel and link to the site or Discord so people can find the launcher.',
       'faq.q8': 'I’d like to collaborate',
       'faq.a8':
-        'Yes — <strong>SOLEA PIXEL STUDIO</strong> keeps partnerships open: we offer a full programme, with details shared on Discord. <a href="https://discord.gg/jVGq5aZ6Wc" target="_blank" rel="noopener noreferrer">Join the server here</a>.',
+        'Yes — <strong>SOLEA PIXEL STUDIO</strong> keeps partnerships open: we offer a full programme, with details shared on Discord. <a href="https://discord.gg/DCHQMzTAa8" target="_blank" rel="noopener noreferrer">Join the server here</a>.',
       'faq.q9': 'Which platforms are supported?',
       'faq.a9':
         'Windows is our priority today. macOS and Linux are on the roadmap — follow announcements on Discord and the Downloads block on this site.',
@@ -235,7 +235,7 @@
         'Yes — access to the launcher and the ecosystem we ship as free stays that way. Modpacks and mods remain governed by their original licences and the <a href="/license/" target="_blank" rel="noopener noreferrer">SPL</a>.',
       'faq.q11': 'Where do I report a bug or suggest a feature?',
       'faq.a11':
-        'Use <a href="https://github.com/SILWOX/solea-pixel-launcher/issues/new" target="_blank" rel="noopener noreferrer">GitHub Issues</a> for reproducible bugs and code-related reports (add screenshots and your launcher version). For quick help and ideas, use <a href="https://discord.gg/jVGq5aZ6Wc" target="_blank" rel="noopener noreferrer">Discord</a>.',
+        'Use <a href="https://github.com/SILWOX/solea-pixel-launcher/issues/new" target="_blank" rel="noopener noreferrer">GitHub Issues</a> for reproducible bugs and code-related reports (add screenshots and your launcher version). For quick help and ideas, use <a href="https://discord.gg/DCHQMzTAa8" target="_blank" rel="noopener noreferrer">Discord</a>.',
       'faq.q12': 'Can I play without a Microsoft account?',
       'faq.a12':
         'For a licensed session you sign in with Microsoft. If you do not own the game, you can use offline display-name mode instead — see the launcher sign-in options. You can revoke Microsoft access anytime from your Microsoft account settings.',
@@ -582,12 +582,12 @@
       'bmcwiki.backBmc': '← Back to BMC teaser',
       'bmcwiki.backHome': '← Home',
       'footer.legal':
-        'Not affiliated with Mojang AB or Microsoft · <a href="#" class="js-legal-modal-open">Legal & privacy</a> · <a href="/content/">Site map</a> · <a href="/license/" class="footer-license-pill" target="_blank" rel="noopener noreferrer">SPL license</a> · <a href="https://discord.gg/jVGq5aZ6Wc" target="_blank" rel="noopener noreferrer">Discord</a>',
+        'Not affiliated with Mojang AB or Microsoft · <a href="/about/">About</a> · <a href="/downloads/">Downloads</a> · <a href="/faq/">FAQ</a> · <a href="/content/">Content</a> · <a href="/legal/">Legal & privacy</a> · <a href="/license/" class="footer-license-pill" rel="noopener noreferrer">SPL license</a> · <a href="https://discord.gg/DCHQMzTAa8" target="_blank" rel="noopener noreferrer">Discord</a>',
     },
     fr: {
-      'page.title': 'SOLEA PIXEL',
+      'page.title': 'SOLEA PIXEL — Launcher Minecraft',
       'meta.description':
-        'BIENVENUE : installez ici notre launcher et découvrez les fonctionnalités proposées par le launcher.',
+        'SOLEA PIXEL : launcher Minecraft gratuit pour installer nos modpacks via Modrinth. Téléchargement Windows & macOS, FAQ, licence SPL et communauté Discord.',
       'nav.home': 'Accueil',
       'nav.news': 'Actu',
       'nav.about': 'À propos',
@@ -704,7 +704,7 @@
         'Les builds Windows sont signés quand ils sont publiés. Si SmartScreen s’affiche, utilise « Plus d’infos » puis « Exécuter quand même » seulement si tu fais confiance à Solea Pixel. Le launcher peut se mettre à jour via le même canal que cette page.',
       'downloads.helpTitle': 'Besoin d’aide ?',
       'downloads.helpBody':
-        'Consulte la <a href="#faq">FAQ</a> ou demande sur <a href="https://discord.gg/jVGq5aZ6Wc" target="_blank" rel="noopener noreferrer">Discord</a>.',
+        'Consulte la <a href="#faq">FAQ</a> ou demande sur <a href="https://discord.gg/DCHQMzTAa8" target="_blank" rel="noopener noreferrer">Discord</a>.',
       'downloads.platformsAria': 'Options de téléchargement par plateforme',
       'about.tag': 'À propos',
       'about.title': 'Le projet derrière le launcher',
@@ -807,7 +807,7 @@
         'Oui — on adore voir du gameplay et des tutos. Cite Solea Pixel et renvoie vers le site ou Discord pour que les gens trouvent le launcher.',
       'faq.q8': 'Je souhaite collaborer',
       'faq.a8':
-        'Oui — avec <strong>SOLEA PIXEL STUDIO</strong>, nos partenariats sont très ouverts : nous proposons un programme complet, présenté sur Discord. <a href="https://discord.gg/jVGq5aZ6Wc" target="_blank" rel="noopener noreferrer">Clique ici pour rejoindre le serveur</a>.',
+        'Oui — avec <strong>SOLEA PIXEL STUDIO</strong>, nos partenariats sont très ouverts : nous proposons un programme complet, présenté sur Discord. <a href="https://discord.gg/DCHQMzTAa8" target="_blank" rel="noopener noreferrer">Clique ici pour rejoindre le serveur</a>.',
       'faq.q9': 'Quels systèmes sont supportés ?',
       'faq.a9':
         'Windows est la priorité aujourd’hui. macOS et Linux figurent sur la feuille de route — suis les annonces sur Discord et le bloc Téléchargements de ce site.',
@@ -816,7 +816,7 @@
         'Oui — l’accès au launcher et à l’écosystème annoncé comme gratuit le reste. Les modpacks et les mods restent soumis aux licences d’origine et à la <a href="/license/" target="_blank" rel="noopener noreferrer">SPL</a>.',
       'faq.q11': 'Où signaler un bug ou une idée ?',
       'faq.a11':
-        'Pour le code et les bugs reproductibles, passe par <a href="https://github.com/SILWOX/solea-pixel-launcher/issues/new" target="_blank" rel="noopener noreferrer">GitHub Issues</a> (captures d’écran + version du launcher). Pour l’aide rapide et les retours communautaires, rejoins-nous sur <a href="https://discord.gg/jVGq5aZ6Wc" target="_blank" rel="noopener noreferrer">Discord</a>.',
+        'Pour le code et les bugs reproductibles, passe par <a href="https://github.com/SILWOX/solea-pixel-launcher/issues/new" target="_blank" rel="noopener noreferrer">GitHub Issues</a> (captures d’écran + version du launcher). Pour l’aide rapide et les retours communautaires, rejoins-nous sur <a href="https://discord.gg/DCHQMzTAa8" target="_blank" rel="noopener noreferrer">Discord</a>.',
       'faq.q12': 'Puis-je jouer sans compte Microsoft ?',
       'faq.a12':
         'Pour une session avec licence, connecte-toi avec Microsoft. Si tu ne possèdes pas le jeu, tu peux utiliser le mode hors ligne avec un nom d’affichage — voir les options de connexion du launcher. Tu peux révoquer l’accès Microsoft à tout moment depuis ton compte Microsoft.',
@@ -1136,7 +1136,7 @@
       'bmcwiki.backBmc': '← Retour au teaser BMC',
       'bmcwiki.backHome': '← Accueil',
       'footer.legal':
-        'Non affilié Mojang AB ni Microsoft · <a href="#" class="js-legal-modal-open">Mentions & confidentialité</a> · <a href="/content/">Plan du site</a> · <a href="/license/" class="footer-license-pill" target="_blank" rel="noopener noreferrer">Licence SPL</a> · <a href="https://discord.gg/jVGq5aZ6Wc" target="_blank" rel="noopener noreferrer">Discord</a>',
+        'Non affilié Mojang AB ni Microsoft · <a href="/about/">À propos</a> · <a href="/downloads/">Téléchargements</a> · <a href="/faq/">FAQ</a> · <a href="/content/">Contenu</a> · <a href="/legal/">Mentions & confidentialité</a> · <a href="/license/" class="footer-license-pill" rel="noopener noreferrer">Licence SPL</a> · <a href="https://discord.gg/DCHQMzTAa8" target="_blank" rel="noopener noreferrer">Discord</a>',
     },
   }
 

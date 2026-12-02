@@ -1011,7 +1011,7 @@ function IconDiscord({ className }: { className?: string } = {}) {
   )
 }
 
-const DISCORD_INVITE_URL = 'https://discord.gg/jVGq5aZ6Wc'
+const DISCORD_INVITE_URL = 'https://discord.gg/DCHQMzTAa8'
 
 /** Catégories rapport instance (jeu / modpack). */
 const REPORT_INSTANCE_CATEGORIES = ['launch', 'install', 'account', 'verify', 'mods', 'other'] as const

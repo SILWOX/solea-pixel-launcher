@@ -24,7 +24,9 @@
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
-  animation: shellWallpaperIn 0.34s ease-out both;
+  opacity: 1;
+  /* Pas d’anim opacity→0 : HMR / remount = flash noir et images « cassées ». */
+  transition: opacity 0.28s ease;
 }
 
 .app-chrome-body {
@@ -274,6 +276,16 @@
   color: rgba(255, 255, 255, 0.82);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
   opacity: 0.92;
+}
+
+[data-theme='dark'][data-chrome-glass='1'] .shell-footer.shell-footer--bar {
+  opacity: 1;
+}
+
+[data-theme='dark'][data-chrome-glass='1'] .shell-footer__version,
+[data-theme='dark'][data-chrome-glass='1'] .shell-footer__credits {
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.78);
 }
 
 [data-theme='dark'][data-chrome-glass='1'] details.set-card {
@@ -2247,12 +2259,28 @@ html[data-reduce-motion='1'] [data-chrome-glass='1'] .shell-sidebar .sb-btn:not(
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
-  animation: shellWallpaperIn 0.34s ease-out both;
+  opacity: 1;
+  /* Fond toujours visible : évite le void noir au switch / HMR. */
+  transition: opacity 0.28s ease;
+}
+
+/* Léger crossfade au changement de pack — jamais opacity 0. */
+.shell-main-wallpaper.shell-main-wallpaper--switching {
+  animation: shellWallpaperPackSwitch 0.34s ease-out both;
+}
+
+@keyframes shellWallpaperPackSwitch {
+  0% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 1;
+  }
 }
 
 @keyframes shellWallpaperIn {
   from {
-    opacity: 0;
+    opacity: 0.55;
   }
   to {
     opacity: 1;
@@ -2601,8 +2629,8 @@ html[data-reduce-motion='1'] [data-chrome-glass='1'] .shell-sidebar .sb-btn:not(
 
 @keyframes packSwitchPanel {
   from {
-    opacity: 0;
-    transform: translate3d(-10px, 0, 0);
+    opacity: 0.45;
+    transform: translate3d(-8px, 0, 0);
   }
   to {
     opacity: 1;
@@ -2612,9 +2640,10 @@ html[data-reduce-motion='1'] [data-chrome-glass='1'] .shell-sidebar .sb-btn:not(
 
 @media (prefers-reduced-motion: reduce) {
   .shell-main-wallpaper,
+  .shell-main-wallpaper.shell-main-wallpaper--switching,
   .shell-main.pack-switching .home-panel {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
+    animation: none !important;
+    transition: none !important;
   }
 }
 
@@ -8750,6 +8779,172 @@ html[data-reduce-motion='1'] .settings-nav button.nav-item:hover {
   border-top: 1px solid rgba(255, 255, 255, 0.05);
 }
 
+/* Barre unique : version + crédits, pastilles lisibles + lueur tournante thème pack */
+.shell-footer.shell-footer--bar {
+  --footer-glow: var(--accent-orange, var(--accent-bee, #ffd54a));
+  display: grid;
+  grid-template-columns: minmax(8.5rem, 1fr) minmax(0, 2.6fr) minmax(8.5rem, 1fr);
+  align-items: center;
+  column-gap: 0.85rem;
+  margin-top: auto;
+  margin-bottom: 0.15rem;
+  padding: 0.32rem 1rem 0.35rem;
+  opacity: 1;
+  text-align: left;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.28) 100%);
+}
+
+
+.shell-footer__version,
+.shell-footer__credits {
+  position: relative;
+  z-index: 0;
+  overflow: hidden;
+  isolation: isolate;
+  align-self: center;
+  padding: 0.42rem 0.88rem;
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--footer-glow) 28%, rgba(255, 255, 255, 0.08)),
+    0 0 14px color-mix(in srgb, var(--footer-glow) 18%, transparent);
+}
+
+.shell-footer__version::before,
+.shell-footer__credits::before {
+  content: '';
+  position: absolute;
+  inset: -55%;
+  z-index: -2;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 235deg,
+    color-mix(in srgb, var(--footer-glow) 35%, transparent) 255deg,
+    color-mix(in srgb, var(--footer-glow) 92%, #fff) 285deg,
+    var(--footer-glow) 305deg,
+    transparent 335deg 360deg
+  );
+  animation: shell-footer-glow-spin 3.6s linear infinite;
+  opacity: 0.95;
+  pointer-events: none;
+}
+
+.shell-footer__version::after,
+.shell-footer__credits::after {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(
+    165deg,
+    rgba(14, 12, 16, 0.86) 0%,
+    rgba(8, 8, 12, 0.8) 100%
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  pointer-events: none;
+}
+
+.shell-footer__version {
+  justify-self: start;
+  font-family: var(--font-minecraft);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.shell-footer__credits {
+  justify-self: center;
+  max-width: min(56rem, 100%);
+  text-align: center;
+  line-height: 1.4;
+  font-size: 0.72rem;
+  font-weight: 580;
+  border-radius: 14px;
+  color: rgba(252, 248, 240, 0.92);
+}
+
+.shell-footer__spacer {
+  justify-self: end;
+  min-height: 1px;
+}
+
+@keyframes shell-footer-glow-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.app-chrome[data-app-view='home'] .launcher-version-badge,
+.app-chrome[data-app-view='news'] .launcher-version-badge,
+.app-chrome[data-app-view='screenshots'] .launcher-version-badge {
+  display: none;
+}
+
+[data-theme='light'] .shell-footer.shell-footer--bar {
+  background: linear-gradient(180deg, transparent 0%, rgba(255, 255, 255, 0.28) 100%);
+  border-top-color: rgba(0, 0, 0, 0.06);
+}
+
+[data-theme='light'] .shell-footer__version,
+[data-theme='light'] .shell-footer__credits {
+  color: rgba(22, 18, 14, 0.82);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--footer-glow) 32%, rgba(0, 0, 0, 0.08)),
+    0 0 12px color-mix(in srgb, var(--footer-glow) 16%, transparent);
+}
+
+[data-theme='light'] .shell-footer__version::after,
+[data-theme='light'] .shell-footer__credits::after {
+  background: linear-gradient(165deg, rgba(255, 252, 246, 0.92), rgba(248, 244, 236, 0.88));
+}
+
+html[data-reduce-motion='1'] .shell-footer__version::before,
+html[data-reduce-motion='1'] .shell-footer__credits::before,
+[data-reduce-motion='1'] .shell-footer__version::before,
+[data-reduce-motion='1'] .shell-footer__credits::before {
+  animation: none;
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--footer-glow) 55%, transparent),
+    transparent 42%,
+    color-mix(in srgb, var(--footer-glow) 35%, transparent)
+  );
+  inset: 0;
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell-footer__version::before,
+  .shell-footer__credits::before {
+    animation: none;
+  }
+}
+
+@media (max-width: 820px) {
+  .shell-footer.shell-footer--bar {
+    grid-template-columns: 1fr;
+    row-gap: 0.4rem;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .shell-footer__version,
+  .shell-footer__credits,
+  .shell-footer__spacer {
+    justify-self: center;
+  }
+
+  .shell-footer__spacer {
+    display: none;
+  }
+}
+
 .settings-nav .nav-bottom {
   flex-shrink: 0;
   margin-top: auto;
@@ -11347,7 +11542,7 @@ button.account-skin-tile {
   gap: 0.5rem;
 }
 
-/* —— Transitions entre vues (accueil / paramètres / compte) —— */
+/* —— Transitions entre vues (accueil / actus / paramètres / compte / captures) —— */
 /* Au-dessus de .shell-main::before (z-index 1) pour que le dégradé ne masque pas le panneau. */
 .shell-view-shell {
   position: relative;
@@ -11356,22 +11551,83 @@ button.account-skin-tile {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  animation: shellViewEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  transform-origin: 50% 42%;
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 0.16s cubic-bezier(0.4, 0, 1, 1),
+    transform 0.16s cubic-bezier(0.4, 0, 1, 1);
+}
+
+.shell-view-shell--exit {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0) scale(0.985);
+  pointer-events: none;
+}
+
+.shell-view-shell--enter {
+  transition: none;
+  animation: shellViewEnter 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.shell-view-shell--idle {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
 }
 
 @keyframes shellViewEnter {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translate3d(0, 16px, 0) scale(0.982);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
-[data-reduce-motion='1'] .shell-view-shell {
-  animation: none;
+.shell-view-shell--enter[data-shell-view='settings'],
+.shell-view-shell--enter[data-shell-view='account'] {
+  animation-name: shellViewEnterFromRight;
+}
+
+.shell-view-shell--enter[data-shell-view='news'],
+.shell-view-shell--enter[data-shell-view='screenshots'] {
+  animation-name: shellViewEnterFromLeft;
+}
+
+@keyframes shellViewEnterFromRight {
+  from {
+    opacity: 0;
+    transform: translate3d(18px, 8px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes shellViewEnterFromLeft {
+  from {
+    opacity: 0;
+    transform: translate3d(-14px, 8px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+[data-reduce-motion='1'] .shell-view-shell,
+[data-reduce-motion='1'] .shell-view-shell--exit,
+[data-reduce-motion='1'] .shell-view-shell--enter,
+html[data-reduce-motion='1'] .shell-view-shell,
+html[data-reduce-motion='1'] .shell-view-shell--exit,
+html[data-reduce-motion='1'] .shell-view-shell--enter {
+  animation: none !important;
+  transition: none !important;
+  opacity: 1 !important;
+  transform: none !important;
 }
 
 /*

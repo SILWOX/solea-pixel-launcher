@@ -98,9 +98,10 @@ html[data-ui-v3='1'] {
   border-radius: var(--v3-radius-xl);
   border: 1px solid color-mix(in srgb, var(--border) 65%, rgba(255, 255, 255, 0.08));
   box-shadow: 0 14px 44px rgba(0, 0, 0, 0.22);
-  background: rgba(6, 8, 14, 0.2);
-  backdrop-filter: blur(11px) saturate(1.06);
-  -webkit-backdrop-filter: blur(11px) saturate(1.06);
+  background: rgba(6, 8, 14, 0.42);
+  /* Blur réduit : gros backdrop-filter = crash GPU Windows (écran noir / « reload ») */
+  backdrop-filter: blur(6px) saturate(1.04);
+  -webkit-backdrop-filter: blur(6px) saturate(1.04);
 }
 
 .app-chrome[data-ui-v3='1'] .shell-content {

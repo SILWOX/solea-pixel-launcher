@@ -108,7 +108,7 @@ export async function reconnectDiscordRpcIfNeeded(): Promise<void> {
 export const SOLEA_LAUNCHER_RELEASES_URL = 'https://soleapixel.com'
 
 /** Invitation Discord Solea Pixel (même URL que dans l’UI du launcher). */
-export const SOLEA_DISCORD_INVITE_URL = 'https://discord.gg/jVGq5aZ6Wc'
+export const SOLEA_DISCORD_INVITE_URL = 'https://discord.gg/DCHQMzTAa8'
 
 export type RichPresencePack = {
   modpackName: string

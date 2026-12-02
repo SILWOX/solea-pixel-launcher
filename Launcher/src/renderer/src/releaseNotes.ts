@@ -1,5 +1,11 @@
 /** Notes affichées dans « Nouveautés » — clé = version semver du package. */
 export const RELEASE_NOTES: Record<string, { en: string; fr: string }> = {
+  '26.5.1': {
+    en:
+      '**26.5.1 | Release** (package **26.5.1**): Discord invite **discord.gg/DCHQMzTAa8**; Home shows **release notes only**; **Report a problem** opens Discord; footer polish + GPU stability; Better MC blurb synced with Modrinth.',
+    fr:
+      '**26.5.1 | Release** (paquet **26.5.1**) : Discord **discord.gg/DCHQMzTAa8** ; Accueil = **notes de version** seules ; **Signaler un problème** ouvre Discord ; footer + stabilité GPU ; description Better MC alignée Modrinth.'
+  },
   '26.5.0': {
     en:
       '**26.5 | Release** (package **26.5.0**): **AETHER UI V4** redesign, **Better MC** first in the list, new **Popular** / **Extreme Popularity** tags (Better MC: Extreme + Small). **Windows setup:** branded NSIS installer installs **for the whole PC**.',

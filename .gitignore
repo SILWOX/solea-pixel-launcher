@@ -40,3 +40,6 @@ Launcher/setupinfo
 
 # Icônes .ico sous src/ (non présentes sur origin — bruit courant)
 src/renderer/src/assets/*.ico
+
+# Assets / refs UI locales (hors dépôt)
+/ASSET DIVERS/

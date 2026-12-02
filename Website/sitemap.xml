@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-  <!-- Accueil : launcher Minecraft modpacks, actus et téléchargements officiels. -->
   <url>
     <loc>https://soleapixel.com/</loc>
-    <lastmod>2026-03-30</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
@@ -12,18 +11,40 @@
       <image:caption>Logo officiel du launcher Solea Pixel et de la communauté associée.</image:caption>
     </image:image>
   </url>
-  <!-- Licence SPL v1.0 : cadre légal contenus, launcher et modpacks. -->
+  <url>
+    <loc>https://soleapixel.com/about/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://soleapixel.com/downloads/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://soleapixel.com/faq/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://soleapixel.com/content/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+  </url>
   <url>
     <loc>https://soleapixel.com/license/</loc>
-    <lastmod>2026-03-30</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.55</priority>
   </url>
-  <!-- Hub plan du site & contenu : navigation structurée et futures pages éditoriales. -->
   <url>
-    <loc>https://soleapixel.com/content/</loc>
-    <lastmod>2026-03-30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.65</priority>
+    <loc>https://soleapixel.com/legal/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
   </url>
 </urlset>

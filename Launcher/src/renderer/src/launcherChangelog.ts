@@ -13,6 +13,19 @@ export type LauncherChangelogEntry = {
 
 export const LAUNCHER_CHANGELOG: LauncherChangelogEntry[] = [
   {
+    version: '26.5.1',
+    date: '2026-12-02',
+    changed: [
+      '**Discord:** invite link updated to the current Solea Pixel server (`discord.gg/DCHQMzTAa8`) across the launcher.',
+      '**Home & news:** middle column shows **release notes only** (Actu tab removed).',
+      '**Report a problem:** opens Discord directly (no in-app report form — webhook not wired).',
+      '**Footer:** version + Mojang credits aligned, more readable chips with themed glow; page transitions smoothed.',
+      '**Better MC:** home blurb synced with the Modrinth short description.',
+      '**Stability:** wallpaper/image flash fixes; Windows GPU crash mitigations (`exit_code=34`).',
+      '**Release branding:** footer and Home & news badge show **26.5.1 | Release** (package **26.5.1**).'
+    ]
+  },
+  {
     version: '26.5',
     date: '2026-11-24',
     added: [

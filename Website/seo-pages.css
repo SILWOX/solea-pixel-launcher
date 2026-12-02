@@ -1,0 +1,220 @@
+/**
+ * Pages SEO indexables (/downloads /about /faq /legal)
+ * Réutilise tokens site-v2 via body.site-v2
+ */
+
+.seo-page {
+  min-height: 100dvh;
+  color: var(--v2-ink, #f7f2ea);
+}
+
+.seo-page .seo-top {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  padding: 0.85rem clamp(1rem, 3vw, 2rem);
+  border-bottom: 1px solid rgba(255, 213, 74, 0.18);
+  background: rgba(8, 6, 10, 0.94);
+}
+
+.seo-page .seo-top__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  text-decoration: none;
+  color: inherit;
+  font-family: var(--font-display, 'Chakra Petch', sans-serif);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.seo-page .seo-top__brand img {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 196, 74, 0.4);
+}
+
+.seo-page .seo-top__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.55rem;
+}
+
+.seo-page .seo-top__nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  text-decoration: none;
+  color: rgba(247, 242, 234, 0.78);
+  font-size: 0.9rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+
+.seo-page .seo-top__nav a:hover,
+.seo-page .seo-top__nav a[aria-current='page'] {
+  color: #1a1008;
+  background: linear-gradient(168deg, #ffe082, #ffd54a 45%, #f2a73a);
+  border-color: rgba(255, 213, 74, 0.5);
+}
+
+.seo-page .seo-main {
+  width: min(920px, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: clamp(1.75rem, 4vw, 3rem) 0 4rem;
+}
+
+.seo-page .seo-eyebrow {
+  display: inline-block;
+  margin: 0 0 0.65rem;
+  padding: 0.28rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 196, 74, 0.28);
+  background: rgba(255, 196, 74, 0.08);
+  color: #ffd54a;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.seo-page .seo-main h1 {
+  margin: 0 0 0.85rem;
+  font-family: var(--font-display, 'Chakra Petch', sans-serif);
+  font-weight: 700;
+  font-size: clamp(1.85rem, 4vw, 2.6rem);
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+}
+
+.seo-page .seo-lead {
+  margin: 0 0 1.75rem;
+  max-width: 42rem;
+  color: rgba(247, 242, 234, 0.7);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.seo-page .seo-card {
+  margin: 0 0 1rem;
+  padding: 1.15rem 1.25rem;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 213, 74, 0.18);
+  background: rgba(14, 12, 16, 0.78);
+}
+
+.seo-page .seo-card h2 {
+  margin: 0 0 0.45rem;
+  font-family: var(--font-display, 'Chakra Petch', sans-serif);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.seo-page .seo-card p,
+.seo-page .seo-card li {
+  color: rgba(247, 242, 234, 0.72);
+  line-height: 1.55;
+}
+
+.seo-page .seo-card ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.15rem;
+}
+
+.seo-page .seo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1.5rem 0 2rem;
+}
+
+.seo-page .seo-actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0.75rem 1.25rem;
+  border-radius: 14px;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.seo-page .seo-actions a.seo-btn-primary {
+  color: #1a1008;
+  background: linear-gradient(168deg, #ffe082, #ffd54a 42%, #f2a73a);
+  border: 1px solid rgba(255, 213, 74, 0.55);
+}
+
+.seo-page .seo-actions a.seo-btn-line {
+  color: #f7f2ea;
+  border: 1px solid rgba(255, 213, 74, 0.28);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.seo-page .seo-faq details {
+  margin: 0 0 0.65rem;
+  padding: 0.85rem 1rem;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 213, 74, 0.16);
+  background: rgba(14, 12, 16, 0.72);
+}
+
+.seo-page .seo-faq summary {
+  cursor: pointer;
+  font-weight: 700;
+  list-style: none;
+}
+
+.seo-page .seo-faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.seo-page .seo-faq details p {
+  margin: 0.65rem 0 0;
+  color: rgba(247, 242, 234, 0.72);
+  line-height: 1.55;
+}
+
+.seo-page .seo-footer {
+  border-top: 1px solid rgba(255, 213, 74, 0.14);
+  padding: 1.5rem clamp(1rem, 3vw, 2rem) 2.5rem;
+}
+
+.seo-page .seo-footer__label {
+  margin: 0 0 0.65rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 213, 74, 0.75);
+  font-weight: 700;
+}
+
+.seo-page .seo-footer__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 1rem;
+}
+
+.seo-page .seo-footer__nav a {
+  color: rgba(247, 242, 234, 0.78);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.seo-page .seo-footer__nav a:hover {
+  color: #ffd54a;
+}
+
+@media (max-width: 640px) {
+  .seo-page .seo-top__nav {
+    width: 100%;
+  }
+}

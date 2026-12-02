@@ -677,19 +677,26 @@ function initMobileNav() {
   }
 
   burger.addEventListener('click', (e) => {
+    e.preventDefault()
     e.stopPropagation()
     toggle()
   })
 
   dock.querySelectorAll('a').forEach((a) => {
-    a.addEventListener('click', () => close())
+    a.addEventListener('click', (e) => {
+      e.stopPropagation()
+      close()
+    })
   })
 
-  document.addEventListener('click', (e) => {
+  /* Fermer au tap hors menu — pointerdown (mobile) + click (desktop) */
+  const onOutside = (e) => {
     if (!document.documentElement.hasAttribute('data-nav-open')) return
     if (panel.contains(e.target) || burger.contains(e.target)) return
     close()
-  })
+  }
+  document.addEventListener('pointerdown', onOutside)
+  document.addEventListener('click', onOutside)
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') close()

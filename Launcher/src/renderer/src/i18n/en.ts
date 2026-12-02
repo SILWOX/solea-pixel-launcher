@@ -523,7 +523,8 @@ export const EN: Record<string, string> = {
   'newsView.noOlderReleases': 'You’re on the first documented release in this list — nothing older to show yet.',
   'newsView.historyLabel': 'Release history',
   'newsView.reportSection': 'Report',
-  'newsView.reportHint': 'Send bugs and feedback straight to the team — or use Discord for a quick reply.',
+  'newsView.reportHint':
+    'No built-in report system yet — open Discord to send bugs and feedback to the team.',
   'newsView.quickLaunchTitle': 'Quick launch',
   'newsView.quickLaunchSubtitle': 'Jump back into your last session',
   'newsView.quickLaunchPlay': 'Play again',
@@ -579,7 +580,7 @@ export const EN: Record<string, string> = {
   'home.lead.mythic-trials-2':
     'Always more difficult, always more challenges — conquering space is your new big challenge. Face the void, survive beyond Earth, before radiation ends it all.',
   'home.lead.aeloria':
-    'Better MC [ PACK ] (NeoForge 1.21.1) — full Solea Pixel modpack (~100 mods): BMC mod, bosses, shaders, Aeloria-style adventure. Vanilla+ feel, 6 GB RAM minimum. modrinth.com/modpack/bmcpack',
+    'BMC Mod-Pack: an enhanced version of Minecraft that includes the Better Minecraft Mod, created by our team. We hope to breathe new life into Minecraft.',
   'home.lead.solea-optimised':
     'SOLEA OPTIMISED (Fabric 1.21.11) — Solea Pixel’s optimization pack: performance mods plus visual upgrades and shader support. Relive vanilla adventures in vivid colors without custom gameplay mods. Lightweight (~100 mods), 4 GB RAM minimum. Official project: modrinth.com/modpack/solea-optimised',
   'home.playLaunching': 'Launching…',
