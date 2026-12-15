@@ -20,8 +20,6 @@
       'discover.pageTitle': 'SOLEA PIXEL — Discover',
       'discover.eyebrow': 'Catalogue',
       'discover.title': 'Discover',
-      'discover.lead':
-        'Two rows of Modrinth packs & mods — one scrolls left, one right; pause on hover.',
       'discover.loading': 'Loading projects from Modrinth…',
       'discover.error': 'Could not load Modrinth projects ({detail}).',
       'discover.empty': 'Nothing here yet.',
@@ -679,8 +677,6 @@
       'discover.pageTitle': 'SOLEA PIXEL — Découvrir',
       'discover.eyebrow': 'Catalogue',
       'discover.title': 'Découvrir',
-      'discover.lead':
-        'Deux lignes de packs & mods Modrinth — une défile à gauche, l’autre à droite ; pause au survol.',
       'discover.loading': 'Chargement des projets Modrinth…',
       'discover.error': 'Impossible de charger Modrinth ({detail}).',
       'discover.empty': 'Rien ici pour le moment.',
