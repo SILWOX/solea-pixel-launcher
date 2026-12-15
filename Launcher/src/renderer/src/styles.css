@@ -1,7 +1,7 @@
-/* AETHER UI — V1 | Solea Pixel Launcher (proprietary interface layer). */
+/* PORTAL UI | Solea Pixel Launcher. */
 
 :root {
-  /* AETHER V4 — void chaud + or abeille */
+  /* PORTAL V1 — void chaud + or abeille */
   --bg-void: #060508;
   --bg-sidebar: #0c0a0e;
   --bg-panel: rgba(16, 14, 18, 0.78);
@@ -20,12 +20,12 @@
   --accent-orange-hover: color-mix(in srgb, var(--accent-bee-bright, #ffe082) 88%, white);
   --accent-glow: color-mix(in srgb, var(--accent-orange) 48%, transparent);
   --glass: rgba(22, 18, 24, 0.58);
-  /* Scrollbars AETHER — largeur par défaut (surchargée sur certains panneaux) */
-  --aether-scroll-w: 9px;
-  --aether-scroll-track: rgba(255, 255, 255, 0.035);
-  --aether-scroll-track-edge: rgba(255, 255, 255, 0.07);
-  --aether-scroll-thumb-mid: color-mix(in srgb, var(--accent-orange) 52%, #2c2c34);
-  --aether-scroll-thumb-deep: color-mix(in srgb, var(--accent-orange) 38%, #121216);
+  /* Scrollbars PORTAL — largeur par défaut (surchargée sur certains panneaux) */
+  --portal-scroll-w: 9px;
+  --PORTAL-scroll-track: rgba(255, 255, 255, 0.035);
+  --PORTAL-scroll-track-edge: rgba(255, 255, 255, 0.07);
+  --PORTAL-scroll-thumb-mid: color-mix(in srgb, var(--accent-orange) 52%, #2c2c34);
+  --PORTAL-scroll-thumb-deep: color-mix(in srgb, var(--accent-orange) 38%, #121216);
   /* Hiérarchie typographique V4 */
   --font-detail: 'Inter', system-ui, sans-serif;
   --font-minecraft: 'Mac Minecraft', 'Segoe UI', sans-serif;
@@ -113,7 +113,7 @@ body {
   overflow: hidden;
 }
 
-/* —— AETHER UI — scrollbars ——
+/* —— PORTAL UI — scrollbars ——
  * Chromium 121+ : toute valeur autre que `auto` pour scrollbar-color / scrollbar-width
  * sur un conteneur fait ignorer ::-webkit-scrollbar sur ce même élément (voir MDN).
  * Le sélecteur universel * imposait donc le thème « fin » partout et annulait les
@@ -121,7 +121,7 @@ body {
 @supports not selector(::-webkit-scrollbar-thumb) {
   * {
     scrollbar-width: thin;
-    scrollbar-color: var(--aether-scroll-thumb-mid) rgba(0, 0, 0, 0.22);
+    scrollbar-color: var(--PORTAL-scroll-thumb-mid) rgba(0, 0, 0, 0.22);
   }
 
   [data-theme='light'] * {
@@ -130,8 +130,8 @@ body {
 }
 
 ::-webkit-scrollbar {
-  width: var(--aether-scroll-w);
-  height: var(--aether-scroll-w);
+  width: var(--portal-scroll-w);
+  height: var(--portal-scroll-w);
 }
 
 ::-webkit-scrollbar-button {
@@ -143,9 +143,9 @@ body {
 ::-webkit-scrollbar-track {
   margin: 8px 3px;
   border-radius: 100px;
-  background: var(--aether-scroll-track);
+  background: var(--PORTAL-scroll-track);
   box-shadow:
-    inset 0 0 0 1px var(--aether-scroll-track-edge),
+    inset 0 0 0 1px var(--PORTAL-scroll-track-edge),
     inset 0 2px 6px rgba(0, 0, 0, 0.28);
 }
 
@@ -163,8 +163,8 @@ body {
   background-image: linear-gradient(
     168deg,
     color-mix(in srgb, var(--accent-orange) 42%, #f4f4f6) 0%,
-    var(--aether-scroll-thumb-mid) 38%,
-    var(--aether-scroll-thumb-deep) 100%
+    var(--PORTAL-scroll-thumb-mid) 38%,
+    var(--PORTAL-scroll-thumb-deep) 100%
   );
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }

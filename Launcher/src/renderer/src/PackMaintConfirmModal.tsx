@@ -1,5 +1,6 @@
-/** AETHER UI — V1 | Solea Pixel Launcher (proprietary interface layer). */
+/** PORTAL UI | Solea Pixel Launcher. */
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useI18n } from './i18n/I18nContext'
 import { useFocusTrap } from './a11y/useFocusTrap'
 import type { ReinstallPreserveOptions } from './launcherTypes'
@@ -34,15 +35,15 @@ export function PackMaintConfirmModal(props: PackMaintConfirmModalProps) {
     if (open && variant === 'reinstall') setPreserve({ ...defaultPreserve })
   }, [open, variant])
 
-  if (!open) return null
+  if (!open || typeof document === 'undefined') return null
 
   const describedBy =
     variant === 'reinstall'
       ? 'pack-confirm-desc pack-confirm-preserve-hint'
       : 'pack-confirm-desc'
 
-  return (
-    <div className="pack-confirm-backdrop" role="presentation" onClick={onCancel}>
+  return createPortal(
+    <div className="pack-confirm-backdrop pack-confirm-backdrop--front" role="presentation" onClick={onCancel}>
       <div
         ref={dialogRef}
         className={`pack-confirm-modal pack-confirm-modal--${variant} solea-modal-surface`}
@@ -113,6 +114,7 @@ export function PackMaintConfirmModal(props: PackMaintConfirmModalProps) {
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }

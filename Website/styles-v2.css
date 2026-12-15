@@ -449,6 +449,19 @@ html[data-active-section='features'] .site-v2 .ambient-blob--about {
   height: auto;
 }
 
+.site-v2 .tilt-mockup--rotate {
+  aspect-ratio: 1024 / 575;
+}
+
+.site-v2 .tilt-mockup--rotate .tilt-mockup__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
 .site-v2 .tilt-anno {
   z-index: 4;
   pointer-events: none;

@@ -22,6 +22,7 @@ import {
   resolveLatestNeoForgeBuild,
   resolveNeoForgeBuildForInstance
 } from './neoForgeResolve.js'
+import { waitWhileInstallPaused } from './installPauseGate.js'
 
 const API = 'https://api.modrinth.com/v2'
 
@@ -145,6 +146,7 @@ async function runWithConcurrency<T>(items: T[], limit: number, fn: (item: T) =>
   let idx = 0
   async function worker(): Promise<void> {
     while (true) {
+      await waitWhileInstallPaused()
       const i = idx++
       if (i >= n) return
       await fn(items[i]!)

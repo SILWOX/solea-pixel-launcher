@@ -1,4 +1,4 @@
-/** AETHER UI — V1 | Solea Pixel Launcher (proprietary interface layer). */
+/** PORTAL UI | Solea Pixel Launcher. */
 import { useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { TFunction } from './i18n/I18nContext'

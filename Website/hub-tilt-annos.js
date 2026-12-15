@@ -1,10 +1,16 @@
 /**
- * Accueil — étiquettes mockup : i18n aléatoire, palette, positions sans chevauchement.
+ * Accueil — étiquettes mockup : i18n, palette, positions sans chevauchement.
+ * Expose SoleaHubTilt.refresh({ poolMode }) pour la rotation showcase.
  */
 ;(function () {
-  const POOL_SIZE = 10
+  const POOL_SIZE = 13
   /** Index 7 = « serveur local » — fonctionnalité retirée du launcher. */
   const EXCLUDED_POOL_IDS = new Set([7])
+  const DEFAULT_POOL = [...Array(POOL_SIZE).keys()].filter(
+    (id) => !EXCLUDED_POOL_IDS.has(id) && (id < 10 || id === 10),
+  )
+  /** Collab CobbleStudio + PORTAL — mis en avant sur la vue carousel. */
+  const COLLAB_POOL = [10, 11, 12, 2, 3, 5]
   const PALETTES = ['accent', 'blue', 'violet', 'green', 'gold']
   const FLOAT_CLASSES = ['tilt-anno--float-a', 'tilt-anno--float-b', 'tilt-anno--float-c']
   /** Marge minimale entre deux cartes (px, coordonnées viewport) */
@@ -34,9 +40,8 @@
     return a
   }
 
-  function pickUnique(n, max) {
-    const ids = [...Array(max).keys()].filter((id) => !EXCLUDED_POOL_IDS.has(id))
-    return shuffle(ids).slice(0, n)
+  function pickFrom(pool, n) {
+    return shuffle(pool).slice(0, n)
   }
 
   function applyPosition(el, spec) {
@@ -160,27 +165,45 @@
     }
   }
 
-  function init() {
-    const root = document.getElementById('tilt-inner')
-    if (!root) return
-    const slots = [...root.querySelectorAll('[data-tilt-anno-slot]')]
-    if (slots.length !== 3) return
+  let root = null
+  let slots = []
+  let runLayout = () => {}
+  let currentMode = 'default'
 
-    const poolIds = pickUnique(3, POOL_SIZE)
+  function assignPool(poolMode) {
+    currentMode = poolMode === 'collab' ? 'collab' : 'default'
+    const pool = currentMode === 'collab' ? COLLAB_POOL : DEFAULT_POOL
+    const poolIds = pickFrom(pool, 3)
+    // Toujours au moins une pastille CobbleStudio / collab (10–12)
+    if (!poolIds.some((id) => id >= 10)) {
+      poolIds[0] = currentMode === 'collab' ? 10 : 10
+    }
     const floatOrder = shuffle([...FLOAT_CLASSES])
 
     slots.forEach((el, i) => {
       el.dataset.poolId = String(poolIds[i])
       el.dataset.tiltPal = PALETTES[Math.floor(Math.random() * PALETTES.length)]
       setFloatClass(el, floatOrder[i])
+      el.classList.remove('tilt-anno--swap')
+      void el.offsetWidth
+      el.classList.add('tilt-anno--swap')
     })
 
     refreshTexts(slots)
-
-    const runLayout = () => placeWithoutOverlap(slots, root)
     runLayout()
     requestAnimationFrame(runLayout)
     requestAnimationFrame(() => requestAnimationFrame(runLayout))
+  }
+
+  function init() {
+    root = document.getElementById('tilt-inner')
+    if (!root) return
+    slots = [...root.querySelectorAll('[data-tilt-anno-slot]')]
+    if (slots.length !== 3) return
+
+    runLayout = () => placeWithoutOverlap(slots, root)
+
+    assignPool('default')
 
     window.addEventListener('solea-lang-change', () => {
       refreshTexts(slots)
@@ -196,6 +219,12 @@
       },
       { passive: true },
     )
+
+    window.SoleaHubTilt = {
+      refresh(opts) {
+        assignPool(opts?.poolMode || currentMode)
+      },
+    }
   }
 
   init()

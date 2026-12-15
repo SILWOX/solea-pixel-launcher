@@ -1,4 +1,4 @@
-/** AETHER UI — V1 | Solea Pixel Launcher (proprietary interface layer). */
+/** PORTAL UI | Solea Pixel Launcher. */
 import { useI18n } from '../i18n/I18nContext'
 import { renderActuSegmentBody } from './parseActuMarkup'
 

@@ -1,4 +1,4 @@
-/* AETHER UI — V1 | Solea Pixel Launcher (proprietary interface layer). */
+/* PORTAL UI | Solea Pixel Launcher. */
 /* Inter — UI, petits textes, légendes (SIL Open Font License) */
 @font-face {
   font-family: 'Inter';
@@ -47,7 +47,7 @@
   font-display: swap;
 }
 
-/* Minecraft Ten — titres display AETHER V4 */
+/* Minecraft Ten — titres display PORTAL V1 */
 @font-face {
   font-family: 'Minecraft Ten';
   src: url('./assets/fonts/MinecraftTen.ttf') format('truetype');

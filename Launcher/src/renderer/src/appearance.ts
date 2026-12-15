@@ -1,4 +1,4 @@
-/** AETHER UI — V1 | Solea Pixel Launcher (proprietary interface layer). */
+/** PORTAL UI | Solea Pixel Launcher. */
 import {
   SOLEA_ACCENT_BEE_GOLD,
   SOLEA_ACCENT_BEE_GOLD_AMBER,
@@ -118,7 +118,7 @@ function applyPrimaryButtonFg(root: HTMLElement, accent: string): void {
   )
 }
 
-/** Or abeille fixe (thème studio / défaut AETHER). */
+/** Or abeille fixe (thème studio / défaut PORTAL). */
 function applyBeeGoldTokens(root: HTMLElement): void {
   const accent = SOLEA_ACCENT_BEE_GOLD
   root.style.setProperty('--accent', accent)
@@ -199,7 +199,7 @@ export function applyAppearanceSettings(s: LauncherSettingsUI): void {
   const anyGlass = Boolean(s.uiChromeGlass || s.uiLiquidGlass)
   root.dataset.chromeGlass = anyGlass ? '1' : '0'
   root.dataset.liquidGlass = s.uiLiquidGlass ? '1' : '0'
-  root.dataset.settingsShell = s.uiSettingsShell === 'legacy' ? 'legacy' : 'aether2'
+  root.dataset.settingsShell = s.uiSettingsShell === 'legacy' ? 'legacy' : 'portal'
 
   const accent = resolveAccentHex(s)
 

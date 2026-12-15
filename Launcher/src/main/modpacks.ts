@@ -5,6 +5,7 @@ export type ModpackId =
   | 'mythic-trials-2'
   | 'aeloria'
   | 'solea-optimised'
+  | 'earthmc'
 
 export type ModpackLoader = 'neoforge' | 'forge' | 'fabric'
 
@@ -94,6 +95,16 @@ export const MODPACKS: ModpackSpec[] = [
     recommendedJava: '21',
     discordLargeImageKey: 'solea_pack_optimised',
     discordUrl: 'https://discord.gg/DCHQMzTAa8'
+  },
+  {
+    id: 'earthmc',
+    displayName: 'EarthMC',
+    projectSlug: 'earthmca',
+    gameVersion: '1.21.11',
+    loader: 'fabric',
+    recommendedJava: '21',
+    discordLargeImageKey: 'solea_pack_earthmc',
+    discordUrl: 'https://discord.gg/tPKYqUWyYB'
   }
 ]
 

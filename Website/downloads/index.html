@@ -19,14 +19,18 @@
       property="og:description"
       content="Installateur Windows et DMG macOS du launcher Solea Pixel. Téléchargement officiel direct."
     />
-    <meta property="og:image" content="https://soleapixel.com/assets/logo.png" />
+    <meta name="theme-color" content="#ffd54a" />
+    <meta property="og:image" content="https://soleapixel.com/assets/og-discord.jpg" />
+    <meta property="og:image:width" content="1024" />
+    <meta property="og:image:height" content="576" />
+    <meta property="og:image:type" content="image/jpeg" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Téléchargements — SOLEA PIXEL" />
     <meta
       name="twitter:description"
       content="Installateur Windows et DMG macOS du launcher Solea Pixel. Téléchargement officiel direct."
     />
-    <meta name="twitter:image" content="https://soleapixel.com/assets/logo.png" />
+    <meta name="twitter:image" content="https://soleapixel.com/assets/og-discord.jpg" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -89,6 +93,7 @@
     <link rel="stylesheet" href="/styles-renewal.css" />
     <link rel="stylesheet" href="/styles-v2.css" />
     <link rel="stylesheet" href="/seo-pages.css" />
+    <link rel="stylesheet" href="/footer-solea.css" />
   </head>
   <body class="site-renewal site-v2 seo-page">
     <div class="ambient" aria-hidden="true">
@@ -103,10 +108,11 @@
       </a>
       <nav class="seo-top__nav" aria-label="Navigation">
         <a href="/">Accueil</a>
-        <a href="/about/">À propos</a>
+        <a href="/#discover">Découvrir</a>
+        <a href="/#features">À propos</a>
         <a href="/downloads/" aria-current="page">Téléchargements</a>
         <a href="/faq/">FAQ</a>
-        <a href="/content/">Contenu</a>
+        <a href="/#discover">Découvrir</a>
         <a href="/license/">Licence SPL</a>
       </nav>
     </header>
@@ -163,20 +169,11 @@
       </article>
     </main>
 
-    <footer class="seo-footer">
-      <p class="seo-footer__label">Plan du site</p>
-      <nav class="seo-footer__nav" aria-label="Plan du site">
-        <a href="/">Accueil</a>
-        <a href="/about/">À propos</a>
-        <a href="/downloads/">Téléchargements</a>
-        <a href="/faq/">FAQ</a>
-        <a href="/content/">Contenu</a>
-        <a href="/license/">Licence SPL</a>
-        <a href="/legal/">Mentions &amp; confidentialité</a>
-        <a href="https://discord.gg/DCHQMzTAa8" rel="noopener noreferrer">Discord</a>
-      </nav>
-    </footer>
-
+    <script src="/i18n.js"></script>
+    <script src="/footer-solea.js" defer></script>
+    <script>
+      window.SoleaI18n && window.SoleaI18n.init()
+    </script>
     <script src="/github-releases.js"></script>
     <script>
       ;(async function () {

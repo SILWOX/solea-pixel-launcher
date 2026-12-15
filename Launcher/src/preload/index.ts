@@ -131,6 +131,10 @@ const api = {
   installModpack: () => ipcRenderer.invoke('modpack:install'),
   installModpackPack: (id: string) =>
     ipcRenderer.invoke('modpack:install-pack', id) as Promise<{ ok: true } | { ok: false; error: string }>,
+  setModpackInstallPaused: (paused: boolean) =>
+    ipcRenderer.invoke('modpack:install-set-paused', paused) as Promise<{ ok: true; paused: boolean }>,
+  getModpackInstallPaused: () =>
+    ipcRenderer.invoke('modpack:install-is-paused') as Promise<{ paused: boolean }>,
   reinstallModpack: (id: string, preserve?: Record<string, unknown>) =>
     ipcRenderer.invoke('modpack:reinstall', id, preserve) as Promise<
       { ok: true } | { ok: false; error: string }
@@ -294,12 +298,13 @@ const api = {
     ipcRenderer.invoke('debug:open-known-folder', kind) as Promise<
       { ok: true } | { ok: false; error: string }
     >,
-  debugRequestFakeInstall: (kind: 'install' | 'update') =>
+  debugRequestFakeInstall: (kind: 'install' | 'update' | 'download' | 'setup') =>
     ipcRenderer.invoke('debug:fake-install-main', kind) as Promise<
       { ok: true } | { ok: false; error: string }
     >,
-  onDebugFakeInstall: (cb: (kind: 'install' | 'update') => void) => {
-    const listener = (_e: Electron.IpcRendererEvent, k: 'install' | 'update') => cb(k)
+  onDebugFakeInstall: (cb: (kind: 'install' | 'update' | 'download' | 'setup') => void) => {
+    const listener = (_e: Electron.IpcRendererEvent, k: 'install' | 'update' | 'download' | 'setup') =>
+      cb(k)
     ipcRenderer.on('debug-fake-install', listener)
     return () => ipcRenderer.removeListener('debug-fake-install', listener)
   },

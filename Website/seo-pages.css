@@ -111,6 +111,13 @@
   background: rgba(14, 12, 16, 0.78);
 }
 
+.seo-page .seo-card--hire {
+  border-color: color-mix(in srgb, #ffd54a 45%, rgba(255, 255, 255, 0.12));
+  background:
+    linear-gradient(145deg, rgba(255, 213, 74, 0.1), transparent 55%),
+    rgba(14, 12, 16, 0.78);
+}
+
 .seo-page .seo-card h2 {
   margin: 0 0 0.45rem;
   font-family: var(--font-display, 'Chakra Petch', sans-serif);

@@ -1,4 +1,4 @@
-/** AETHER UI — V1 | Solea Pixel Launcher (proprietary interface layer). */
+/** PORTAL UI | Solea Pixel Launcher. */
 import {
   createContext,
   useCallback,
@@ -15,7 +15,7 @@ export type ToastKind = 'info' | 'success' | 'error'
 
 export type ToastAction = { label: string; onClick: () => void }
 
-const MAX_TOASTS = 4
+const MAX_TOASTS = 5
 
 type ToastItem = {
   id: number
@@ -144,14 +144,24 @@ function ToastChrome({ item, onDismiss }: { item: ToastItem; onDismiss: () => vo
   )
 }
 
+const STACK_LEAVE_MS = 320
+
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([])
   const [stackHovered, setStackHovered] = useState(false)
   const idRef = useRef(0)
   const timers = useRef<Map<number, number>>(new Map())
   const pausedRef = useRef(false)
+  const leaveTimerRef = useRef<number | null>(null)
   const itemsRef = useRef<ToastItem[]>([])
   itemsRef.current = items
+
+  const clearLeaveTimer = useCallback(() => {
+    if (leaveTimerRef.current !== null) {
+      window.clearTimeout(leaveTimerRef.current)
+      leaveTimerRef.current = null
+    }
+  }, [])
 
   const clearTimer = useCallback((id: number) => {
     const tid = timers.current.get(id)
@@ -231,6 +241,21 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo(() => ({ pushToast }), [pushToast])
 
+  const holdStackOpen = useCallback(() => {
+    clearLeaveTimer()
+    setStackHovered(true)
+    pauseAll()
+  }, [clearLeaveTimer, pauseAll])
+
+  const releaseStackSoon = useCallback(() => {
+    clearLeaveTimer()
+    leaveTimerRef.current = window.setTimeout(() => {
+      leaveTimerRef.current = null
+      setStackHovered(false)
+      resumeAll()
+    }, STACK_LEAVE_MS) as unknown as number
+  }, [clearLeaveTimer, resumeAll])
+
   const stacked = items.length > 1
   const stackClass = [
     'toast-stack',
@@ -254,22 +279,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               } as React.CSSProperties)
             : undefined
         }
-        onMouseEnter={() => {
-          setStackHovered(true)
-          pauseAll()
-        }}
-        onMouseLeave={() => {
-          setStackHovered(false)
-          resumeAll()
-        }}
-        onFocusCapture={() => {
-          setStackHovered(true)
-          pauseAll()
-        }}
+        onPointerEnter={holdStackOpen}
+        onPointerLeave={releaseStackSoon}
+        onFocusCapture={holdStackOpen}
         onBlurCapture={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-            setStackHovered(false)
-            resumeAll()
+            releaseStackSoon()
           }
         }}
       >

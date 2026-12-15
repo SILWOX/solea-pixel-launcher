@@ -1,4 +1,4 @@
-/* AETHER UI — V1 | Solea Pixel Launcher (proprietary interface layer). */
+/* PORTAL UI | Solea Pixel Launcher. */
 /* Fenêtre debug (?solea=debug) — sans cadre OS, thème aligné sur le launcher */
 
 .debug-actu-syntax-panel {
@@ -159,7 +159,7 @@
 }
 
 .debug-layout::-webkit-scrollbar {
-  width: var(--aether-scroll-w, 10px);
+  width: var(--portal-scroll-w, 10px);
 }
 
 .debug-layout::-webkit-scrollbar-track {

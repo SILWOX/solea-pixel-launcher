@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="SOLEA PIXEL : launcher Minecraft gratuit pour installer nos modpacks via Modrinth. Téléchargement Windows & macOS, FAQ, licence SPL et communauté Discord."
+      content="SOLEA PIXEL : launcher Minecraft gratuit, studio de modpacks et catalogue Modrinth. Téléchargement Windows & macOS, FAQ et Discord."
     />
     <title data-i18n="page.title">SOLEA PIXEL — Launcher Minecraft</title>
     <link rel="canonical" href="https://soleapixel.com/" />
@@ -13,25 +13,32 @@
     <link rel="icon" type="image/png" href="/assets/logo.png" sizes="48x48" />
     <link rel="apple-touch-icon" href="/assets/logo.png" />
     <meta name="application-name" content="SOLEA PIXEL" />
+    <meta name="theme-color" content="#ffd54a" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta property="og:site_name" content="SOLEA PIXEL" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fr_FR" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:url" content="https://soleapixel.com/" />
-    <meta property="og:title" content="SOLEA PIXEL — Launcher Minecraft" />
+    <meta property="og:title" content="SOLEA PIXEL — Launcher · Modpack studio · Minecraft" />
     <meta
       property="og:description"
-      content="Launcher Minecraft gratuit Solea Pixel : modpacks Modrinth, téléchargements officiels, FAQ et Discord."
+      content="Launcher Minecraft gratuit, studio de modpacks et catalogue Modrinth. Télécharge Solea Pixel et découvre nos packs."
     />
-    <meta property="og:image" content="https://soleapixel.com/assets/logo.png" />
+    <meta property="og:image" content="https://soleapixel.com/assets/og-discord.jpg" />
+    <meta property="og:image:secure_url" content="https://soleapixel.com/assets/og-discord.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1024" />
+    <meta property="og:image:height" content="576" />
+    <meta property="og:image:alt" content="SOLEA PIXEL — Launcher, modpack studio, Minecraft" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="SOLEA PIXEL — Launcher Minecraft" />
+    <meta name="twitter:title" content="SOLEA PIXEL — Launcher · Modpack studio · Minecraft" />
     <meta
       name="twitter:description"
-      content="Launcher Minecraft gratuit Solea Pixel : modpacks Modrinth, téléchargements officiels, FAQ et Discord."
+      content="Launcher Minecraft gratuit, studio de modpacks et catalogue Modrinth. Télécharge Solea Pixel et découvre nos packs."
     />
-    <meta name="twitter:image" content="https://soleapixel.com/assets/logo.png" />
+    <meta name="twitter:image" content="https://soleapixel.com/assets/og-discord.jpg" />
+    <meta name="twitter:image:alt" content="SOLEA PIXEL — Launcher, modpack studio, Minecraft" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -112,9 +119,9 @@
               {
                 "@type": "ListItem",
                 "position": 5,
-                "name": "Contenu",
+                "name": "Découvrir",
                 "description": "Catalogue Modrinth des projets SOLEA PIXEL.",
-                "item": "https://soleapixel.com/content/"
+                "item": "https://soleapixel.com/#discover"
               },
               {
                 "@type": "ListItem",
@@ -138,24 +145,31 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Syne:wght@600;700;800&family=Chakra+Petch:wght@500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap"
       rel="stylesheet"
     />
     <link rel="preconnect" href="https://api.github.com" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="styles-renewal.css" />
     <link rel="stylesheet" href="styles-v2.css" />
+    <link rel="stylesheet" href="styles-portal26.css" />
+    <link rel="stylesheet" href="discover/discover.css" />
+    <link rel="stylesheet" href="footer-solea.css" />
   </head>
-  <body class="site-renewal site-v2">
+  <body class="site-renewal site-v2 site-portal26">
     <a class="skip-link" href="#contenu-principal" data-i18n="nav.skip">Skip to content</a>
     <div class="ambient" aria-hidden="true">
       <div class="ambient__base"></div>
+      <div class="ambient__glows" aria-hidden="true">
+        <span class="ambient-glow ambient-glow--gold"></span>
+        <span class="ambient-glow ambient-glow--violet"></span>
+        <span class="ambient-glow ambient-glow--red"></span>
+      </div>
       <div class="ambient__blobs">
         <div class="ambient-blob ambient-blob--orange"></div>
         <div class="ambient-blob ambient-blob--blue"></div>
         <div class="ambient-blob ambient-blob--green"></div>
         <div class="ambient-blob ambient-blob--violet"></div>
-        <!-- Orbes supplémentaires : actifs surtout sur À propos (#features) -->
         <div class="ambient-blob ambient-blob--about ambient-blob--about-1" aria-hidden="true"></div>
         <div class="ambient-blob ambient-blob--about ambient-blob--about-2" aria-hidden="true"></div>
         <div class="ambient-blob ambient-blob--about ambient-blob--about-3" aria-hidden="true"></div>
@@ -163,6 +177,7 @@
         <div class="ambient-blob ambient-blob--about ambient-blob--about-5" aria-hidden="true"></div>
         <div class="ambient-blob ambient-blob--about ambient-blob--about-6" aria-hidden="true"></div>
       </div>
+      <canvas id="solea-ambient-net" class="ambient-net" aria-hidden="true" width="300" height="150"></canvas>
       <canvas id="solea-hub-stars" class="hub-stars" aria-hidden="true" width="300" height="150"></canvas>
       <canvas id="solea-hub-bg-fx" class="hub-bg-fx" aria-hidden="true" width="300" height="150"></canvas>
       <div class="ambient__grain"></div>
@@ -174,11 +189,16 @@
         <div class="nav__glow" aria-hidden="true"></div>
         <a class="nav-brand" href="#hub" data-i18n-aria="nav.home">
           <span class="nav-brand__mark">
-            <img src="assets/logo.png" width="44" height="44" alt="Solea Pixel" />
+            <img src="assets/logo.png" width="44" height="44" alt="" />
           </span>
           <span class="nav-brand__type">
-            <span class="nav-brand__solea">SOLEA</span>
-            <span class="nav-brand__pixel">PIXEL</span>
+            <img
+              class="nav-brand__wordmark"
+              src="assets/solea-pixel-wordmark.png?v=mojang"
+              width="220"
+              height="36"
+              alt="SOLEA PIXEL"
+            />
           </span>
         </a>
         <button
@@ -196,10 +216,10 @@
         <div class="nav__center" id="site-nav-panel">
           <nav class="nav-links nav-dock" id="site-nav-dock" aria-label="Navigation">
             <a href="#hub" class="is-active" data-i18n="nav.home">Home</a>
+            <a href="#discover" data-i18n="nav.discover">Discover</a>
             <a href="#features" data-i18n="nav.about">About</a>
             <a href="#downloads" data-i18n="nav.downloads">Downloads</a>
             <a href="#faq" data-i18n="nav.faq">FAQ</a>
-            <a href="/content/" class="nav-link--content" data-i18n="nav.content">Content</a>
           </nav>
         </div>
         <div class="nav-actions">
@@ -221,7 +241,7 @@
             </a>
             <a
               class="btn btn-social btn-social--youtube"
-              href="https://www.youtube.com/@SILWOX"
+              href="https://www.youtube.com/@LORD_RYVEN"
               target="_blank"
               rel="noopener noreferrer"
               data-i18n-aria="nav.ariaYoutube"
@@ -308,8 +328,8 @@
               <div class="hub-stage">
                 <div class="hub__copy">
                   <h1 class="hub__title">
-                    <span class="hub__title-line" data-i18n="hub.h1a">Everything to play</span>
-                    <span class="hub__title-accent" data-i18n="hub.h1b">SOLEA packs</span>
+                    <span class="hub__title-line">SOLEA PIXEL</span>
+                    <span class="hub__title-accent">LAUNCHER</span>
                   </h1>
                   <div class="hub__universe" aria-live="polite">
                     <span class="hub__universe-prefix" data-i18n="hub.typePrefix">The SOLEA PIXEL universe:</span>
@@ -317,7 +337,7 @@
                       <span id="typewriter-target" class="hub__universe-target"></span><span class="hub__caret" aria-hidden="true">|</span>
                     </span>
                   </div>
-                  <p class="hub__lead" data-i18n="hub.lead"></p>
+                  <p class="hub__lead"></p>
                   <div class="hub__cta">
                     <a href="#downloads" class="btn btn-download btn-lg">
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -325,7 +345,7 @@
                       </svg>
                       <span data-i18n="hub.btnDl">Download</span>
                     </a>
-                    <a class="btn btn-line btn-lg" href="#features"><span data-i18n="hub.btnDiscover">Discover</span></a>
+                    <a class="btn btn-line btn-lg" href="#discover"><span data-i18n="hub.btnDiscover">Discover</span></a>
                   </div>
                   <p class="hub__version hub__version--pending" id="hub-version" data-i18n="hub.versionLoading">…</p>
                 </div>
@@ -334,15 +354,26 @@
                   <div class="tilt-wrap" id="tilt-wrap" tabindex="-1">
                     <div class="tilt-frame" id="tilt-frame">
                       <div class="tilt-inner" id="tilt-inner">
-                        <div class="tilt-mockup">
+                        <div class="tilt-mockup tilt-mockup--rotate">
                           <img
-                            class="tilt-mockup__img"
-                            src="assets/hub-launcher.png"
+                            class="tilt-mockup__img tilt-mockup__img--a is-active"
+                            data-slide="0"
+                            src="assets/hub-launcher-home.jpg"
                             width="1024"
                             height="575"
-                            alt="Solea Pixel launcher — Home &amp; news"
+                            alt="Solea Pixel launcher — PORTAL home and news"
                             decoding="async"
                             fetchpriority="high"
+                          />
+                          <img
+                            class="tilt-mockup__img tilt-mockup__img--b"
+                            data-slide="1"
+                            src="assets/hub-launcher-portal.jpg"
+                            width="1024"
+                            height="575"
+                            alt=""
+                            decoding="async"
+                            aria-hidden="true"
                           />
                         </div>
                         <div class="tilt-anno tilt-anno--float-a" data-tilt-anno-slot aria-hidden="true">
@@ -369,6 +400,71 @@
             <!-- Kept for main.js GitHub version sync (visible line is #hub-version) -->
             <span id="stat-version" class="sr-only">…</span>
           </div>
+
+          <a
+            class="hub-scroll-cue"
+            href="#discover"
+            data-i18n-aria="hub.scrollDown"
+            aria-label="Scroll down"
+          >
+            <span class="hub-scroll-cue__chev" aria-hidden="true"></span>
+          </a>
+        </section>
+
+        <section class="site-section site-section--discover" id="discover" aria-labelledby="discover-heading">
+          <div class="site-section__inner site-section__inner--wide disc-embed">
+            <header class="section-head section-head--discover">
+              <span class="section-head__tag" data-i18n="discover.eyebrow">Catalogue</span>
+              <div class="section-head__line" aria-hidden="true"></div>
+              <h2 class="section-head__title" id="discover-heading" data-i18n="discover.title">Discover</h2>
+              <p class="section-head__lead" data-i18n="discover.lead"></p>
+            </header>
+
+            <p class="disc-status" data-disc-status hidden></p>
+
+            <div class="disc-stage disc-stage--dual" data-disc-stage>
+              <button
+                type="button"
+                class="disc-arrow disc-arrow--prev"
+                data-disc-prev
+                data-i18n-aria="discover.prev"
+                aria-label="Previous"
+              >
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden>
+                  <path d="M15 6 9 12l6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="disc-arrow disc-arrow--next"
+                data-disc-next
+                data-i18n-aria="discover.next"
+                aria-label="Next"
+              >
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden>
+                  <path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <div class="disc-rail" data-disc-rail="left">
+                <div class="disc-track" data-disc-track="row-left" data-disc-dir="left" tabindex="0"></div>
+              </div>
+              <div class="disc-rail" data-disc-rail="right">
+                <div class="disc-track" data-disc-track="row-right" data-disc-dir="right" tabindex="0"></div>
+              </div>
+            </div>
+
+            <div class="disc-footer-cta">
+              <p class="disc-footer-cta__text" data-i18n="discover.ctaText"></p>
+              <a
+                class="disc-footer-cta__btn"
+                href="https://modrinth.com/organization/soleapixel"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-i18n="discover.ctaBtn"
+                >Open on Modrinth</a
+              >
+            </div>
+          </div>
         </section>
 
         <section class="site-section site-section--about" id="features" aria-labelledby="features-heading">
@@ -376,9 +472,51 @@
             <header class="section-head section-head--about">
               <span class="section-head__tag" data-i18n="about.tag">About</span>
               <div class="section-head__line" aria-hidden="true"></div>
-              <h2 class="section-head__title" id="features-heading" data-i18n="about.title">The project</h2>
+              <h2 class="section-head__title" id="features-heading" data-i18n="about.title">Who we are</h2>
               <p class="section-head__lead" data-i18n="about.lead"></p>
             </header>
+
+            <div class="about-story">
+              <article class="about-story__block glass-surface glass-surface--card">
+                <span class="glass-surface__orbit" aria-hidden="true"></span>
+                <div class="glass-surface__body">
+                  <p class="about-story__kicker" data-i18n="about.whoKicker"></p>
+                  <h3 class="about-story__title" data-i18n="about.whoTitle"></h3>
+                  <p class="about-story__body" data-i18n="about.whoBody" data-i18n-html></p>
+                </div>
+              </article>
+              <article class="about-story__block glass-surface glass-surface--card">
+                <span class="glass-surface__orbit" aria-hidden="true"></span>
+                <div class="glass-surface__body">
+                  <p class="about-story__kicker" data-i18n="about.projectsKicker"></p>
+                  <h3 class="about-story__title" data-i18n="about.projectsTitle"></h3>
+                  <p class="about-story__body" data-i18n="about.projectsBody" data-i18n-html></p>
+                </div>
+              </article>
+              <article class="about-story__block glass-surface glass-surface--card">
+                <span class="glass-surface__orbit" aria-hidden="true"></span>
+                <div class="glass-surface__body">
+                  <p class="about-story__kicker" data-i18n="about.ambitionKicker"></p>
+                  <h3 class="about-story__title" data-i18n="about.ambitionTitle"></h3>
+                  <p class="about-story__body" data-i18n="about.ambitionBody" data-i18n-html></p>
+                </div>
+              </article>
+              <article class="about-story__block about-story__block--hire glass-surface glass-surface--card">
+                <span class="glass-surface__orbit" aria-hidden="true"></span>
+                <div class="glass-surface__body">
+                  <p class="about-story__kicker" data-i18n="about.hireKicker"></p>
+                  <h3 class="about-story__title" data-i18n="about.hireTitle"></h3>
+                  <p class="about-story__body" data-i18n="about.hireBody" data-i18n-html></p>
+                  <a
+                    class="about-story__cta"
+                    href="https://discord.gg/DCHQMzTAa8"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-i18n="about.hireCta"
+                  ></a>
+                </div>
+              </article>
+            </div>
 
             <div class="about-bento">
               <article class="about-card about-card--1 about-bento__tile glass-surface glass-surface--card">
@@ -411,26 +549,6 @@
                 <div class="about-card__icon" aria-hidden="true">↻</div>
                 <h3 class="about-card__title" data-i18n="about.c4t"></h3>
                 <p class="about-card__body" data-i18n="about.c4b"></p>
-                </div>
-              </article>
-              <article class="about-card about-card--6 about-card--wide about-card--compare about-bento__span glass-surface glass-surface--card">
-                <span class="glass-surface__orbit" aria-hidden="true"></span>
-                <div class="glass-surface__body">
-                <div class="about-card__icon about-card__icon--svg" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-                  </svg>
-                </div>
-                <h3 class="about-card__title" data-i18n="about.c6t"></h3>
-                <p class="about-card__body" data-i18n="about.c6b"></p>
-                </div>
-              </article>
-              <article class="about-card about-card--5 about-card--wide about-bento__span glass-surface glass-surface--card">
-                <span class="glass-surface__orbit" aria-hidden="true"></span>
-                <div class="glass-surface__body">
-                <div class="about-card__icon" aria-hidden="true">✺</div>
-                <h3 class="about-card__title" data-i18n="about.c5t"></h3>
-                <p class="about-card__body" data-i18n="about.c5b"></p>
                 </div>
               </article>
 
@@ -702,17 +820,9 @@
               </div>
             </div>
 
-            <footer class="footer footer--in-faq" role="contentinfo" aria-label="">
-              <p data-i18n="footer.legal" data-i18n-html></p>
-            </footer>
           </div>
         </section>
 
-        <button type="button" class="fab-top" id="fab-top" hidden data-i18n-aria="nav.top" aria-label="Back to top">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="M18 15l-6-6-6 6" />
-          </svg>
-        </button>
       </main>
     </div>
 
@@ -768,11 +878,15 @@
     </dialog>
 
     <script src="i18n.js"></script>
+    <script src="footer-solea.js" defer></script>
+    <script src="discover/discover.js" defer></script>
     <script src="actu-markup.js"></script>
     <script src="github-releases.js"></script>
+    <script src="ambient-net.js" defer></script>
     <script src="hub-stars.js" defer></script>
     <script src="hub-bg-fx.js" defer></script>
     <script src="hub-tilt-annos.js" defer></script>
+    <script src="hub-showcase-rotate.js" defer></script>
     <script src="main.js" defer></script>
   </body>
 </html>

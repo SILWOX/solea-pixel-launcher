@@ -1,5 +1,6 @@
-/** AETHER UI — V1 | Solea Pixel Launcher (proprietary interface layer). */
+/** PORTAL UI | Solea Pixel Launcher. */
 import { useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { useI18n } from './i18n/I18nContext'
 import { useFocusTrap } from './a11y/useFocusTrap'
 import type { UnsavedSettingsSection } from './settingsUnsavedDiff'
@@ -27,9 +28,9 @@ export function SettingsUnsavedModal({ open, sections, busy, onSave, onDiscard }
     return () => cancelAnimationFrame(id)
   }, [open])
 
-  if (!open) return null
+  if (!open || typeof document === 'undefined') return null
 
-  return (
+  return createPortal(
     <div className="settings-unsaved-backdrop" role="presentation" aria-hidden={false}>
       <div
         ref={dialogRef}
@@ -80,6 +81,7 @@ export function SettingsUnsavedModal({ open, sections, busy, onSave, onDiscard }
         </div>
         </footer>
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }

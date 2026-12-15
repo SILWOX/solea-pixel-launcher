@@ -1,4 +1,4 @@
-/** AETHER UI — V1 | Solea Pixel Launcher (proprietary interface layer). */
+/** PORTAL UI 26.1 | Solea Pixel Launcher (proprietary interface layer). */
 import {
   lazy,
   Suspense,
@@ -18,30 +18,30 @@ import type {
   ModpackGameProfileUI,
   ReinstallPreserveOptions,
   SkinViewerAnimation,
-  UiHomeCardVariant,
   UiTheme
 } from './launcherTypes'
 import logoUrl from './assets/branding/logo.png?url'
+import socialYoutubeUrl from './assets/social/youtube.svg?url'
+import socialXUrl from './assets/social/x.svg?url'
+import socialDiscordUrl from './assets/social/discord.svg?url'
+import socialModrinthUrl from './assets/social/modrinth.svg?url'
+import socialBmcUrl from './assets/social/buymeacoffee.svg?url'
+import cobblestudioLogoUrl from './assets/brands/cobblestudio.jpg?url'
 import homeMinecraftWallpaperUrl from './assets/branding/home-minecraft-wallpaper.png?url'
 import bootSplashUrl from './assets/branding/boot-splash.png?url'
 import loginWallpaperUrl from './assets/branding/login-wallpaper.png?url'
 import soleaLoginLogoUrl from './assets/branding/solea-pixel-login-logo.png?url'
 import './App.css'
 import './liquidGlass.css'
-import './settingsAether2.css'
-import './homeCardStudio.css'
-import './sidebarClassicV1.css'
-import './aetherV3.css'
+import './settingsPortal.css'
+import './portalChrome.css'
 import './login-v3.css'
-import './ui/v3Primitives.css'
-import './actus/actus.css'
-import './aetherV4-refonte.css'
-import { HomeTagPill } from './HomeTagPill'
-import { homeTagsForModpack } from './homeTagPresets'
+import './portalV1-refonte.css'
 import { MODPACK_THEME, MODPACK_HOME_LEAD_KEY, isModpackId, type ModpackIdUi } from './modpackTheme'
 import { useShellViewTransition } from './useShellViewTransition'
-import { AccountSkinViewer, type AccountSkinViewerHandle } from './AccountSkinViewer'
+import { AccountSkinViewer } from './AccountSkinViewer'
 import { AccountCapeModal } from './AccountCapeModal'
+import { SkinFaceThumb } from './SkinTextureThumbs'
 import { PackMaintConfirmModal } from './PackMaintConfirmModal'
 import { InstancePathChangeModal } from './InstancePathChangeModal'
 import { SettingsUnsavedModal } from './SettingsUnsavedModal'
@@ -59,11 +59,11 @@ import { applyAppearanceSettings, subscribeSystemTheme } from './appearance'
 import { isLegacyOrangeAccent } from '../../shared/soleaBrandColors.js'
 import { useI18n, type TFunction } from './i18n/I18nContext'
 import { LauncherSelect, type LauncherSelectEntry } from './ui/LauncherSelect'
-import { ShellSidebarTip } from './ui/ShellSidebarTip'
 import { MemoryRamSlider } from './MemoryRamSlider'
 import { allocGbToMinMaxStrings, ramStringToGb } from './memoryRam'
 import { useToast } from './ui/ToastContext'
 import { playUiSound, type UiSoundPrefs } from './ui/playUiSound'
+import { setPortalAmbientSuspendedByGame } from './ui/portalAmbientMusic'
 import { useFocusTrap } from './a11y/useFocusTrap'
 import { LAUNCHER_CHANGELOG, type LauncherChangelogEntry } from './launcherChangelog'
 import { debounce } from './debounce'
@@ -82,6 +82,44 @@ import {
   peekWarmupPending,
   setWarmupPending
 } from './launchWarmupSession'
+import {
+  PortalChrome,
+  PortalHome,
+  PortalCarousel,
+  PortalPackPage,
+  PortalHub,
+  PortalPackSettingsModal,
+  PortalDownloadsModal,
+  PortalInstallOverlay,
+  PortalFakeSetupWizard,
+  type PortalDownloadJob,
+  type PortalDownloadRecent
+} from './portal'
+
+const DOWNLOAD_RECENT_KEY = 'solea.portal.downloadRecent'
+const DOWNLOAD_RECENT_CLEARED_KEY = 'solea.portal.downloadRecentClearedAt'
+
+function loadDownloadRecent(): PortalDownloadRecent[] {
+  try {
+    const raw = localStorage.getItem(DOWNLOAD_RECENT_KEY)
+    if (!raw) return []
+    const parsed = JSON.parse(raw) as PortalDownloadRecent[]
+    return Array.isArray(parsed) ? parsed.slice(0, 20) : []
+  } catch {
+    return []
+  }
+}
+
+function loadDownloadRecentClearedAt(): number {
+  try {
+    const raw = localStorage.getItem(DOWNLOAD_RECENT_CLEARED_KEY)
+    if (!raw) return 0
+    const n = Number(raw)
+    return Number.isFinite(n) ? n : 0
+  } catch {
+    return 0
+  }
+}
 
 const ScreenshotsViewLazy = lazy(() =>
   import('./ScreenshotsView').then((m) => ({ default: m.ScreenshotsView }))
@@ -162,89 +200,11 @@ const FAKE_INSTALL_DEBUG_FILES = [
 ] as const
 
 /** Titre sur deux lignes (maquette) : coupe équilibrée pour les noms longs. */
-function packTitleLines(displayName: string): { first: string; second: string | null } {
-  const normalized = displayName.trim()
-  if (normalized.toLowerCase() === 'better mc') return { first: 'Better MC', second: null }
-
-  const w = normalized.split(/\s+/).filter(Boolean)
-  if (w.length === 0) return { first: displayName, second: null }
-  if (w.length === 1) return { first: w[0]!, second: null }
-  const last = w[w.length - 1]!
-  const lastIsNumericSuffix = /^\d{1,4}$/.test(last)
-  /* "MYTHIC TRIALS 1" : ne pas isoler le suffixe sur une 2ᵉ ligne */
-  if (lastIsNumericSuffix) {
-    if (w.length === 2) return { first: w.join(' '), second: null }
-    if (w.length >= 3) return { first: w.join(' '), second: null }
-  }
-  if (w.length === 2) return { first: w[0]!, second: w[1]! }
-  const mid = Math.ceil(w.length / 2)
-  return { first: w.slice(0, mid).join(' '), second: w.slice(mid).join(' ') }
-}
-
 function normalizeModpackDisplayName(id: string | null | undefined, displayName: string | null | undefined): string {
   if ((id ?? '').toLowerCase() === 'aeloria') return 'Better MC'
   if ((id ?? '').toLowerCase() === 'solea-optimised') return 'SOLEA OPTIMISED'
+  if ((id ?? '').toLowerCase() === 'earthmc') return 'EarthMC'
   return displayName ?? ''
-}
-
-/** Tags + titre + accroche — partagés entre carte Classique et refonte Studio (structure HTML différente). */
-function HomeHeroTagsPack({
-  activeModpackId,
-  studio,
-  t
-}: {
-  activeModpackId: string
-  studio: boolean
-  t: TFunction
-}) {
-  return (
-    <div
-      className={studio ? 'home-hero-tags home-studio-tags' : 'home-hero-tags'}
-      role="list"
-    >
-      {homeTagsForModpack(activeModpackId).map((presetId) => (
-        <HomeTagPill
-          key={presetId}
-          presetId={presetId}
-          label={t(`home.tagPreset.${presetId}.label`)}
-          description={t(`home.tagPreset.${presetId}.desc`)}
-        />
-      ))}
-    </div>
-  )
-}
-
-function HomePackTitlePack({ modpackName, studio }: { modpackName: string; studio: boolean }) {
-  const { first, second } = packTitleLines(modpackName)
-  return (
-    <h2
-      className={`home-title-stacked${!second ? ' home-title-stacked--single' : ''}${
-        studio ? ' home-studio-title' : ''
-      }`}
-      id={studio ? 'home-studio-title' : undefined}
-    >
-      <span className="home-title-line">{first}</span>
-      {second ? <span className="home-title-line">{second}</span> : null}
-    </h2>
-  )
-}
-
-function HomePackLeadPack({
-  activeModpackId,
-  studio,
-  t
-}: {
-  activeModpackId: string
-  studio: boolean
-  t: TFunction
-}) {
-  return (
-    <p className={`lead${studio ? ' home-studio-lead' : ''}`}>
-      {isModpackId(activeModpackId)
-        ? t(MODPACK_HOME_LEAD_KEY[activeModpackId])
-        : t('home.lead')}
-    </p>
-  )
 }
 
 /** Tête joueur : data URL via le processus principal (les <img https://…> échouent souvent dans Electron). */
@@ -343,7 +303,6 @@ function SkinAccountPreview({
 }) {
   const { t } = useI18n()
   const { pushToast } = useToast()
-  const viewerRef = useRef<AccountSkinViewerHandle>(null)
   const importDialogRef = useRef<HTMLDivElement>(null)
   const importPresetNameRef = useRef<HTMLInputElement>(null)
   const [importOpen, setImportOpen] = useState(false)
@@ -462,31 +421,18 @@ function SkinAccountPreview({
       })
   }
 
-  const exportSkinPng = () => {
-    const dataUrl = viewerRef.current?.exportPng()
-    if (!dataUrl) {
-      pushToast(t('skins.exportPngFail'), 'error')
-      return
-    }
-    const a = document.createElement('a')
-    a.href = dataUrl
-    a.download = `skin-${playerName.replace(/\s+/g, '_')}.png`
-    a.click()
-    pushToast(t('skins.exportPngOk'), 'success')
-  }
-
   const mojangActive = presetsState ? presetsState.activePresetId === null : true
 
   return (
     <>
       <div className="account-skins-modrinth">
-        <section className="account-aether-card account-aether-card--preview" aria-labelledby="account-preview-title">
-          <header className="account-aether-card-head">
-            <p className="account-aether-eyebrow">{t('skins.sectionPreviewEyebrow')}</p>
-            <h3 id="account-preview-title" className="account-aether-card-title">
+        <section className="account-portal-card account-portal-card--preview" aria-labelledby="account-preview-title">
+          <header className="account-portal-card-head">
+            <p className="account-portal-eyebrow">{t('skins.sectionPreviewEyebrow')}</p>
+            <h3 id="account-preview-title" className="account-portal-card-title">
               {t('skins.sectionPreviewTitle')}
             </h3>
-            <p className="account-aether-card-desc">{t('skins.sectionPreviewDesc')}</p>
+            <p className="account-portal-card-desc">{t('skins.sectionPreviewDesc')}</p>
           </header>
           <div className="account-viewer-column">
             <label className="account-skin-anim-field">
@@ -505,7 +451,6 @@ function SkinAccountPreview({
                 />
               ) : (
                 <AccountSkinViewer
-                  ref={viewerRef}
                   skinDataUrl={preview?.dataUrl ?? null}
                   model={preview?.model ?? 'auto-detect'}
                   capeDataUrl={preview?.capeDataUrl ?? null}
@@ -513,140 +458,164 @@ function SkinAccountPreview({
                   viewerBackground={viewerBackground}
                   animation={skinAnim}
                   reduceMotion={reduceMotion}
+                  viewAngle="front"
                 />
               )}
             </div>
-            <p className="account-viewer-hint">{t('skins.hint')}</p>
-            {!loadingPreview && (
-              <button type="button" className="btn-muted account-export-png" onClick={() => exportSkinPng()}>
-                {t('skins.exportPng')}
-              </button>
-            )}
-            <p className="account-skin-caption account-skin-caption-under">
-              {preview?.source === 'local'
-                ? t('skins.captionLocal')
-                : preview
-                  ? t('skins.captionRemote')
-                  : null}
-            </p>
+            <div className="account-viewer-footer">
+              <p className="account-viewer-hint">{t('skins.hint')}</p>
+              <p className="account-skin-caption account-skin-caption-under">
+                {preview?.source === 'local'
+                  ? t('skins.captionLocal')
+                  : preview
+                    ? t('skins.captionRemote')
+                    : null}
+              </p>
+            </div>
           </div>
         </section>
 
-        <aside className="account-aether-card account-aether-card--library" aria-labelledby="account-library-title">
-          <header className="account-aether-card-head account-aether-card-head--compact">
-            <div className="account-skins-sidebar-head">
-              <p className="account-aether-eyebrow">{t('skins.sectionLibraryEyebrow')}</p>
-              <div className="account-library-title-row">
-                <h3 id="account-library-title" className="account-aether-card-title account-aether-card-title--sm">
-                  {t('skins.title')}
-                </h3>
-                <span className="account-skins-beta">{t('skins.beta')}</span>
+        <div className="account-skins-side">
+          <aside className="account-portal-card account-portal-card--library" aria-labelledby="account-library-title">
+            <header className="account-portal-card-head account-portal-card-head--compact">
+              <div className="account-skins-sidebar-head">
+                <p className="account-portal-eyebrow">{t('skins.sectionLibraryEyebrow')}</p>
+                <div className="account-library-title-row">
+                  <h3 id="account-library-title" className="account-portal-card-title account-portal-card-title--sm">
+                    {t('skins.title')}
+                  </h3>
+                  <span className="account-skins-beta">{t('skins.beta')}</span>
+                </div>
               </div>
-            </div>
-            <p className="account-aether-card-desc">{t('skins.sub')}</p>
-          </header>
-          {loadingPreview ? (
-            <div
-              className={`account-skin-tiles account-skin-tiles-skeleton ${reduceMotion ? 'account-skin-tiles-skeleton--static' : ''}`}
-              aria-busy="true"
-              aria-label={t('skins.loadingPresets')}
-            >
-              <div className="account-skin-tile-skeleton" />
-              <div className="account-skin-tile-skeleton" />
-              <div className="account-skin-tile-skeleton" />
-              <div className="account-skin-tile-skeleton" />
-            </div>
-          ) : (
-            <div className="account-skin-tiles">
-              <button
-                type="button"
-                className="account-skin-tile account-skin-tile-add"
-                onClick={() => setImportOpen(true)}
+              <p className="account-portal-card-desc">{t('skins.sub')}</p>
+            </header>
+            {loadingPreview ? (
+              <div
+                className={`account-skin-tiles account-skin-tiles-skeleton ${reduceMotion ? 'account-skin-tiles-skeleton--static' : ''}`}
+                aria-busy="true"
+                aria-label={t('skins.loadingPresets')}
               >
-                <span className="account-skin-tile-plus" aria-hidden>
-                  +
-                </span>
-                <span className="account-skin-tile-add-label">{t('skins.add')}</span>
-              </button>
-              <button
-                type="button"
-                className={`account-skin-tile account-skin-tile-thumb ${mojangActive ? 'account-skin-tile-active' : ''}`}
-                onClick={() => selectMojang()}
-                title={t('skins.mojangTitle')}
-              >
-                {preview && mojangActive ? (
-                  <img src={preview.dataUrl} alt="" className="account-skin-tile-img" />
-                ) : (
-                  <span className="account-skin-tile-mojang-ico" aria-hidden>
-                    ☁
-                  </span>
-                )}
-                <span className="account-skin-tile-label">{t('skins.mojang')}</span>
-              </button>
-              {presetsState?.presets.map((pr) => (
-                <div
-                  key={pr.id}
-                  className={`account-skin-tile-wrap ${presetsState.activePresetId === pr.id ? 'is-active' : ''}`}
+                <div className="account-skin-tile-skeleton" />
+                <div className="account-skin-tile-skeleton" />
+                <div className="account-skin-tile-skeleton" />
+                <div className="account-skin-tile-skeleton" />
+              </div>
+            ) : (
+              <div className="account-skin-tiles">
+                <button
+                  type="button"
+                  className="account-skin-tile account-skin-tile-add"
+                  onClick={() => setImportOpen(true)}
                 >
+                  <span className="account-skin-tile-plus" aria-hidden>
+                    +
+                  </span>
+                  <span className="account-skin-tile-add-label">{t('skins.add')}</span>
+                </button>
+                <button
+                  type="button"
+                  className={`account-skin-tile account-skin-tile-thumb ${mojangActive ? 'account-skin-tile-active' : ''}`}
+                  onClick={() => selectMojang()}
+                  title={t('skins.mojangTitle')}
+                >
+                  {preview ? (
+                    <SkinFaceThumb src={preview.dataUrl} className="account-skin-tile-img account-skin-tile-img--face" />
+                  ) : (
+                    <span className="account-skin-tile-mojang-ico" aria-hidden>
+                      ☁
+                    </span>
+                  )}
+                  <span className="account-skin-tile-label">{t('skins.mojang')}</span>
+                </button>
+                {presetsState?.presets.map((pr) => (
+                  <div
+                    key={pr.id}
+                    className={`account-skin-tile-wrap ${presetsState.activePresetId === pr.id ? 'is-active' : ''}`}
+                  >
+                    <button
+                      type="button"
+                      className={`account-skin-tile account-skin-tile-thumb ${
+                        presetsState.activePresetId === pr.id ? 'account-skin-tile-active' : ''
+                      }`}
+                      onClick={() => selectPreset(pr.id)}
+                      title={pr.name}
+                    >
+                      <SkinFaceThumb
+                        src={pr.thumbDataUrl}
+                        className="account-skin-tile-img account-skin-tile-img--face"
+                      />
+                      <span className="account-skin-tile-label">{pr.name}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="account-skin-tile-delete"
+                      title={t('skins.deletePreset')}
+                      aria-label={`${t('skins.deletePreset')} ${pr.name}`}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        deletePresetTile(pr.id, pr.name)
+                      }}
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {presetsState && presetsState.activePresetId !== null ? (
+              <div className="account-preset-model-toggle">
+                <span className="account-preset-model-label">{t('skins.modelArms')}</span>
+                <div className="account-segment">
                   <button
                     type="button"
-                    className={`account-skin-tile account-skin-tile-thumb ${
-                      presetsState.activePresetId === pr.id ? 'account-skin-tile-active' : ''
-                    }`}
-                    onClick={() => selectPreset(pr.id)}
-                    title={pr.name}
+                    className={activePreset?.model === 'default' ? 'on' : ''}
+                    onClick={() => setActivePresetModel('default')}
                   >
-                    <img src={pr.thumbDataUrl} alt="" className="account-skin-tile-img" />
-                    <span className="account-skin-tile-label">{pr.name}</span>
+                    {t('skins.steve')}
                   </button>
                   <button
                     type="button"
-                    className="account-skin-tile-delete"
-                    title={t('skins.deletePreset')}
-                    aria-label={`${t('skins.deletePreset')} ${pr.name}`}
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      deletePresetTile(pr.id, pr.name)
-                    }}
+                    className={activePreset?.model === 'slim' ? 'on' : ''}
+                    onClick={() => setActivePresetModel('slim')}
                   >
-                    ×
+                    {t('skins.alex')}
                   </button>
                 </div>
-              ))}
-            </div>
-          )}
-
-          {presetsState && presetsState.activePresetId !== null ? (
-            <div className="account-preset-model-toggle">
-              <span className="account-preset-model-label">{t('skins.modelArms')}</span>
-              <div className="account-segment">
-                <button
-                  type="button"
-                  className={activePreset?.model === 'default' ? 'on' : ''}
-                  onClick={() => setActivePresetModel('default')}
-                >
-                  {t('skins.steve')}
-                </button>
-                <button
-                  type="button"
-                  className={activePreset?.model === 'slim' ? 'on' : ''}
-                  onClick={() => setActivePresetModel('slim')}
-                >
-                  {t('skins.alex')}
-                </button>
               </div>
-            </div>
-          ) : null}
+            ) : null}
+          </aside>
 
-          <div className="account-cape-block">
-            <p className="account-aether-eyebrow account-cape-eyebrow">{t('skins.sectionCapeEyebrow')}</p>
-            <h4 className="account-cape-title">{t('skins.cape')}</h4>
-            <p className="account-cape-lead">{t('skins.capeLead')}</p>
+          <aside className="account-portal-card account-portal-card--cape" aria-labelledby="account-cape-title">
+            <header className="account-portal-card-head account-portal-card-head--compact">
+              <p className="account-portal-eyebrow">{t('skins.sectionCapeEyebrow')}</p>
+              <h3 id="account-cape-title" className="account-portal-card-title account-portal-card-title--sm">
+                {t('skins.cape')}
+              </h3>
+              <p className="account-portal-card-desc">{t('skins.capeLead')}</p>
+            </header>
+            <div className="account-cape-preview">
+              {loadingPreview ? (
+                <div className="account-cape-preview-skeleton" aria-hidden />
+              ) : (
+                <AccountSkinViewer
+                  skinDataUrl={preview?.dataUrl ?? null}
+                  model={preview?.model ?? 'auto-detect'}
+                  capeDataUrl={preview?.capeDataUrl ?? null}
+                  playerName=""
+                  viewerBackground={viewerBackground}
+                  animation="none"
+                  reduceMotion
+                  viewAngle="back"
+                  enableControls={false}
+                />
+              )}
+            </div>
             <button type="button" className="btn-save account-cape-open-btn" onClick={() => setCapeModalOpen(true)}>
               {t('skins.changeCape')}
             </button>
-          </div>
-        </aside>
+          </aside>
+        </div>
       </div>
 
       <AccountCapeModal
@@ -786,7 +755,8 @@ function emptySettings(): LauncherSettingsUI {
       'mythic-trials-1': { ...packs },
       'mythic-trials-2': { ...packs },
       aeloria: { ...packs },
-      'solea-optimised': { ...packs }
+      'solea-optimised': { ...packs },
+      earthmc: { ...packs }
     },
     uiLanguage: 'en',
     uiTheme: 'dark',
@@ -810,7 +780,7 @@ function emptySettings(): LauncherSettingsUI {
     networkSlowDownloads: false,
     uiChromeGlass: false,
     uiLiquidGlass: false,
-    uiSettingsShell: 'aether2',
+    uiSettingsShell: 'portal',
     modpackInstanceParentPath: {},
     vanillaGameProfile: { ...packs },
     vanillaHubLastSelectedVersion: null
@@ -834,7 +804,7 @@ function normalizeLauncherSettingsUi(s: LauncherSettingsUI): LauncherSettingsUI 
   return applyExclusiveGlassUi({
     ...s,
     uiHomeCardVariant: homeVariant,
-    uiSettingsShell: legacy ? 'legacy' : 'aether2',
+    uiSettingsShell: legacy ? 'legacy' : 'portal',
     vanillaHubLastSelectedVersion:
       typeof hubV === 'string' ? (hubV.trim() || null) : hubV === null || hubV === undefined ? null : null,
   })
@@ -999,21 +969,33 @@ function IconDiscord({ className }: { className?: string } = {}) {
 }
 
 const DISCORD_INVITE_URL = 'https://discord.gg/DCHQMzTAa8'
+const COBBLESTUDIO_SITE_URL = 'https://cobblestudios.fr'
+const COBBLESTUDIO_DISCORD_URL = 'https://discord.gg/tPKYqUWyYB'
 
 /** Catégories rapport instance (jeu / modpack). */
 const REPORT_INSTANCE_CATEGORIES = ['launch', 'install', 'account', 'verify', 'mods', 'other'] as const
 /** Catégories rapport launcher (app). */
 const REPORT_LAUNCHER_CATEGORIES = ['ui', 'login', 'updates', 'downloads', 'performance', 'other'] as const
 
-type NewsHubSocialId = 'modrinth' | 'website' | 'youtube' | 'x' | 'discord' | 'bmc'
+type NewsHubSocialId =
+  | 'modrinth'
+  | 'website'
+  | 'youtube'
+  | 'x'
+  | 'discord'
+  | 'cobbleWebsite'
+  | 'cobbleDiscord'
+  | 'bmc'
 
 /** Liens onglet Accueil (ordre d’affichage). Chaîne vide = bouton masqué. */
 const NEWS_HUB_SOCIAL_DEF: { id: NewsHubSocialId; url: string }[] = [
   { id: 'modrinth', url: 'https://modrinth.com/organization/soleapixel' },
   { id: 'website', url: 'https://soleapixel.com' },
-  { id: 'youtube', url: 'https://www.youtube.com/@SILWOX' },
+  { id: 'youtube', url: 'https://www.youtube.com/@LORD_RYVEN' },
   { id: 'x', url: 'https://x.com/Silwox_OFF' },
   { id: 'discord', url: DISCORD_INVITE_URL },
+  { id: 'cobbleWebsite', url: COBBLESTUDIO_SITE_URL },
+  { id: 'cobbleDiscord', url: COBBLESTUDIO_DISCORD_URL },
   { id: 'bmc', url: 'https://buymeacoffee.com/silwox' }
 ]
 
@@ -1021,35 +1003,24 @@ function newsHubSocialRows(): { id: NewsHubSocialId; url: string }[] {
   return NEWS_HUB_SOCIAL_DEF.filter((r) => r.url.trim().length > 0)
 }
 
-function IconYouTube({ className }: { className?: string } = {}) {
+function SocialBrandImg({
+  src,
+  className,
+  alt
+}: {
+  src: string
+  className?: string
+  alt: string
+}) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-      <path d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 00.5 6.2 30 30 0 000 12a30 30 0 00.5 5.8 3 3 0 002.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 002.1-2.1 30 30 0 00.5-5.8 30 30 0 00-.5-5.8zM9.6 15.5V8.5L15.8 12l-6.2 3.5z" />
-    </svg>
-  )
-}
-
-function IconXLogo({ className }: { className?: string } = {}) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-    </svg>
-  )
-}
-
-function IconModrinth({ className }: { className?: string } = {}) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-      <path d="M12 2l8 4.6v10.8L12 22l-8-4.6V6.6L12 2zm0 2.2L6.2 7.35v9.3L12 19.8l5.8-4.15v-9.3L12 4.2zm0 3.1l4.65 2.65v5.1L12 17.7l-4.65-2.65v-5.1L12 7.3z" />
-    </svg>
-  )
-}
-
-function IconBuyMeACoffee({ className }: { className?: string } = {}) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-      <path d="M6 9h11v1.2c0 2.2-1.5 4-3.4 4.3l-.3 2.5H9.7l-.3-2.5C7.5 14.2 6 12.4 6 10.2V9zm2 .8v.4c0 1.4.9 2.6 2.2 2.9h3.6c1.3-.3 2.2-1.5 2.2-2.9v-.4H8zm12.2-.5h1.1c.6 0 1 .5 1 1.1 0 .6-.4 1.1-1 1.1h-1.1V9.3zM7.5 6h9v1.2h-9V6z" />
-    </svg>
+    <img
+      src={src}
+      alt={alt}
+      className={`portal-links-brand${className ? ` ${className}` : ''}`}
+      width={22}
+      height={22}
+      draggable={false}
+    />
   )
 }
 
@@ -1059,6 +1030,8 @@ const NEWS_HUB_LABEL_KEYS: Record<NewsHubSocialId, string> = {
   youtube: 'newsView.socialYoutube',
   x: 'newsView.socialX',
   discord: 'newsView.socialDiscord',
+  cobbleWebsite: 'newsView.socialCobbleWebsite',
+  cobbleDiscord: 'newsView.socialCobbleDiscord',
   bmc: 'newsView.socialBmc'
 }
 
@@ -1159,7 +1132,7 @@ function NewsHubSocialIcon({
   className?: string
 }) {
   const icons: Record<NewsHubSocialId, ReactNode> = {
-    modrinth: <IconModrinth className={className} />,
+    modrinth: <SocialBrandImg src={socialModrinthUrl} className={className} alt="Modrinth" />,
     website: (
       <img
         src={logoUrl}
@@ -1170,10 +1143,18 @@ function NewsHubSocialIcon({
         draggable={false}
       />
     ),
-    youtube: <IconYouTube className={className} />,
-    discord: <IconDiscord className={className} />,
-    x: <IconXLogo className={className} />,
-    bmc: <IconBuyMeACoffee className={className} />
+    youtube: <SocialBrandImg src={socialYoutubeUrl} className={className} alt="YouTube" />,
+    discord: <SocialBrandImg src={socialDiscordUrl} className={className} alt="Discord SOLEA PIXEL" />,
+    cobbleWebsite: (
+      <SocialBrandImg
+        src={cobblestudioLogoUrl}
+        className={`portal-links-brand--cobble${className ? ` ${className}` : ''}`}
+        alt="Cobblestudio"
+      />
+    ),
+    cobbleDiscord: <SocialBrandImg src={socialDiscordUrl} className={className} alt="Discord Cobblestudio" />,
+    x: <SocialBrandImg src={socialXUrl} className={className} alt="X" />,
+    bmc: <SocialBrandImg src={socialBmcUrl} className={className} alt="Buy Me a Coffee" />
   }
   return icons[id]
 }
@@ -1197,7 +1178,7 @@ function formatBytes(n: number): string {
   return `${(n / 1024 ** 3).toFixed(2)} Go`
 }
 
-const MIN_BOOT_MS = 1650
+const MIN_BOOT_MS = 1100
 
 function IconCheckUpdates({ className }: { className?: string } = {}) {
   return (
@@ -1292,7 +1273,16 @@ function IconTrashMenu({ className }: { className?: string } = {}) {
   )
 }
 
-function TitleBar({ showFloatingTitle = false }: { showFloatingTitle?: boolean }) {
+function TitleBar({
+  showFloatingTitle = false,
+  appView,
+  portalSection
+}: {
+  showFloatingTitle?: boolean
+  /** Mirror of app-chrome data-app-view — required because titlebar is portaled to body. */
+  appView?: string
+  portalSection?: 'home' | 'carousel'
+}) {
   const { t } = useI18n()
   const [maximized, setMaximized] = useState(false)
 
@@ -1308,9 +1298,20 @@ function TitleBar({ showFloatingTitle = false }: { showFloatingTitle?: boolean }
 
   /* Portail → document.body : évite qu’un ancêtre (#root, transforms) casse -webkit-app-region sur Windows. */
   const titleChrome = (
-    <header className="titlebar titlebar--float" aria-label={t('titlebar.productName')}>
+    <header
+      className="titlebar titlebar--float"
+      aria-label={t('titlebar.productName')}
+      data-app-view={appView}
+      data-portal-section={portalSection}
+    >
       <div
-        className="titlebar-drag-shim"
+        className="titlebar-drag-shim titlebar-drag-shim--primary"
+        role="presentation"
+        aria-hidden
+        onDoubleClick={() => void toggleMax()}
+      />
+      <div
+        className="titlebar-drag-shim titlebar-drag-shim--secondary"
         role="presentation"
         aria-hidden
         onDoubleClick={() => void toggleMax()}
@@ -1495,7 +1496,7 @@ function LoginGate({
 
   return (
     <div
-      className="login-root login-root--aether-v3"
+      className="login-root login-root--portal"
       style={{
         backgroundImage: `url(${loginWallpaperUrl})`,
         backgroundSize: 'cover',
@@ -1585,12 +1586,17 @@ function LoginGate({
         <span>{t('login.infoTrigger')}</span>
       </button>
       <LoginInfoModal open={infoOpen} onClose={() => setInfoOpen(false)} />
-      <div className="login-card login-card--aether-v3">
-        <img src={soleaLoginLogoUrl} alt="" className="login-wordmark login-wordmark--aether-v3" />
+      <div className="login-card login-card--portal">
+        <img src={soleaLoginLogoUrl} alt="" className="login-wordmark login-wordmark--portal" />
         <h2 className="login-welcome-title">{t('login.title')}</h2>
         <p className="login-lead">{t('login.lead')}</p>
         <p className="login-welcome-extra">{t('login.extra')}</p>
-        <button type="button" className="btn-ms" disabled={busy || offlineBusy} onClick={() => void connect()}>
+        <button
+          type="button"
+          className="btn-ms btn-ms--microsoft"
+          disabled={busy || offlineBusy}
+          onClick={() => void connect()}
+        >
           {busy ? t('login.connectBusy') : t('login.connect')}
         </button>
         <button
@@ -1702,6 +1708,11 @@ export function App() {
   const [modpackName, setModpackName] = useState('Palamod Recreated')
   /** Par défaut : onglet Accueil (actus). Les modpacks restent sur `home`. */
   const [view, setView] = useState<'home' | 'news' | 'settings' | 'account' | 'screenshots'>('news')
+  const [portalSection, setPortalSection] = useState<'home' | 'carousel'>('home')
+  const [portalCarouselIndex, setPortalCarouselIndex] = useState(0)
+  const [portalAccountOpen, setPortalAccountOpen] = useState(false)
+  /** Pack settings popup (PORTAL) — null = closed. */
+  const [packSettingsPackId, setPackSettingsPackId] = useState<ModpackIdUi | null>(null)
   const [settingsTab, setSettingsTab] = useState<'launcher' | ModpackIdUi>('launcher')
   const [shortcutCapture, setShortcutCapture] = useState<null | 'open' | 'news' | 'account'>(null)
   /** Onglet modpack dont le panneau lourd (RAM, etc.) est monté — retardé pour éviter le freeze au clic. */
@@ -1722,9 +1733,15 @@ export function App() {
   /** Dernière issue du refresh MS sur l’accueil — évite de spammer les toasts si la session reste invalide. */
   const sessionRefreshPrevOkRef = useRef<boolean | null>(null)
   const [phase, setPhase] = useState<'idle' | 'installing' | 'uninstalling' | 'busy'>('idle')
+  const [downloadsOpen, setDownloadsOpen] = useState(false)
+  const [downloadJobs, setDownloadJobs] = useState<PortalDownloadJob[]>([])
+  const [downloadRecent, setDownloadRecent] = useState<PortalDownloadRecent[]>(() => loadDownloadRecent())
+  const [downloadRecentClearedAt, setDownloadRecentClearedAt] = useState(() => loadDownloadRecentClearedAt())
   const [installLine, setInstallLine] = useState('')
   const [installPct, setInstallPct] = useState(0)
   const [installIndeterminate, setInstallIndeterminate] = useState(false)
+  const [installUiMode, setInstallUiMode] = useState<'install' | 'download' | 'uninstall'>('install')
+  const [fakeSetupOpen, setFakeSetupOpen] = useState(false)
   const backgroundInstallOrUninstall = phase === 'installing' || phase === 'uninstalling'
   const [settings, setSettings] = useState<LauncherSettingsUI>(emptySettings)
   /** Fond wallpaper derrière l’UI : chrome givré OU Liquid Glass (même pipeline `data-chrome-glass`). */
@@ -1809,6 +1826,8 @@ export function App() {
   settingsRef.current = settings
   const viewRef = useRef(view)
   viewRef.current = view
+  const packSettingsPackIdRef = useRef(packSettingsPackId)
+  packSettingsPackIdRef.current = packSettingsPackId
   const settingsBaselineRef = useRef<LauncherSettingsUI | null>(null)
   const pendingNavRef = useRef<null | (() => void | Promise<void>)>(null)
   const prevAppViewRef = useRef(view)
@@ -1816,6 +1835,14 @@ export function App() {
   const [settingsUnsavedBusy, setSettingsUnsavedBusy] = useState(false)
   const manualUpdateCheckRef = useRef(false)
   const installBusyRef = useRef(false)
+  const downloadJobsRef = useRef<PortalDownloadJob[]>([])
+  downloadJobsRef.current = downloadJobs
+  const downloadPumpRef = useRef(false)
+  const activeDownloadJobIdRef = useRef<string | null>(null)
+  const downloadRecentRef = useRef(downloadRecent)
+  downloadRecentRef.current = downloadRecent
+  const packMaintBusyRef = useRef(false)
+  packMaintBusyRef.current = packMaintBusy
   /** Simulation install/update (mode test) — ignore les événements IPC de progression. */
   const fakeInstallActiveRef = useRef(false)
   const fakeInstallIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
@@ -1898,7 +1925,7 @@ export function App() {
     [settings.uiReduceMotion, prefersRm]
   )
   const { displayView, phase: viewPhase } = useShellViewTransition(view, reduceMotionEffective)
-  const isV3 = settings.uiHomeCardVariant !== 'classic'
+  /* PORTAL UI always on — keep data-ui-v3 / --v3 classes for CSS hooks */
 
   const triggerPrimaryActionAck = useCallback(() => {
     if (reduceMotionEffective) return
@@ -2102,8 +2129,25 @@ export function App() {
     prevAppViewRef.current = view
   }, [view, screen])
 
+  useLayoutEffect(() => {
+    if (!packSettingsPackId) return
+    settingsBaselineRef.current = cloneLauncherSettings(settingsRef.current)
+  }, [packSettingsPackId])
+
+  /** Legacy: pack tab on full settings → pack popup instead. */
+  useEffect(() => {
+    if (view !== 'settings' || !isModpackId(settingsTab)) return
+    const packId = settingsTab
+    setSettingsTab('launcher')
+    setPackSettingsPackId(packId)
+    setActiveModpackId(packId)
+    setView('home')
+  }, [view, settingsTab])
+
   const tryLeaveSettings = useCallback((action: () => void | Promise<void>) => {
-    if (viewRef.current !== 'settings') {
+    const inSettings = viewRef.current === 'settings'
+    const inPackModal = packSettingsPackIdRef.current !== null
+    if (!inSettings && !inPackModal) {
       void action()
       return
     }
@@ -2146,10 +2190,9 @@ export function App() {
 
   useEffect(() => {
     const root = document.documentElement
-    if (isV3) root.setAttribute('data-ui-v3', '1')
-    else root.removeAttribute('data-ui-v3')
+    root.setAttribute('data-ui-v3', '1')
     return () => root.removeAttribute('data-ui-v3')
-  }, [isV3])
+  }, [])
 
   /** Précharge wallpapers + icônes pack pour éviter les flashs noirs / images « cassées ». */
   useEffect(() => {
@@ -2246,7 +2289,10 @@ export function App() {
     if (screen !== 'app') return
     void loadAccounts()
     void window.solea.getSettings().then((s) => setSettings(normalizeLauncherSettingsUi(s)))
-    void refreshAllModpacksAction()
+    // Defer full pack action scan so first paint of PORTAL hub stays snappy.
+    const refreshTimer = window.setTimeout(() => {
+      void refreshAllModpacksAction()
+    }, 180)
     void window.solea.getAppVersion().then(setLauncherVersion)
     void window.solea.isGameRunning().then((run) => {
       if (run) setLaunchPhase('running')
@@ -2265,7 +2311,20 @@ export function App() {
       }
       if (p.activeModpackId && isModpackId(p.activeModpackId)) setActiveModpackId(p.activeModpackId)
     })
+    return () => window.clearTimeout(refreshTimer)
   }, [screen, loadAccounts, refreshAllModpacksAction])
+
+  /** Prefetch wallpaper + focused pack action-info while browsing the carousel. */
+  useEffect(() => {
+    if (screen !== 'app' || view !== 'news' || portalSection !== 'carousel') return
+    const packs = modpacksList.filter((m) => isModpackId(m.id))
+    if (!packs.length) return
+    const focused = packs[((portalCarouselIndex % packs.length) + packs.length) % packs.length]
+    if (!focused || !isModpackId(focused.id)) return
+    const wall = MODPACK_THEME[focused.id].wallpaper
+    const img = new Image()
+    img.src = wall
+  }, [screen, view, portalSection, portalCarouselIndex, modpacksList])
 
   useEffect(() => {
     if (screen !== 'app') return
@@ -2363,6 +2422,10 @@ export function App() {
   }, [])
 
   useEffect(() => {
+    setPortalAmbientSuspendedByGame(launchPhase === 'launching' || launchPhase === 'running')
+  }, [launchPhase])
+
+  useEffect(() => {
     if (launchPhase !== 'running') return
     const id = window.setInterval(() => {
       void window.solea.isGameRunning().then((run) => {
@@ -2382,12 +2445,12 @@ export function App() {
   useEffect(() => {
     cancelAnimationFrame(modpackPanelRaf2Ref.current)
     modpackPanelRaf2Ref.current = 0
-    if (view !== 'settings' || settingsTab === 'launcher' || !isModpackId(settingsTab)) {
+    if (!packSettingsPackId || !isModpackId(packSettingsPackId)) {
       setModpackSettingsReadyId(null)
       return
     }
     setModpackSettingsReadyId(null)
-    const target = settingsTab
+    const target = packSettingsPackId
     let cancelled = false
     const id1 = requestAnimationFrame(() => {
       if (cancelled) return
@@ -2402,7 +2465,7 @@ export function App() {
       cancelAnimationFrame(modpackPanelRaf2Ref.current)
       modpackPanelRaf2Ref.current = 0
     }
-  }, [view, settingsTab])
+  }, [packSettingsPackId])
 
   useEffect(() => {
     setSettingsVerifyResult(null)
@@ -2413,11 +2476,11 @@ export function App() {
   }, [modpackSettingsReadyId])
 
   useEffect(() => {
-    if (view !== 'settings' || !isModpackId(settingsTab)) {
+    if (!packSettingsPackId || !isModpackId(packSettingsPackId)) {
       setPackInstanceDetails(null)
       return
     }
-    const packId = settingsTab
+    const packId = packSettingsPackId
     setPackInstanceDetails(null)
     let cancelled = false
     void window.solea.getModpackInstanceDetails(packId).then((d) => {
@@ -2432,11 +2495,10 @@ export function App() {
       cancelled = true
     }
   }, [
-    view,
-    settingsTab,
+    packSettingsPackId,
     packMaintBusy,
     phase,
-    isModpackId(settingsTab) ? settings.modpackInstanceParentPath?.[settingsTab] ?? '' : ''
+    packSettingsPackId ? settings.modpackInstanceParentPath?.[packSettingsPackId] ?? '' : ''
   ])
 
   const installLocationUi = useMemo(() => {
@@ -2445,7 +2507,8 @@ export function App() {
         displayedRoot: '',
         showCustomBadge: false,
         showLoadingPath: true,
-        resetDisabled: true
+        resetDisabled: true,
+        showPendingStrip: false
       }
     }
     const id = modpackSettingsReadyId
@@ -2465,11 +2528,13 @@ export function App() {
       pendingResetToDefault
     const showCustomBadge = instancePathUiPreview !== null ? hasPreviewCustom : Boolean(savedCustom)
     const showLoadingPath = packInstanceDetails === null && instancePathUiPreview === null
+    const showPendingStrip = Boolean(instancePathConfirm)
     return {
       displayedRoot,
       showCustomBadge,
       showLoadingPath,
-      resetDisabled
+      resetDisabled,
+      showPendingStrip
     }
   }, [
     modpackSettingsReadyId,
@@ -2524,17 +2589,34 @@ export function App() {
       if (fakeInstallActiveRef.current) return
       if (p.source === 'vanilla') return
       const isUninstall = p.task === 'uninstall' || p.phase === 'uninstall'
-      if (p.detail === '__scan__') {
-        setInstallLine(isUninstall ? t('uninstall.scanning') : t('install.prepare'))
-      } else {
-        setInstallLine(p.detail ?? p.phase)
-      }
+      const line =
+        p.detail === '__scan__'
+          ? isUninstall
+            ? t('uninstall.scanning')
+            : t('install.prepare')
+          : (p.detail ?? p.phase)
+      setInstallLine(line)
+      const pct = p.total > 0 ? Math.round((p.current / p.total) * 100) : 0
       if (p.total > 0) {
         setInstallIndeterminate(false)
-        setInstallPct(Math.round((p.current / p.total) * 100))
+        setInstallPct(pct)
       } else {
         setInstallIndeterminate(true)
         setInstallPct(0)
+      }
+      const jobId = activeDownloadJobIdRef.current
+      if (jobId) {
+        setDownloadJobs((prev) =>
+          prev.map((j) =>
+            j.jobId === jobId && (j.status === 'running' || j.status === 'paused')
+              ? {
+                  ...j,
+                  line,
+                  pct: p.total > 0 ? pct : j.pct
+                }
+              : j
+          )
+        )
       }
     })
     return off
@@ -2598,20 +2680,32 @@ export function App() {
       const s = settingsRef.current
       if (acceleratorMatches(s.uiShortcutOpenSettings, e)) {
         e.preventDefault()
-        setView('settings')
-        setSettingsTab('launcher')
+        tryLeaveSettings(() => {
+          setPackSettingsPackId(null)
+          setModpackSettingsReadyId(null)
+          setSettingsTab('launcher')
+          setView('settings')
+        })
         return
       }
       if (acceleratorMatches(s.uiShortcutGoNews, e)) {
         e.preventDefault()
-        tryLeaveSettings(() => setView('news'))
+        tryLeaveSettings(() => {
+          setPackSettingsPackId(null)
+          setModpackSettingsReadyId(null)
+          setView('news')
+        })
         return
       }
       if (acceleratorMatches(s.uiShortcutGoAccount, e)) {
         e.preventDefault()
         const acc = activeAcc
         if (acc?.offline) return
-        tryLeaveSettings(() => setView('account'))
+        tryLeaveSettings(() => {
+          setPackSettingsPackId(null)
+          setModpackSettingsReadyId(null)
+          setView('account')
+        })
       }
     }
     window.addEventListener('keydown', onKey)
@@ -2741,6 +2835,7 @@ export function App() {
   const onRemoveAccount = async (uuid: string) => {
     await window.solea.removeAccount(uuid)
     setMenuOpen(false)
+    setPortalAccountOpen(false)
     await loadAccounts()
     await refreshAuth()
   }
@@ -2813,29 +2908,159 @@ export function App() {
     }
   }
 
-  const installModpackForId = async (packId: ModpackIdUi) => {
-    if (installBusyRef.current) return
+  const persistDownloadRecent = useCallback((next: PortalDownloadRecent[]) => {
+    const clipped = next.slice(0, 20)
+    setDownloadRecent(clipped)
+    try {
+      localStorage.setItem(DOWNLOAD_RECENT_KEY, JSON.stringify(clipped))
+    } catch {
+      /* ignore */
+    }
+  }, [])
+
+  const pumpDownloadQueue = useCallback(async () => {
+    if (downloadPumpRef.current) return
+    if (packMaintBusyRef.current) return
+    if (installBusyRef.current && !activeDownloadJobIdRef.current) return
+    if (downloadJobsRef.current.some((j) => j.status === 'running' || j.status === 'paused')) return
+    const next = downloadJobsRef.current.find((j) => j.status === 'queued')
+    if (!next) return
+
+    downloadPumpRef.current = true
+    activeDownloadJobIdRef.current = next.jobId
     installBusyRef.current = true
+    setDownloadJobs((prev) =>
+      prev.map((j) =>
+        j.jobId === next.jobId
+          ? { ...j, status: 'running', pct: 0, line: t('install.prepare'), error: undefined }
+          : j
+      )
+    )
+    setInstallUiMode('install')
     setPhase('installing')
     setInstallPct(0)
     setInstallLine(t('install.prepare'))
+    setInstallIndeterminate(false)
+
     try {
-      const r = await window.solea.installModpackPack(packId)
+      void window.solea.setModpackInstallPaused(false)
+      const r = await window.solea.installModpackPack(next.packId)
+      const finishedAt = Date.now()
+      const recentEntry: PortalDownloadRecent = {
+        id: `${next.jobId}-done`,
+        packId: next.packId,
+        packName: next.packName,
+        kind: next.kind,
+        finishedAt,
+        ok: Boolean(r.ok)
+      }
+      persistDownloadRecent([recentEntry, ...downloadRecentRef.current])
+      setDownloadJobs((prev) => prev.filter((j) => j.jobId !== next.jobId))
       if (r.ok) {
-        setWarmupPending(packId)
+        setWarmupPending(next.packId as ModpackIdUi)
         pushToast(t('toast.installDone'), 'success')
         void playUiSound('install', uiSoundPrefs)
         void refreshAllModpacksAction()
         void refreshModpackActivity()
-      } else pushToast(r.error, 'error')
+      } else {
+        pushToast(r.error, 'error')
+      }
+    } catch (e) {
+      const detail = e instanceof Error ? e.message : String(e)
+      persistDownloadRecent([
+        {
+          id: `${next.jobId}-fail`,
+          packId: next.packId,
+          packName: next.packName,
+          kind: next.kind,
+          finishedAt: Date.now(),
+          ok: false
+        },
+        ...downloadRecentRef.current
+      ])
+      setDownloadJobs((prev) => prev.filter((j) => j.jobId !== next.jobId))
+      pushToast(detail, 'error')
     } finally {
       setPhase('idle')
       setInstallIndeterminate(false)
       installBusyRef.current = false
+      activeDownloadJobIdRef.current = null
+      downloadPumpRef.current = false
+      void window.solea.setModpackInstallPaused(false)
     }
+  }, [t, pushToast, uiSoundPrefs, persistDownloadRecent, refreshAllModpacksAction, refreshModpackActivity])
+
+  useEffect(() => {
+    if (phase !== 'idle' || packMaintBusy) return
+    void pumpDownloadQueue()
+  }, [phase, packMaintBusy, downloadJobs, pumpDownloadQueue])
+
+  const enqueueInstallModpack = useCallback(
+    (packId: ModpackIdUi, kind?: 'install' | 'update') => {
+      const row = allModpacksAction?.find((p) => p.id === packId)
+      const inferred: 'install' | 'update' =
+        kind ?? (row?.needsUpdate && !row?.needsInstall ? 'update' : 'install')
+      const packName = modpacksList.find((m) => m.id === packId)?.displayName ?? packId
+
+      const dup = downloadJobsRef.current.find(
+        (j) =>
+          j.packId === packId &&
+          (j.status === 'queued' || j.status === 'running' || j.status === 'paused')
+      )
+      if (dup) {
+        pushToast(t('portal.downloads.alreadyQueued', { name: packName }), 'info', 3200)
+        setDownloadsOpen(true)
+        return
+      }
+
+      const job: PortalDownloadJob = {
+        jobId: `${packId}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        packId,
+        packName,
+        kind: inferred,
+        status: 'queued',
+        pct: 0,
+        line: ''
+      }
+      setDownloadJobs((prev) => [...prev, job])
+      const busy =
+        installBusyRef.current ||
+        downloadJobsRef.current.some((j) => j.status === 'running' || j.status === 'paused')
+      if (busy) {
+        pushToast(t('portal.downloads.addedToQueue', { name: packName }), 'info', 3200)
+      }
+    },
+    [allModpacksAction, modpacksList, pushToast, t]
+  )
+
+  const installModpackForId = async (packId: ModpackIdUi) => {
+    enqueueInstallModpack(packId)
   }
 
+  const onPauseDownloadJob = useCallback(async (jobId: string) => {
+    const job = downloadJobsRef.current.find((j) => j.jobId === jobId)
+    if (!job || job.status !== 'running') return
+    await window.solea.setModpackInstallPaused(true)
+    setDownloadJobs((prev) =>
+      prev.map((j) => (j.jobId === jobId ? { ...j, status: 'paused' } : j))
+    )
+  }, [])
+
+  const onResumeDownloadJob = useCallback(async (jobId: string) => {
+    const job = downloadJobsRef.current.find((j) => j.jobId === jobId)
+    if (!job || job.status !== 'paused') return
+    await window.solea.setModpackInstallPaused(false)
+    setDownloadJobs((prev) =>
+      prev.map((j) => (j.jobId === jobId ? { ...j, status: 'running' } : j))
+    )
+  }, [])
+
+  const onRemoveQueuedDownload = useCallback((jobId: string) => {
+    setDownloadJobs((prev) => prev.filter((j) => !(j.jobId === jobId && j.status === 'queued')))
+  }, [])
+
   const onInstall = async () => {
+    void playUiSound('click', uiSoundPrefs)
     await installModpackForId(activeModpackId)
   }
 
@@ -2848,16 +3073,21 @@ export function App() {
   }, [])
 
   const runFakeInstallSimulation = useCallback(
-    (kind: 'install' | 'update', opts?: { fromDebug?: boolean }) => {
+    (kind: 'install' | 'update' | 'download', opts?: { fromDebug?: boolean }) => {
       if (!opts?.fromDebug && !testMode) return
       if (phase !== 'idle' || launchPhase !== 'idle') return
       if (installBusyRef.current) return
       clearFakeInstallSimulation()
       fakeInstallActiveRef.current = true
+      setInstallUiMode(kind === 'download' ? 'download' : 'install')
       setPhase('installing')
       setInstallPct(0)
       const prepareLine =
-        kind === 'install' ? t('debug.fakePrepareInstall') : t('debug.fakePrepareUpdate')
+        kind === 'install'
+          ? t('debug.fakePrepareInstall')
+          : kind === 'download'
+            ? t('debug.fakePrepareDownload')
+            : t('debug.fakePrepareUpdate')
       setInstallLine(prepareLine)
       let step = 0
       const maxSteps = 52
@@ -2880,7 +3110,12 @@ export function App() {
           setPhase('idle')
           setInstallPct(0)
           setInstallLine('')
-          pushToast(t('debug.fakeInstallDone'), 'info', 3200)
+          setInstallUiMode('install')
+          pushToast(
+            t(kind === 'download' ? 'debug.fakeDownloadDone' : 'debug.fakeInstallDone'),
+            'info',
+            3200
+          )
         }
       }, 80)
     },
@@ -2889,6 +3124,11 @@ export function App() {
 
   useEffect(() => {
     const off = window.solea.onDebugFakeInstall((kind) => {
+      if (kind === 'setup') {
+        setView('home')
+        setFakeSetupOpen(true)
+        return
+      }
       setView('home')
       runFakeInstallSimulation(kind, { fromDebug: true })
     })
@@ -2920,7 +3160,7 @@ export function App() {
   }, [view])
 
   const onCheckModrinthUpdate = async () => {
-    if (checkUpdateBusy || installBusyRef.current || phase !== 'idle' || launchPhase !== 'idle') return
+    if (checkUpdateBusy || launchPhase !== 'idle') return
     if (!isModpackId(activeModpackId)) return
     setCheckUpdateBusy(true)
     try {
@@ -2932,7 +3172,10 @@ export function App() {
       }
       if (info.needsInstall || info.needsUpdate) {
         pushToast(t('home.checkUpdateApplying'), 'info', 5200)
-        await installModpackForId(activeModpackId)
+        enqueueInstallModpack(
+          activeModpackId,
+          info.needsUpdate && !info.needsInstall ? 'update' : 'install'
+        )
         return
       }
       pushToast(t('home.checkUpdateUpToDate'), 'success', 4200)
@@ -2943,6 +3186,7 @@ export function App() {
 
   const executeReinstallModpack = async (packId: ModpackIdUi, preserve: ReinstallPreserveOptions) => {
     setPackMaintBusy(true)
+    setInstallUiMode('install')
     setPhase('installing')
     setInstallPct(0)
     setInstallLine(t('install.reinstall'))
@@ -2966,6 +3210,7 @@ export function App() {
 
   const executeUninstallModpack = async (packId: ModpackIdUi) => {
     setPackMaintBusy(true)
+    setInstallUiMode('uninstall')
     setPhase('uninstalling')
     setInstallPct(0)
     setInstallIndeterminate(true)
@@ -3317,11 +3562,20 @@ export function App() {
   }
 
   const openSettingsResetTabConfirm = () => {
+    if (packSettingsPackId && isModpackId(packSettingsPackId)) {
+      setSettingsResetConfirm(packSettingsPackId)
+      return
+    }
     if (settingsTab === 'launcher') {
       setSettingsResetConfirm('launcher-tab')
-    } else if (isModpackId(settingsTab)) {
-      setSettingsResetConfirm(settingsTab)
     }
+  }
+
+  const closePackSettingsModal = () => {
+    tryLeaveSettings(() => {
+      setPackSettingsPackId(null)
+      setModpackSettingsReadyId(null)
+    })
   }
 
   const handleConfirmSettingsReset = async () => {
@@ -3344,7 +3598,9 @@ export function App() {
   }
 
   const settingsResetTabDisabled =
-    isModpackId(settingsTab) && modpackSettingsReadyId !== settingsTab
+    Boolean(packSettingsPackId) &&
+    isModpackId(packSettingsPackId!) &&
+    modpackSettingsReadyId !== packSettingsPackId
 
   const settingsUnsavedSections = useMemo(() => {
     if (!settingsUnsavedOpen) return []
@@ -3477,9 +3733,9 @@ export function App() {
 
   return (
     <div
-      className={`app-chrome${isV3 ? ' app-chrome--v3' : ''}`}
+      className="app-chrome app-chrome--v3"
       data-app-view={view}
-      data-ui-v3={isV3 ? '1' : undefined}
+      data-ui-v3="1"
       data-home-card={settings.uiHomeCardVariant === 'classic' ? 'classic' : 'studio'}
     >
       {uiGlassBackdrop ? (
@@ -3492,94 +3748,86 @@ export function App() {
       <div className="app-chrome-body">
         <TitleBar
           showFloatingTitle={view === 'home' && isModpackId(activeModpackId)}
+          appView={view}
+          portalSection={view === 'news' ? portalSection : undefined}
         />
         <div className="app-fill">
     <div
-      className={`shell${isV3 ? ' shell--v3' : ''}`}
-      data-ui-v3={isV3 ? '1' : undefined}
+      className="shell shell--portal shell--v3"
+      data-ui-v3="1"
       data-home-card={settings.uiHomeCardVariant === 'classic' ? 'classic' : 'studio'}
     >
-      <aside className="shell-sidebar" aria-label={t('shell.sidebarAria')}>
-        <div className="sb-rail-section sb-rail-section--top">
-          <ShellSidebarTip label={t('shell.home')}>
-            <button
-              type="button"
-              className={`sb-btn ${view === 'news' ? 'active' : ''}`}
-              aria-label={t('shell.home')}
-              onClick={() => tryLeaveSettings(() => setView('news'))}
-            >
-              <IconHome />
-            </button>
-          </ShellSidebarTip>
-          <ShellSidebarTip label={t('shell.settings')}>
-            <button
-              type="button"
-              className={`sb-btn ${view === 'settings' ? 'active' : ''}`}
-              aria-label={t('shell.settings')}
-              onClick={() => {
-                setView('settings')
-                bumpSettingsDebugTap()
-              }}
-            >
-              <IconGear />
-            </button>
-          </ShellSidebarTip>
-        </div>
-        <div className="sb-rail-section sb-rail-section--middle" role="navigation" aria-label={t('shell.navPacks')}>
-          {modpacksList.map((m) => {
-            if (!isModpackId(m.id)) return null
-            const packId = m.id
-            return (
-              <ShellSidebarTip key={packId} label={m.displayName}>
-                <button
-                  type="button"
-                  className={`sb-btn sb-btn-pack ${MODPACK_THEME[packId].themeClass} ${
-                    view === 'home' && activeModpackId === packId ? 'active' : ''
-                  }`}
-                  aria-label={m.displayName}
-                  onClick={() => void selectModpack(packId)}
-                >
-                  <img src={MODPACK_THEME[packId].sidebarIcon} alt="" className="sb-pack-icon" />
-                </button>
-              </ShellSidebarTip>
-            )
-          })}
-        </div>
-        <div className="sb-rail-section sb-rail-section--bottom">
-          <ShellSidebarTip label={t('shell.screenshots')}>
-            <button
-              type="button"
-              className={`sb-btn ${view === 'screenshots' ? 'active' : ''}`}
-              aria-label={t('shell.screenshots')}
-              onClick={() => tryLeaveSettings(() => setView('screenshots'))}
-            >
-              <IconScreenshots />
-            </button>
-          </ShellSidebarTip>
-          {!activeAcc?.offline ? (
-            <ShellSidebarTip label={t('shell.account')}>
-              <button
-                type="button"
-                className={`sb-btn ${view === 'account' ? 'active' : ''}`}
-                aria-label={t('shell.account')}
-                onClick={() => tryLeaveSettings(() => setView('account'))}
-              >
-                <IconUser />
-              </button>
-            </ShellSidebarTip>
-          ) : null}
-          <ShellSidebarTip label={t('shell.discord')}>
-            <button
-              type="button"
-              className="sb-btn sb-btn-discord"
-              aria-label={t('shell.discord')}
-              onClick={() => void window.solea.openExternalUrl(DISCORD_INVITE_URL)}
-            >
-              <IconDiscord />
-            </button>
-          </ShellSidebarTip>
-        </div>
-      </aside>
+      <PortalChrome
+        t={t}
+        hidden={view === 'settings'}
+        accountOpen={portalAccountOpen}
+        onToggleAccount={() => setPortalAccountOpen((o) => !o)}
+        onCloseAccount={() => setPortalAccountOpen(false)}
+        onOpenSettings={() => {
+          setPortalAccountOpen(false)
+          setFakeSetupOpen(false)
+          tryLeaveSettings(() => {
+            setPackSettingsPackId(null)
+            setModpackSettingsReadyId(null)
+            setSettingsTab('launcher')
+            setView('settings')
+            bumpSettingsDebugTap()
+          })
+        }}
+        onOpenSkins={() => {
+          if (activeAcc?.offline) return
+          setPortalAccountOpen(false)
+          tryLeaveSettings(() => {
+            setPackSettingsPackId(null)
+            setModpackSettingsReadyId(null)
+            setView('account')
+          })
+        }}
+        onOpenCaptures={() => {
+          setPortalAccountOpen(false)
+          tryLeaveSettings(() => {
+            setPackSettingsPackId(null)
+            setModpackSettingsReadyId(null)
+            setView('screenshots')
+          })
+        }}
+        onOpenDownloads={() => {
+          setPortalAccountOpen(false)
+          setDownloadsOpen(true)
+        }}
+        onBack={() => {
+          void playUiSound('back', uiSoundPrefs)
+          setPortalAccountOpen(false)
+          setView('news')
+        }}
+        settingsActive={view === 'settings'}
+        skinsActive={view === 'account'}
+        capturesActive={view === 'screenshots'}
+        downloadsActive={downloadsOpen}
+        downloadsBadge={
+          downloadJobs.filter(
+            (j) => j.status === 'queued' || j.status === 'running' || j.status === 'paused'
+          ).length
+        }
+        activeName={activeAcc?.name ?? t('home.profileFallback')}
+        activeHead={
+          <SkinHead
+            uuid={activeAcc?.uuid}
+            offline={activeAcc?.offline}
+            sizePx={42}
+          />
+        }
+        accounts={accounts}
+        activeUuid={activeAcc?.uuid}
+        renderHead={(a, sizePx) => (
+          <SkinHead uuid={a.uuid} offline={a.offline} sizePx={sizePx} />
+        )}
+        onSelectAccount={(uuid) => void onSelectAccount(uuid)}
+        onAddAccount={() => void onAddAccount()}
+        onRemoveAccount={(uuid) => void onRemoveAccount(uuid)}
+        hideAccount={Boolean(activeAcc?.offline) && accounts.length === 0}
+        hideSkins={Boolean(activeAcc?.offline)}
+      />
 
       <div
         className={`shell-main ${
@@ -3612,303 +3860,183 @@ export function App() {
           }`}
           data-shell-view={displayView}
         >
-        {displayView === 'home' && (
-          <>
-          <div className="shell-content shell-content-home">
-            {testMode && (
-              <div className="home-debug-fake-install" role="region" aria-label={t('debug.fakeHomeAria')}>
-                <button
-                  type="button"
-                  className="btn-muted home-debug-fake-install__btn"
-                  disabled={phase !== 'idle' || launchPhase !== 'idle'}
-                  onClick={() => runFakeInstallSimulation('install')}
-                >
-                  {t('debug.fakeHomeInstall')}
-                </button>
-                <button
-                  type="button"
-                  className="btn-muted home-debug-fake-install__btn"
-                  disabled={phase !== 'idle' || launchPhase !== 'idle'}
-                  onClick={() => runFakeInstallSimulation('update')}
-                >
-                  {t('debug.fakeHomeUpdate')}
-                </button>
-              </div>
-            )}
-
-            <div
-              className={`home-panel${settings.uiHomeCardVariant !== 'classic' ? ' home-panel--studio' : ''}`}
-            >
-              <div className="home-panel-inner">
-                <div
-                  className={`home-body${settings.uiHomeCardVariant !== 'classic' ? ' home-body--studio' : ''}`}
-                >
-                  {settings.uiHomeCardVariant !== 'classic' ? (
-                    <section className="home-studio-hero" aria-labelledby="home-studio-title">
-                      <div className="home-studio-hero-glow" aria-hidden />
-                      <div className="home-studio-info-wrap">
-                        <div className="home-studio-accent" aria-hidden />
-                        <div className="home-studio-tags-row">
-                          <HomeHeroTagsPack activeModpackId={activeModpackId} studio t={t} />
-                        </div>
-                        <p className="home-studio-eyebrow">{t('home.studioEyebrow')}</p>
-                        <div className="home-studio-main">
-                          <HomePackTitlePack modpackName={modpackName} studio />
-                          <div className="home-studio-lead-wrap">
-                            <HomePackLeadPack activeModpackId={activeModpackId} studio t={t} />
-                          </div>
-                        </div>
-                      </div>
-                    </section>
-                  ) : (
-                    <header className="home-hero-head">
-                      <HomeHeroTagsPack activeModpackId={activeModpackId} studio={false} t={t} />
-                      <HomePackTitlePack modpackName={modpackName} studio={false} />
-                      <HomePackLeadPack activeModpackId={activeModpackId} studio={false} t={t} />
-                    </header>
-                  )}
-
-                  {!modpackUi.loading && modpackUi.error ? (
-                    <p className="home-modpack-err" role="alert">
-                      {modpackUi.error}
-                    </p>
-                  ) : null}
-
-                  <div className="home-action-deck-wrap">
-                  <div
-                    className={`home-action-deck${
-                      settings.uiHomeCardVariant !== 'classic' ? ' home-action-deck--studio' : ''
-                    }`}
+        {displayView === 'home' && isModpackId(activeModpackId) && (
+          <PortalPackPage
+            t={t}
+            title={modpackName}
+            description={t(MODPACK_HOME_LEAD_KEY[activeModpackId])}
+            wallpaper={MODPACK_THEME[activeModpackId].wallpaper}
+            banner={MODPACK_THEME[activeModpackId].banner}
+            versionLabel={LAUNCHER_VERSION_DISPLAY}
+            footerLegal={t('home.footer', { name: shellFooterLegalName })}
+            reduceMotion={reduceMotionEffective}
+            refreshBusy={checkUpdateBusy}
+            showCheckUpdate={!modpackUi.loading && !modpackUi.needsInstall && !modpackUi.error}
+            downloadsBadge={
+              downloadJobs.filter(
+                (j) => j.status === 'queued' || j.status === 'running' || j.status === 'paused'
+              ).length
+            }
+            onBack={() => {
+              void playUiSound('back', uiSoundPrefs)
+              if (packSettingsPackId) {
+                closePackSettingsModal()
+                return
+              }
+              setPortalSection('carousel')
+              setView('news')
+            }}
+            onPackSettings={() => {
+              setPackSettingsPackId(activeModpackId)
+            }}
+            onOpenDownloads={() => setDownloadsOpen(true)}
+            onRefresh={() => void onCheckModrinthUpdate()}
+            debugSlot={
+              testMode ? (
+                <div className="home-debug-fake-install" role="region" aria-label={t('debug.fakeHomeAria')}>
+                  <button
+                    type="button"
+                    className="btn-muted home-debug-fake-install__btn portal-rift-hover"
+                    disabled={phase !== 'idle' || launchPhase !== 'idle'}
+                    onClick={() => runFakeInstallSimulation('install')}
                   >
-                <div className={`play-row${packNeedsAction ? ' play-row--pack-cta' : ''}`}>
-                  {homePackReadyA11y ? (
-                    <span id="home-pack-ready-sr" className="sr-only">
-                      {t('home.packReady')}
-                    </span>
-                  ) : null}
-                  {packNeedsAction ? (
-                    <div className="play-row-primary">
-                      <p className="home-pack-action-title">
-                        {modpackUi.needsInstall ? t('home.ctaInstallTitle') : t('home.ctaUpdateTitle')}
-                      </p>
-                      <button
-                        type="button"
-                        className={`btn-play btn-play--pack-action${reduceMotionEffective ? '' : ' btn-play--pulse-soft'} btn-play--muted${
-                          primaryActionAck ? ' btn-play--action-ack' : ''
-                        }`}
-                        disabled={phase !== 'idle' || launchPhase !== 'idle'}
-                        aria-describedby={homePackReadyA11y ? 'home-pack-ready-sr' : undefined}
-                        onPointerDown={() => {
-                          if (phase === 'idle' && launchPhase === 'idle') triggerPrimaryActionAck()
-                        }}
-                        onClick={() => void onInstall()}
-                      >
-                        <span className="btn-play-label btn-play-label--wrap">
-                          {modpackUi.needsInstall ? t('home.ctaInstallAction') : t('home.ctaUpdateAction')}
+                    {t('debug.fakeHomeInstall')}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-muted home-debug-fake-install__btn portal-rift-hover"
+                    disabled={phase !== 'idle' || launchPhase !== 'idle'}
+                    onClick={() => runFakeInstallSimulation('update')}
+                  >
+                    {t('debug.fakeHomeUpdate')}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-muted home-debug-fake-install__btn portal-rift-hover"
+                    disabled={phase !== 'idle' || launchPhase !== 'idle'}
+                    onClick={() => runFakeInstallSimulation('download')}
+                  >
+                    {t('debug.fakeHomeDownload')}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-muted home-debug-fake-install__btn portal-rift-hover"
+                    disabled={phase !== 'idle' || launchPhase !== 'idle'}
+                    onClick={() => setFakeSetupOpen(true)}
+                  >
+                    {t('debug.fakeHomeSetupExe')}
+                  </button>
+                </div>
+              ) : undefined
+            }
+            cta={
+              <>
+                {!modpackUi.loading && modpackUi.error ? (
+                  <p className="home-modpack-err" role="alert">
+                    {modpackUi.error}
+                  </p>
+                ) : null}
+                <div className="home-action-deck-wrap">
+                  <div className="home-action-deck home-action-deck--studio">
+                    <div className={`play-row${packNeedsAction ? ' play-row--pack-cta' : ''}`}>
+                      {homePackReadyA11y ? (
+                        <span id="home-pack-ready-sr" className="sr-only">
+                          {t('home.packReady')}
                         </span>
-                      </button>
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      className={`btn-play${launchPhase === 'running' ? ' btn-play-close' : ''}${
-                        launchPhase === 'idle' && homePackReadyA11y && !reduceMotionEffective
-                          ? ' btn-play--ready'
-                          : ''
-                      }${
-                        launchPhase === 'idle' &&
-                        !packNeedsAction &&
-                        (modpackUi.loading || Boolean(modpackUi.error))
-                          ? ' btn-play--muted'
-                          : ''
-                      }${launchPhase === 'launching' ? ' btn-play--launching' : ''}${
-                        primaryActionAck ? ' btn-play--action-ack' : ''
-                      }`}
-                      disabled={
-                        launchPhase === 'launching' ||
-                        backgroundInstallOrUninstall ||
-                        phase === 'busy' ||
-                        modpackUi.loading ||
-                        modpackUi.needsInstall ||
-                        modpackUi.needsUpdate
-                      }
-                      aria-describedby={homePackReadyA11y ? 'home-pack-ready-sr' : undefined}
-                      aria-label={
-                        launchPhase === 'launching'
-                          ? t('home.playLaunchingAria')
-                          : launchPhase === 'running'
-                            ? t('home.playClose')
-                            : t('home.play')
-                      }
-                      onPointerDown={() => {
-                        if (
-                          launchPhase !== 'launching' &&
-                          !backgroundInstallOrUninstall &&
-                          phase !== 'busy' &&
-                          !modpackUi.loading &&
-                          !modpackUi.needsInstall &&
-                          !modpackUi.needsUpdate
-                        ) {
-                          triggerPrimaryActionAck()
-                        }
-                      }}
-                      onClick={() => void onLaunchOrClose()}
-                    >
-                      {launchPhase === 'running' ? <IconStop /> : <IconPlay />}
-                      <span
-                        className={`btn-play-label${
-                          launchPhase === 'launching'
-                            ? ' btn-play-label--ellipsis'
-                            : launchPhase === 'running'
-                              ? ' btn-play-label--close'
-                              : ''
-                        }`}
-                      >
-                        {launchPhase === 'launching'
-                          ? `${t('home.playLaunchingBase')}${settings.uiReduceMotion ? '…' : '.'.repeat(launchDots)}`
-                          : launchPhase === 'running'
-                            ? t('home.playClose')
-                            : t('home.play')}
-                      </span>
-                    </button>
-                  )}
-                  {!modpackUi.needsInstall ? (
-                    <>
-                      <button
-                        type="button"
-                        className="btn-check-update"
-                        disabled={
-                          phase !== 'idle' ||
-                          launchPhase !== 'idle' ||
-                          checkUpdateBusy ||
-                          !isModpackId(activeModpackId)
-                        }
-                        title={t('home.checkUpdateTooltip')}
-                        aria-label={t('home.checkUpdateAria')}
-                        onClick={() => void onCheckModrinthUpdate()}
-                      >
-                        <IconCheckUpdates
-                          className={
-                            checkUpdateBusy && !reduceMotionEffective ? 'btn-check-update-icon--spin' : undefined
-                          }
-                        />
-                      </button>
-                      <div className="play-row-account">
-                        <div className="profile-bar-wrap">
+                      ) : null}
+                      {packNeedsAction ? (
+                        <div className="play-row-primary">
+                          <p className="home-pack-action-title">
+                            {modpackUi.needsInstall ? t('home.ctaInstallTitle') : t('home.ctaUpdateTitle')}
+                          </p>
+                          <span className="portal-cta-rim">
+                            <button
+                              type="button"
+                              className={`btn-play btn-play--pack-action portal-rift-hover${reduceMotionEffective ? '' : ' btn-play--pulse-soft'} btn-play--muted${
+                                primaryActionAck ? ' btn-play--action-ack' : ''
+                              }`}
+                              disabled={phase !== 'idle' || launchPhase !== 'idle'}
+                              aria-describedby={homePackReadyA11y ? 'home-pack-ready-sr' : undefined}
+                              onPointerDown={() => {
+                                if (phase === 'idle' && launchPhase === 'idle') triggerPrimaryActionAck()
+                              }}
+                              onClick={() => void onInstall()}
+                            >
+                              <span className="btn-play-label btn-play-label--wrap">
+                                {modpackUi.needsInstall ? t('home.ctaInstallAction') : t('home.ctaUpdateAction')}
+                              </span>
+                            </button>
+                          </span>
+                        </div>
+                      ) : (
+                        <span className="portal-cta-rim">
                           <button
                             type="button"
-                            className={`profile-bar${menuOpen ? ' profile-bar--open' : ''}${
-                              accountSessionWarn ? ' profile-bar--session-warn' : ''
+                            className={`btn-play portal-rift-hover${launchPhase === 'running' ? ' btn-play-close' : ''}${
+                              launchPhase === 'idle' && homePackReadyA11y && !reduceMotionEffective
+                                ? ' btn-play--ready'
+                                : ''
+                            }${
+                              launchPhase === 'idle' &&
+                              !packNeedsAction &&
+                              (modpackUi.loading || Boolean(modpackUi.error))
+                                ? ' btn-play--muted'
+                                : ''
+                            }${launchPhase === 'launching' ? ' btn-play--launching' : ''}${
+                              primaryActionAck ? ' btn-play--action-ack' : ''
                             }`}
-                            aria-expanded={menuOpen}
-                            aria-haspopup="menu"
-                            aria-controls={menuOpen ? 'home-account-menu' : undefined}
-                            title={accountSessionWarn ? t('home.account.sessionWarn') : undefined}
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              setMenuOpen((o) => !o)
+                            disabled={
+                              launchPhase === 'launching' ||
+                              backgroundInstallOrUninstall ||
+                              phase === 'busy' ||
+                              modpackUi.loading ||
+                              modpackUi.needsInstall ||
+                              modpackUi.needsUpdate
+                            }
+                            aria-describedby={homePackReadyA11y ? 'home-pack-ready-sr' : undefined}
+                            aria-label={
+                              launchPhase === 'launching'
+                                ? t('home.playLaunchingAria')
+                                : launchPhase === 'running'
+                                  ? t('home.playClose')
+                                  : t('home.play')
+                            }
+                            onPointerDown={() => {
+                              if (
+                                launchPhase !== 'launching' &&
+                                !backgroundInstallOrUninstall &&
+                                phase !== 'busy' &&
+                                !modpackUi.loading &&
+                                !modpackUi.needsInstall &&
+                                !modpackUi.needsUpdate
+                              ) {
+                                triggerPrimaryActionAck()
+                              }
                             }}
+                            onClick={() => void onLaunchOrClose()}
                           >
-                            <span className="profile-bar-avatar-ring">
-                              <SkinHead
-                                uuid={activeAcc?.uuid}
-                                offline={activeAcc?.offline}
-                                sizePx={64}
-                                className="profile-bar-head"
-                              />
-                            </span>
-                            <span className="profile-bar-name">
-                              {activeAcc?.name ?? t('home.profileFallback')}
-                            </span>
-                            <span className="profile-bar-chev" aria-hidden>
-                              <IconChevronDown className="profile-bar-chev-svg" />
+                            {launchPhase === 'running' ? <IconStop /> : <IconPlay />}
+                            <span
+                              className={`btn-play-label${
+                                launchPhase === 'launching'
+                                  ? ' btn-play-label--ellipsis'
+                                  : launchPhase === 'running'
+                                    ? ' btn-play-label--close'
+                                    : ''
+                              }`}
+                            >
+                              {launchPhase === 'launching'
+                                ? `${t('home.playLaunchingBase')}${settings.uiReduceMotion ? '…' : '.'.repeat(launchDots)}`
+                                : launchPhase === 'running'
+                                  ? t('home.playClose')
+                                  : t('home.play')}
                             </span>
                           </button>
-                          {menuOpen && (
-                            <div
-                              className="profile-menu"
-                              id="home-account-menu"
-                              role="menu"
-                              aria-labelledby="home-account-menu-label"
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              <div className="profile-menu-inner">
-                                <div className="profile-menu-accent" aria-hidden />
-                                <p className="profile-menu-kicker" id="home-account-menu-label">
-                                  {t('home.accountMenuHeading')}
-                                </p>
-                                <ul className="profile-menu-accounts" role="none">
-                                  {accounts.map((a) => {
-                                    const sel = activeAcc?.uuid === a.uuid
-                                    return (
-                                      <li key={a.uuid} role="none">
-                                        <button
-                                          type="button"
-                                          role="menuitemradio"
-                                          aria-checked={sel}
-                                          className={`profile-menu-account${sel ? ' profile-menu-account--active' : ''}`}
-                                          onClick={() => void onSelectAccount(a.uuid)}
-                                        >
-                                          <span className="profile-menu-account-avatar">
-                                            <SkinHead
-                                              uuid={a.uuid}
-                                              offline={a.offline}
-                                              sizePx={40}
-                                              className="profile-menu-head"
-                                            />
-                                          </span>
-                                          <span className="profile-menu-account-name">{a.name}</span>
-                                          <span
-                                            className={`profile-menu-account-check${sel ? '' : ' profile-menu-account-check--empty'}`}
-                                            aria-hidden
-                                          >
-                                            {sel ? <IconCheckMenu /> : null}
-                                          </span>
-                                        </button>
-                                      </li>
-                                    )
-                                  })}
-                                </ul>
-                                <div className="profile-menu-actions" role="none">
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    className="profile-menu-action"
-                                    onClick={() => void onAddAccount()}
-                                  >
-                                    <span
-                                      className="profile-menu-action-icon profile-menu-action-icon--accent"
-                                      aria-hidden
-                                    >
-                                      <IconPlusMenu />
-                                    </span>
-                                    {t('home.addAccount')}
-                                  </button>
-                                  {activeAcc ? (
-                                    <button
-                                      type="button"
-                                      role="menuitem"
-                                      className="profile-menu-action profile-menu-action--danger"
-                                      onClick={() => void onRemoveAccount(activeAcc.uuid)}
-                                    >
-                                      <span className="profile-menu-action-icon" aria-hidden>
-                                        <IconTrashMenu />
-                                      </span>
-                                      {t('home.removeAccount')}
-                                    </button>
-                                  ) : null}
-                                </div>
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </>
-                  ) : null}
+                        </span>
+                      )}
+                    </div>
+                  </div>
                 </div>
-                  </div>
-                  </div>
-
                 {launchPhase === 'launching' && (
                   <button
                     type="button"
@@ -3918,321 +4046,70 @@ export function App() {
                     {t('home.logConsole')}
                   </button>
                 )}
-
-                </div>
-              </div>
-            </div>
-          </div>
-          <footer className="shell-footer shell-footer--bar">
-            <span className="shell-footer__version">{LAUNCHER_VERSION_DISPLAY}</span>
-            <span className="shell-footer__credits">
-              {t('home.footer', { name: shellFooterLegalName })}
-            </span>
-            <span className="shell-footer__spacer" aria-hidden />
-          </footer>
-          </>
+              </>
+            }
+          />
         )}
 
         {displayView === 'news' && (
-          <>
-            <div
-              className={`shell-content shell-content-news news-hub-layout news-hub-layout--${
-                settings.uiHomeCardVariant !== 'classic' ? 'v2' : 'v1'
-              }`}
-            >
-              <div className="news-hub-body">
-                <div className="news-hub-canvas">
-                <header className="news-hub-page-hero">
-                  <h2 className="news-hub-page-title">{t('shell.news')}</h2>
-                  <p className="news-hub-page-tagline">{t('newsView.heroSubtitle')}</p>
-                </header>
-
-                <div className="news-hub-grid">
-                <aside className="news-hub-col news-hub-col--profile">
-                  <div className="news-hub-card news-hub-profile-card">
-                    <header className="news-hub-profile-top">
-                      <h3 className="news-hub-profile-heading">{t('account.title')}</h3>
-                      <div className="news-hub-profile-user">
-                        <div className="news-hub-skin-wrap">
-                          <SkinHead
-                            uuid={activeAcc?.uuid}
-                            offline={activeAcc?.offline}
-                            sizePx={112}
-                            className="news-hub-skin"
-                          />
-                        </div>
-                        <div className="news-hub-username-row">
-                          <p className="news-hub-username">{activeAcc?.name ?? t('home.profileFallback')}</p>
-                          {activeAcc?.offline ? (
-                            <span className="news-hub-offline-badge">{t('newsView.offlineBadge')}</span>
-                          ) : null}
-                        </div>
-                      </div>
-                    </header>
-                    <div className="news-hub-profile-mid">
-                      <p className="news-hub-acc-nav-label">{t('newsView.accountsNav')}</p>
-                      <nav className="news-hub-acc-list" aria-label={t('newsView.accountsNav')}>
-                        {accounts.map((a) => (
-                          <button
-                            key={a.uuid}
-                            type="button"
-                            className={`news-hub-acc-tab ${activeAcc?.uuid === a.uuid ? 'on' : ''}`}
-                            onClick={() => void onSelectAccount(a.uuid)}
-                          >
-                            <SkinHead
-                              uuid={a.uuid}
-                              offline={a.offline}
-                              sizePx={28}
-                              className="news-hub-acc-tab-head"
-                            />
-                            <span className="news-hub-acc-tab-name">{a.name}</span>
-                          </button>
-                        ))}
-                      </nav>
-                    </div>
-                    <div className="news-hub-acc-actions">
-                      <button
-                        type="button"
-                        className="btn-quiet news-hub-acc-btn"
-                        onClick={() => void onAddAccount()}
-                      >
-                        {t('home.addAccount')}
-                      </button>
-                      {activeAcc ? (
-                        <button
-                          type="button"
-                          className="btn-quiet news-hub-acc-btn news-hub-acc-btn--danger"
-                          onClick={() => void onRemoveAccount(activeAcc.uuid)}
-                        >
-                          {t('home.removeAccount')}
-                        </button>
-                      ) : null}
-                    </div>
-                  </div>
-                </aside>
-
-                <main className="news-hub-col news-hub-col--feed">
-                  <div className="news-hub-card news-hub-feed-card">
-                    <section
-                      className="news-hub-changelog"
-                      aria-label={t('changelog.panelTitle')}
-                    >
-                      <div className="news-hub-changelog-toolbar">
-                        <h3 className="news-hub-changelog-title">{t('changelog.panelTitle')}</h3>
-                        <span
-                          className="news-hub-version-pill"
-                          title={
-                            launcherVersion.trim()
-                              ? `${LAUNCHER_VERSION_DISPLAY} · ${launcherVersion.trim()}`
-                              : LAUNCHER_VERSION_DISPLAY
-                          }
-                        >
-                          {LAUNCHER_VERSION_DISPLAY}
-                        </span>
-                      </div>
-                      <p className="news-hub-changelog-lead">{t('changelog.lead')}</p>
-                      {LAUNCHER_CHANGELOG.length === 0 ? (
-                        <p className="news-hub-changelog-empty">{t('changelog.empty')}</p>
-                      ) : (
-                        <div className="news-hub-changelog-scroll">
-                          <div className="news-hub-releases">
-                            {NEWS_CHANGELOG_LATEST ? (
-                              <article
-                                className="news-hub-spotlight-embed"
-                                aria-labelledby="news-hub-spotlight-heading"
-                              >
-                                <div className="news-hub-spotlight-embed-head">
-                                  <div className="news-hub-spotlight-embed-head-text">
-                                    <p className="news-hub-spotlight-eyebrow">
-                                      {t('newsView.spotlightEyebrow')}
-                                    </p>
-                                    <h3 id="news-hub-spotlight-heading" className="news-hub-spotlight-title">
-                                      {t('newsView.spotlightTitle', {
-                                        version: NEWS_CHANGELOG_LATEST.version
-                                      })}
-                                    </h3>
-                                  </div>
-                                  <div className="news-hub-spotlight-meta">
-                                    <span className="news-hub-spotlight-ver">
-                                      {NEWS_CHANGELOG_LATEST.version}
-                                    </span>
-                                    {NEWS_CHANGELOG_LATEST.date ? (
-                                      <time
-                                        className="news-hub-spotlight-date"
-                                        dateTime={NEWS_CHANGELOG_LATEST.date}
-                                      >
-                                        {NEWS_CHANGELOG_LATEST.date}
-                                      </time>
-                                    ) : null}
-                                  </div>
-                                </div>
-                                <div className="news-hub-spotlight-body">
-                                  <ChangelogEntrySections entry={NEWS_CHANGELOG_LATEST} t={t} />
-                                </div>
-                                {NEWS_CHANGELOG_OLDER.length > 0 ? (
-                                  <p className="news-hub-spotlight-footer">
-                                    {t('newsView.spotlightFooter')}
-                                  </p>
-                                ) : null}
-                              </article>
-                            ) : null}
-                            {NEWS_CHANGELOG_OLDER.length > 0 ? (
-                              <>
-                                <p
-                                  className="news-hub-history-label news-hub-history-label--in-scroll"
-                                  id="news-hub-history-start"
-                                >
-                                  {t('newsView.historyLabel')}
-                                </p>
-                                {NEWS_CHANGELOG_OLDER.map((entry) => (
-                                  <article key={entry.version} className="news-hub-release">
-                                    <div className="news-hub-release-head">
-                                      <span className="news-hub-release-ver">{entry.version}</span>
-                                      {entry.date ? (
-                                        <time className="news-hub-release-date" dateTime={entry.date}>
-                                          {entry.date}
-                                        </time>
-                                      ) : null}
-                                    </div>
-                                    <ChangelogEntrySections entry={entry} t={t} />
-                                  </article>
-                                ))}
-                              </>
-                            ) : null}
-                          </div>
-                        </div>
-                      )}
-                    </section>
-                  </div>
-                </main>
-
-                <aside className="news-hub-col news-hub-col--social">
-                  <div className="news-hub-col-social-stack">
-                    <div className="news-hub-card news-hub-social-card news-hub-social-card--compact">
-                      <h3 className="news-hub-social-heading">{t('newsView.followUs')}</h3>
-                      <div className="news-hub-social-body">
-                        <div className="news-hub-social-list">
-                          {newsHubSocialRows().map((row) => (
-                            <button
-                              key={row.id}
-                              type="button"
-                              className={`news-hub-social-btn news-hub-social-btn--${row.id}`}
-                              onClick={() => void window.solea.openExternalUrl(row.url)}
-                            >
-                              <NewsHubSocialIcon id={row.id} className="news-hub-social-icon" />
-                              <span>{t(newsHubSocialLabelKey(row.id))}</span>
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="news-hub-card news-hub-report-card">
-                      <h3 className="news-hub-social-heading news-hub-report-heading">
-                        {t('newsView.reportSection')}
-                      </h3>
-                      <p className="news-hub-report-hint">{t('newsView.reportHint')}</p>
-                      <button
-                        type="button"
-                        className="news-hub-report-cta"
-                        onClick={openReportOnDiscord}
-                      >
-                        <IconNewsHubReport className="news-hub-report-cta-icon" />
-                        <span>{t('home.help.report')}</span>
-                      </button>
-                    </div>
-                    <div className="news-hub-card news-hub-quick-card">
-                      <div className="news-hub-quick-head">
-                        <span className="news-hub-quick-eyebrow" aria-hidden>
-                          ⚡
-                        </span>
-                        <div className="news-hub-quick-head-text">
-                          <h3 className="news-hub-social-heading news-hub-quick-title">
-                            {t('newsView.quickLaunchTitle')}
-                          </h3>
-                          {quickLaunchPick ? (
-                            <p className="news-hub-quick-sub">{t('newsView.quickLaunchSubtitle')}</p>
-                          ) : null}
-                        </div>
-                      </div>
-                      {quickLaunchPick ? (
-                        <>
-                          <div className="news-hub-quick-body">
-                            <img
-                              src={MODPACK_THEME[quickLaunchPick.id].sidebarIcon}
-                              alt=""
-                              className="news-hub-quick-pack-ico"
-                            />
-                            <div className="news-hub-quick-meta">
-                              <p className="news-hub-quick-pack-name">{quickLaunchPick.displayName}</p>
-                              {quickLaunchHint ? (
-                                <p className="news-hub-quick-hint">
-                                  {quickLaunchHint.kind === 'world'
-                                    ? t('newsView.quickLaunchWorld', { name: quickLaunchHint.label })
-                                    : quickLaunchHint.kind === 'server'
-                                      ? t('newsView.quickLaunchServer', { name: quickLaunchHint.label })
-                                      : t('newsView.quickLaunchInstance', { name: quickLaunchHint.label })}
-                                </p>
-                              ) : (
-                                <p className="news-hub-quick-hint news-hub-quick-hint--skeleton" aria-hidden />
-                              )}
-                              <p className="news-hub-quick-when">
-                                {t('newsView.quickLaunchLastPlayed', {
-                                  date: formatDate(new Date(quickLaunchPick.lastPlayAt))
-                                })}
-                              </p>
-                            </div>
-                          </div>
-                          <button
-                            type="button"
-                            className="news-hub-quick-cta"
-                            disabled={
-                              launchPhase !== 'idle' ||
-                              backgroundInstallOrUninstall ||
-                              phase === 'busy' ||
-                              packMaintBusy
-                            }
-                            onClick={onQuickLaunchFromNews}
-                          >
-                            <IconPlay className="news-hub-quick-cta-ico" />
-                            <span>{t('newsView.quickLaunchPlay')}</span>
-                          </button>
-                        </>
-                      ) : (
-                        <div className="news-hub-quick-empty">
-                          <div className="news-hub-quick-empty-inner">
-                            <span className="news-hub-quick-empty-icon" aria-hidden>
-                              ◈
-                            </span>
-                            <p className="news-hub-quick-empty-text">
-                              {quickLaunchAnyInstalled
-                                ? t('newsView.quickLaunchEmptyPlayedNever')
-                                : t('newsView.quickLaunchEmpty')}
-                            </p>
-                          </div>
-                          <button
-                            type="button"
-                            className="news-hub-quick-cta news-hub-quick-cta--ghost"
-                            onClick={() => tryLeaveSettings(() => setView('home'))}
-                          >
-                            <span>{t('newsView.quickLaunchOpenHome')}</span>
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </aside>
-                </div>
-                </div>
-              </div>
-            </div>
-            <footer className="shell-footer shell-footer--bar">
-              <span className="shell-footer__version">{LAUNCHER_VERSION_DISPLAY}</span>
-              <span className="shell-footer__credits">
-                {t('home.footer', { name: shellFooterLegalName })}
-              </span>
-              <span className="shell-footer__spacer" aria-hidden />
-            </footer>
-          </>
+          <PortalHub section={portalSection} onSectionChange={setPortalSection}>
+            <PortalHome
+              t={t}
+              versionLabel={LAUNCHER_VERSION_DISPLAY}
+              changelog={LAUNCHER_CHANGELOG}
+              lastPlayed={
+                quickLaunchPick && isModpackId(quickLaunchPick.id)
+                  ? {
+                      id: quickLaunchPick.id,
+                      displayName: quickLaunchPick.displayName,
+                      wallpaper: MODPACK_THEME[quickLaunchPick.id].wallpaper,
+                      lastPlayLabel: formatDate(new Date(quickLaunchPick.lastPlayAt)),
+                      hint: quickLaunchHint?.label ?? null
+                    }
+                  : null
+              }
+              onPlayLast={onQuickLaunchFromNews}
+              social={newsHubSocialRows().map((row) => ({
+                id: row.id,
+                url: row.url,
+                label: t(newsHubSocialLabelKey(row.id)),
+                icon: <NewsHubSocialIcon id={row.id} className="portal-links-ico" />
+              }))}
+              onOpenSocial={(url) => void window.solea.openExternalUrl(url)}
+              onGoCarousel={() => {
+                void playUiSound('click', uiSoundPrefs)
+                setPortalSection('carousel')
+              }}
+              renderChangelogBold={formatChangelogLine}
+              collabLinks={{
+                soleaSiteUrl: 'https://soleapixel.com',
+                soleaDiscordUrl: DISCORD_INVITE_URL,
+                cobbleSiteUrl: COBBLESTUDIO_SITE_URL,
+                cobbleDiscordUrl: COBBLESTUDIO_DISCORD_URL
+              }}
+            />
+            <PortalCarousel
+              t={t}
+              packs={modpacksList
+                .filter((m) => isModpackId(m.id))
+                .map((m) => ({
+                  id: m.id,
+                  displayName: m.displayName,
+                  description: t(MODPACK_HOME_LEAD_KEY[m.id as ModpackIdUi])
+                }))}
+              index={portalCarouselIndex}
+              onIndexChange={setPortalCarouselIndex}
+              onSelectPlay={(id) => {
+                void playUiSound('click', uiSoundPrefs)
+                void selectModpack(id)
+              }}
+              onGoHome={() => {
+                void playUiSound('back', uiSoundPrefs)
+                setPortalSection('home')
+              }}
+              reduceMotion={reduceMotionEffective}
+            />
+          </PortalHub>
         )}
 
         {displayView === 'screenshots' && (
@@ -4255,115 +4132,27 @@ export function App() {
         )}
 
         {displayView === 'settings' && (
-          <div className="settings-layout" style={{ flex: 1, minHeight: 0 }}>
-            <nav className="settings-nav" aria-label={t('settings.title')}>
-              <div className="settings-nav-top">
-                <div className="settings-nav-brand">
+          <div className="portal-settings">
+            <div className="portal-settings__scroll" tabIndex={0} role="region" aria-label={t('settings.title')}>
+              <div className="portal-settings__content">
+                <header className="portal-settings__header">
                   <button
                     type="button"
-                    className="settings-nav-brand-icon"
+                    className="portal-settings__icon portal-rift-hover"
                     aria-label={t('settings.title')}
                     onClick={() => bumpSettingsDebugTap()}
                   >
-                    <IconSettingsNav />
+                    <IconHome className="settings-header-ico-svg" aria-hidden />
                   </button>
-                  <h3 className="settings-nav-brand-title">{t('settings.title')}</h3>
-                </div>
-                <p className="settings-nav-section-label">{t('settings.navSectionGeneral')}</p>
-                <button
-                  type="button"
-                  className={`nav-item ${settingsTab === 'launcher' ? 'on' : ''}`}
-                  onClick={() => setSettingsTab('launcher')}
-                >
-                  <IconHome className="settings-nav-launcher-icon" /> {t('settings.navLauncher')}
-                </button>
-                {modpacksList.some((m) => isModpackId(m.id)) ? (
-                  <>
-                    <p className="settings-nav-section-label">{t('settings.navSectionPacks')}</p>
-                    {modpacksList.map((m) =>
-                      isModpackId(m.id) ? (
-                        <button
-                          key={m.id}
-                          type="button"
-                          className={`nav-item nav-item-pack ${settingsTab === m.id ? 'on' : ''}`}
-                          onClick={() => setSettingsTab(m.id)}
-                        >
-                          <img src={MODPACK_THEME[m.id].sidebarIcon} alt="" className="nav-pack-thumb" />
-                          <span className="nav-pack-label">{m.displayName}</span>
-                        </button>
-                      ) : null
-                    )}
-                  </>
-                ) : null}
-              </div>
-              <div className="nav-bottom">
-                <p className="settings-nav-section-label">{t('settings.navSectionMore')}</p>
-                <button type="button" className="nav-item" onClick={() => setCreditsModalOpen(true)}>
-                  {t('settings.creditsNav')}
-                </button>
-                <button
-                  type="button"
-                  className="nav-item"
-                  onClick={() => void window.solea.openExternalUrl('https://soleapixel.com/license')}
-                >
-                  {t('settings.licenseNav')}
-                </button>
-                <button type="button" className="nav-item" onClick={openReportOnDiscord}>
-                  {t('home.help.report')}
-                </button>
-                <button type="button" className="nav-item" onClick={() => void window.solea.openUserDataFolder()}>
-                  {t('settings.userData')}
-                </button>
-              </div>
-            </nav>
+                  <div className="portal-settings__header-text">
+                    <p className="portal-settings__eyebrow">{t('portal.uiName')}</p>
+                    <h2 className="portal-settings__title">{t('settings.headerLauncher')}</h2>
+                    <p className="portal-settings__lead">{t('settings.title')}</p>
+                  </div>
+                </header>
 
-            <div className="settings-body">
-              <div className="settings-body-inner">
-                <div className="settings-body-scroll">
-                  <div className="settings-body-scroll-content">
-                  <div key={settingsTab} className="settings-panel-swap">
-                  <header className="settings-page-header">
-                    <div className="settings-page-header-icon-wrap">
-                      {settingsTab === 'launcher' ? (
-                        <IconHome className="settings-header-ico-svg" aria-hidden />
-                      ) : (
-                        <img
-                          src={
-                            isModpackId(settingsTab)
-                              ? MODPACK_THEME[settingsTab].sidebarIcon
-                              : LOGO
-                          }
-                          alt=""
-                          className="settings-header-ico"
-                        />
-                      )}
-                    </div>
-                    <div className="settings-page-header-text">
-                      <p className="settings-page-eyebrow">
-                        {t('settings.pageEyebrowSection', {
-                          section:
-                            settingsTab === 'launcher'
-                              ? t('settings.navLauncher')
-                              : isModpackId(settingsTab)
-                                ? modpacksList.find((x) => x.id === settingsTab)?.displayName ?? settingsTab
-                                : t('settings.navLauncher')
-                        })}
-                      </p>
-                      <h2 className="settings-page-title">
-                        {settingsTab === 'launcher'
-                          ? t('settings.headerLauncher')
-                          : isModpackId(settingsTab)
-                            ? t('settings.headerGame', {
-                                name: modpacksList.find((x) => x.id === settingsTab)?.displayName ?? settingsTab
-                              })
-                            : t('settings.headerLauncher')}
-                      </h2>
-                    </div>
-                  </header>
-
-              {settingsTab === 'launcher' && (
                 <>
-                  <details className="set-card" open>
+                  <details className="set-card portal-settings__card" open>
                     <summary>
                       <div className="settings-summary-with-help">
                         <div>
@@ -4414,7 +4203,7 @@ export function App() {
                     </div>
                   </details>
 
-                  <details className="set-card" open>
+                  <details className="set-card portal-settings__card">
                     <summary>
                       <div className="settings-summary-with-help">
                         <div>
@@ -4518,7 +4307,7 @@ export function App() {
                     </div>
                   </details>
 
-                  <details className="set-card">
+                  <details className="set-card portal-settings__card">
                     <summary>
                       <div>
                         {t('settings.cacheMaintenance')}
@@ -4570,7 +4359,7 @@ export function App() {
                     </div>
                   </details>
 
-                  <details className="set-card" open>
+                  <details className="set-card portal-settings__card" open>
                     <summary>
                       <div>
                         {t('settings.appearance')}
@@ -4729,7 +4518,7 @@ export function App() {
                     </div>
                   </details>
 
-                  <details className="set-card" open>
+                  <details className="set-card portal-settings__card" open>
                     <summary>
                       <div>
                         {t('settings.audio')}
@@ -4794,7 +4583,7 @@ export function App() {
                     </div>
                   </details>
 
-                  <details className="set-card">
+                  <details className="set-card portal-settings__card">
                     <summary>
                       <div>
                         {t('settings.shortcuts')}
@@ -4876,39 +4665,416 @@ export function App() {
                     </div>
                   </details>
 
-                  <details className="set-card" open>
-                    <summary>
-                      <div>
-                        {t('settings.navSectionExperimental')}
-                        <div className="sub">{t('settings.experimentalIntro')}</div>
-                      </div>
-                    </summary>
-                    <div className="inner field-grid">
-                      <label className="full">
-                        {t('settings.uiLauncherExperience')}
-                        <div className="sub">{t('settings.uiLauncherExperienceSub')}</div>
-                        <LauncherSelect
-                          value={settings.uiHomeCardVariant}
-                          onChange={(v) => {
-                            const legacy = v === 'classic'
-                            setSettings((s) => ({
-                              ...s,
-                              uiHomeCardVariant: legacy ? 'classic' : 'studio',
-                              uiSettingsShell: legacy ? 'legacy' : 'aether2'
-                            }))
-                          }}
-                          options={[
-                            { value: 'studio', label: t('settings.uiHomeCardStudio') },
-                            { value: 'classic', label: t('settings.uiHomeCardClassic') }
-                          ]}
-                        />
-                      </label>
+                  <section className="portal-settings__plus" aria-label={t('settings.navSectionMore')}>
+                    <p className="portal-settings__plus-eyebrow">{t('settings.navSectionMore')}</p>
+                    <div className="portal-settings__plus-grid">
+                      <button
+                        type="button"
+                        className="portal-settings__plus-btn portal-rift-hover"
+                        onClick={() => setCreditsModalOpen(true)}
+                      >
+                        {t('settings.creditsNav')}
+                      </button>
+                      <button
+                        type="button"
+                        className="portal-settings__plus-btn portal-rift-hover"
+                        onClick={() => void window.solea.openExternalUrl('https://soleapixel.com/license')}
+                      >
+                        {t('settings.licenseNav')}
+                      </button>
+                      <button
+                        type="button"
+                        className="portal-settings__plus-btn portal-rift-hover"
+                        onClick={openReportOnDiscord}
+                      >
+                        {t('home.help.report')}
+                      </button>
+                      <button
+                        type="button"
+                        className="portal-settings__plus-btn portal-rift-hover"
+                        onClick={() => void window.solea.openUserDataFolder()}
+                      >
+                        {t('settings.userData')}
+                      </button>
                     </div>
-                  </details>
+                  </section>
                 </>
-              )}
 
-              {isModpackId(settingsTab) && modpackSettingsReadyId !== settingsTab ? (
+                {settingsFb ? (
+                  <div className={`settings-feedback feedback ${settingsFb.ok ? 'ok' : 'err'}`}>
+                    {settingsFb.text}
+                  </div>
+                ) : null}
+              </div>
+            </div>
+
+            <footer className="portal-settings__footer">
+              <div className="portal-settings__footer-actions">
+                <button
+                  type="button"
+                  className="btn-save portal-rift-hover"
+                  onClick={() => void saveAllSettings()}
+                >
+                  {t('settings.save')}
+                </button>
+                <button
+                  type="button"
+                  className="btn-muted portal-rift-hover"
+                  disabled={settingsResetTabDisabled}
+                  title={settingsResetTabDisabled ? t('settings.resetTabDisabledHint') : undefined}
+                  onClick={openSettingsResetTabConfirm}
+                >
+                  {t('settings.reset')}
+                </button>
+                <button
+                  type="button"
+                  className="btn-muted portal-rift-hover"
+                  onClick={() => setSettingsResetConfirm('all')}
+                >
+                  {t('settings.resetAll')}
+                </button>
+                <button
+                  type="button"
+                  className="btn-muted portal-rift-hover"
+                  onClick={() => tryLeaveSettings(() => setView('news'))}
+                >
+                  {t('settings.back')}
+                </button>
+              </div>
+            </footer>
+          </div>
+        )}
+
+        {displayView === 'account' && (
+          <div className="account-layout">
+            <div className="account-scroll">
+              <div className="account-panel">
+              <header className="account-header">
+                <div className="account-header-icon-wrap" aria-hidden>
+                  <IconUser />
+                </div>
+                <div className="account-header-text">
+                  <p className="account-page-eyebrow">{t('account.pageEyebrow')}</p>
+                  <h2 className="account-title">{t('account.title')}</h2>
+                  <p className="account-lead">{t('account.lead')}</p>
+                </div>
+              </header>
+
+              {activeAcc ? (
+                <>
+                  <SkinAccountPreview
+                    uuid={activeAcc.uuid}
+                    refreshKey={accountSkinKey}
+                    playerName={activeAcc.name}
+                    viewerBackground="#141416"
+                    skinAnim={settings.skinViewerAnimation}
+                    reduceMotion={reduceMotionEffective}
+                    onRefresh={() => setAccountSkinKey((k) => k + 1)}
+                    onSkinAnimationChange={(v) => void persistSkinViewerAnimation(v)}
+                  />
+
+                  {accounts.length > 1 ? (
+                    <details className="set-card account-more">
+                      <summary>
+                        <div>
+                          {t('account.otherAccounts')}
+                          <div className="sub">{t('account.otherAccountsSub')}</div>
+                        </div>
+                      </summary>
+                      <div className="inner account-account-list">
+                        {accounts.map((a) => (
+                          <div key={a.uuid} className="account-row">
+                            <span className="account-row-name">{a.name}</span>
+                            <button
+                              type="button"
+                              className="btn-muted account-activate-btn"
+                              disabled={a.uuid === activeAcc.uuid}
+                              onClick={() => void switchActiveAccount(a.uuid, { refreshSkinKey: true })}
+                            >
+                              {a.uuid === activeAcc.uuid ? t('account.active') : t('account.activate')}
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </details>
+                  ) : null}
+
+                  {accountFb && <div className="account-feedback">{accountFb}</div>}
+                </>
+              ) : (
+                <p className="account-empty">{t('account.empty')}</p>
+              )}
+              </div>
+            </div>
+          </div>
+        )}
+        </div>
+        {reportModalOpen && typeof document !== 'undefined'
+          ? createPortal(
+          <div
+            className="pack-confirm-backdrop"
+            role="presentation"
+            onClick={() => {
+              setReportHelpOpen(false)
+              setReportModalOpen(false)
+            }}
+          >
+            <div
+              ref={reportModalRef}
+              className="pack-confirm-modal pack-confirm-modal--support home-report-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="home-report-title"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="home-report-heading">
+                <div className="home-report-heading-main">
+                  <p className="pack-confirm-eyebrow">{t('home.help.report')}</p>
+                  <h2 id="home-report-title" className="pack-confirm-title home-report-title">
+                    {t('home.report.title')}
+                  </h2>
+                </div>
+                <div className="home-report-heading-actions">
+                  <button
+                    type="button"
+                    className={`home-report-icon-btn${reportHelpOpen ? ' is-active' : ''}`}
+                    aria-expanded={reportHelpOpen}
+                    aria-controls="home-report-help"
+                    title={t('home.report.helpAria')}
+                    onClick={() => setReportHelpOpen((o) => !o)}
+                  >
+                    <svg className="home-report-icon-btn-svg" viewBox="0 0 24 24" fill="none" aria-hidden>
+                      <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2" />
+                      <path
+                        d="M9.5 9.5a2.5 2.5 0 015 0c0 2-2.5 1.5-2.5 4M12 17h.01"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    className="home-report-discord-btn"
+                    onClick={() => void window.solea.openExternalUrl(DISCORD_INVITE_URL)}
+                  >
+                    <IconDiscord className="home-report-discord-ico" />
+                    <span>{t('home.report.joinDiscord')}</span>
+                  </button>
+                </div>
+              </div>
+              {reportHelpOpen ? (
+                <div
+                  id="home-report-help"
+                  className="home-report-help"
+                  role="region"
+                  aria-label={t('home.report.helpTitle')}
+                >
+                  <p className="home-report-help-title">{t('home.report.helpTitle')}</p>
+                  <p className="home-report-help-body">{t('home.report.helpBody')}</p>
+                </div>
+              ) : null}
+              <p className="pack-confirm-body home-report-lead">{t('home.report.lead')}</p>
+              <div className="home-report-panel">
+                <div className="home-report-section">
+                  <span className="home-report-section-label">{t('home.report.scopeLabel')}</span>
+                  <div
+                    className="home-report-segment"
+                    role="group"
+                    aria-label={t('home.report.scopeLabel')}
+                  >
+                    <button
+                      type="button"
+                      className={reportScope === 'launcher' ? 'is-active' : ''}
+                      onClick={() => {
+                        setReportScope('launcher')
+                        setReportCategory(REPORT_LAUNCHER_CATEGORIES[0])
+                      }}
+                    >
+                      {t('home.report.scopeLauncher')}
+                    </button>
+                    <button
+                      type="button"
+                      className={reportScope === 'instance' ? 'is-active' : ''}
+                      onClick={() => {
+                        setReportScope('instance')
+                        setReportCategory(REPORT_INSTANCE_CATEGORIES[0])
+                      }}
+                    >
+                      {t('home.report.scopeInstance')}
+                    </button>
+                  </div>
+                  <p className="home-report-section-hint">{t('home.report.scopeHint')}</p>
+                </div>
+                <div className="home-report-fields">
+                  {reportScope === 'instance' ? (
+                    <>
+                      <span className="home-report-label">{t('home.report.instance')}</span>
+                      <LauncherSelect
+                        className="home-report-launcher-select"
+                        aria-label={t('home.report.instance')}
+                        value={reportModpackId}
+                        onChange={setReportModpackId}
+                        options={reportInstanceSelectOptions}
+                        disabled={reportInstanceSelectOptions.length === 0}
+                      />
+                    </>
+                  ) : null}
+                  <span className="home-report-label">{t('home.report.category')}</span>
+                  <LauncherSelect
+                    key={reportScope}
+                    className="home-report-launcher-select"
+                    aria-label={t('home.report.category')}
+                    value={reportCategory}
+                    onChange={setReportCategory}
+                    options={reportCategorySelectOptions}
+                  />
+                  <label className="home-report-label" htmlFor="home-report-details">
+                    {t('home.report.details')}
+                  </label>
+                  <textarea
+                    id="home-report-details"
+                    className="home-report-textarea"
+                    rows={5}
+                    value={reportDetails}
+                    onChange={(e) => setReportDetails(e.target.value)}
+                  />
+                  <label className="home-report-check home-report-check--themed">
+                    <input
+                      type="checkbox"
+                      className="home-report-check-input"
+                      checked={reportIncludeTech}
+                      onChange={(e) => setReportIncludeTech(e.target.checked)}
+                    />
+                    <span className="home-report-check-box" aria-hidden />
+                    <span className="home-report-check-text">
+                      {t(
+                        reportScope === 'launcher'
+                          ? 'home.report.includeTechLauncher'
+                          : 'home.report.includeTech'
+                      )}
+                    </span>
+                  </label>
+                </div>
+              </div>
+              <div className="pack-confirm-actions home-report-actions">
+                <button
+                  type="button"
+                  className="btn-muted pack-confirm-btn-cancel"
+                  onClick={() => setReportModalOpen(false)}
+                >
+                  {t('home.report.close')}
+                </button>
+                <button
+                  type="button"
+                  className="btn-muted"
+                  onClick={() => void copyReportToClipboard()}
+                >
+                  {t('home.report.copy')}
+                </button>
+                <button
+                  type="button"
+                  className="btn-save pack-confirm-btn-primary"
+                  disabled={reportSending}
+                  onClick={() => void sendReportDiscord()}
+                >
+                  {t('home.report.send')}
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )
+          : null}
+        <SettingsUnsavedModal
+          open={settingsUnsavedOpen}
+          sections={settingsUnsavedSections}
+          busy={settingsUnsavedBusy}
+          onSave={handleUnsavedSave}
+          onDiscard={handleUnsavedDiscard}
+        />
+        
+        <PortalDownloadsModal
+          open={downloadsOpen}
+          t={t}
+          jobs={downloadJobs}
+          recent={(() => {
+            const clearedAt = downloadRecentClearedAt
+            const fromJobs = downloadRecent.filter((r) => r.finishedAt > clearedAt)
+            const fromActivity = Object.entries(modpackActivityById)
+              .filter(([, a]) => Boolean(a.lastInstallAt))
+              .map(([id, a]) => {
+                const finishedAt = Date.parse(a.lastInstallAt!)
+                return {
+                  id: `act-${id}-${a.lastInstallAt}`,
+                  packId: id,
+                  packName: modpacksList.find((m) => m.id === id)?.displayName ?? id,
+                  kind: 'install' as const,
+                  finishedAt: Number.isFinite(finishedAt) ? finishedAt : 0,
+                  ok: true
+                }
+              })
+              .filter((r) => r.finishedAt > clearedAt)
+              .sort((a, b) => b.finishedAt - a.finishedAt)
+            const merged = [...fromJobs]
+            for (const r of fromActivity) {
+              if (
+                fromJobs.some(
+                  (j) => j.packId === r.packId && Math.abs(j.finishedAt - r.finishedAt) < 180_000
+                )
+              ) {
+                continue
+              }
+              merged.push(r)
+            }
+            return merged.sort((a, b) => b.finishedAt - a.finishedAt).slice(0, 20)
+          })()}
+          formatPercent={formatPercent}
+          onClose={() => setDownloadsOpen(false)}
+          onPauseJob={(jobId) => void onPauseDownloadJob(jobId)}
+          onResumeJob={(jobId) => void onResumeDownloadJob(jobId)}
+          onRemoveQueued={onRemoveQueuedDownload}
+          onClearRecent={() => {
+            const now = Date.now()
+            setDownloadRecentClearedAt(now)
+            try {
+              localStorage.setItem(DOWNLOAD_RECENT_CLEARED_KEY, String(now))
+            } catch {
+              /* ignore */
+            }
+            persistDownloadRecent([])
+          }}
+        />
+
+        <PortalPackSettingsModal
+          open={packSettingsPackId !== null}
+          title={t('portal.packSettingsTitle')}
+          packName={
+            packSettingsPackId
+              ? modpacksList.find((m) => m.id === packSettingsPackId)?.displayName ??
+                (isModpackId(packSettingsPackId) ? modpackName : packSettingsPackId)
+              : ''
+          }
+          packIcon={
+            packSettingsPackId && isModpackId(packSettingsPackId)
+              ? MODPACK_THEME[packSettingsPackId].sidebarIcon
+              : LOGO
+          }
+          t={t}
+          onClose={closePackSettingsModal}
+          onSave={() => void saveAllSettings()}
+          onReset={openSettingsResetTabConfirm}
+          resetDisabled={settingsResetTabDisabled}
+          resetDisabledHint={t('settings.resetTabDisabledHint')}
+          footerExtra={
+            settingsFb ? (
+              <div className={`settings-feedback feedback ${settingsFb.ok ? 'ok' : 'err'}`}>
+                {settingsFb.text}
+              </div>
+            ) : null
+          }
+        >
+              {packSettingsPackId && modpackSettingsReadyId !== packSettingsPackId ? (
                 <div
                   className="settings-modpack-deferred-skeleton"
                   role="status"
@@ -4917,7 +5083,9 @@ export function App() {
                 />
               ) : null}
 
-              {modpackSettingsReadyId !== null && isModpackId(modpackSettingsReadyId) ? (
+              {modpackSettingsReadyId !== null &&
+                packSettingsPackId !== null &&
+                isModpackId(modpackSettingsReadyId) ? (
                 <>
                   <details className="set-card" open title={t('settings.ramAllocTooltip')}>
                     <summary>
@@ -5353,347 +5521,12 @@ export function App() {
                   </details>
                 </>
               ) : null}
-                  </div>
 
-                  {settingsFb ? (
-                    <div className={`settings-feedback feedback ${settingsFb.ok ? 'ok' : 'err'}`}>
-                      {settingsFb.text}
-                    </div>
-                  ) : null}
-                  </div>
-                </div>
-                <div className="settings-sticky-footer">
-                  <div className="settings-footer-inner">
-                  <div className="actions-bar settings-footer-actions">
-                    <button type="button" className="btn-save" onClick={() => void saveAllSettings()}>
-                      {t('settings.save')}
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-muted"
-                      disabled={settingsResetTabDisabled}
-                      title={
-                        settingsResetTabDisabled ? t('settings.resetTabDisabledHint') : undefined
-                      }
-                      onClick={openSettingsResetTabConfirm}
-                    >
-                      {t('settings.reset')}
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-muted"
-                      onClick={() => setSettingsResetConfirm('all')}
-                    >
-                      {t('settings.resetAll')}
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-muted"
-                      onClick={() => tryLeaveSettings(() => setView('news'))}
-                    >
-                      {t('settings.back')}
-                    </button>
-                  </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
+        </PortalPackSettingsModal>
 
-        {displayView === 'account' && (
-          <div className="account-layout">
-            <div className="account-scroll">
-              <div className="account-panel">
-              <header className="account-header">
-                <div className="account-header-icon-wrap" aria-hidden>
-                  <IconUser />
-                </div>
-                <div className="account-header-text">
-                  <p className="account-page-eyebrow">{t('account.pageEyebrow')}</p>
-                  <h2 className="account-title">{t('account.title')}</h2>
-                  <p className="account-lead">{t('account.lead')}</p>
-                </div>
-              </header>
-
-              {activeAcc ? (
-                <>
-                  <SkinAccountPreview
-                    uuid={activeAcc.uuid}
-                    refreshKey={accountSkinKey}
-                    playerName={activeAcc.name}
-                    viewerBackground="#141416"
-                    skinAnim={settings.skinViewerAnimation}
-                    reduceMotion={reduceMotionEffective}
-                    onRefresh={() => setAccountSkinKey((k) => k + 1)}
-                    onSkinAnimationChange={(v) => void persistSkinViewerAnimation(v)}
-                  />
-
-                  <div className="account-actions">
-                    <button
-                      type="button"
-                      className="btn-muted"
-                      onClick={() => {
-                        void navigator.clipboard.writeText(activeAcc.uuid)
-                        setAccountFb(t('account.uuidCopied'))
-                      }}
-                    >
-                      {t('account.copyUuid')}
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-muted"
-                      onClick={() => {
-                        void window.solea
-                          .refreshActiveAccount()
-                          .then((r) => {
-                            if (r.ok) {
-                              void loadAccounts()
-                              setAccountFb(t('account.sessionRefreshed'))
-                            } else {
-                              setAccountFb(r.error)
-                              pushToast(
-                                t('account.toastMicrosoftSessionFailed', { detail: r.error }),
-                                'error',
-                                10000
-                              )
-                            }
-                          })
-                      }}
-                    >
-                      {t('account.refreshSession')}
-                    </button>
-                  </div>
-
-                  {accounts.length > 1 ? (
-                    <details className="set-card account-more">
-                      <summary>
-                        <div>
-                          {t('account.otherAccounts')}
-                          <div className="sub">{t('account.otherAccountsSub')}</div>
-                        </div>
-                      </summary>
-                      <div className="inner account-account-list">
-                        {accounts.map((a) => (
-                          <div key={a.uuid} className="account-row">
-                            <span className="account-row-name">{a.name}</span>
-                            <button
-                              type="button"
-                              className="btn-muted account-activate-btn"
-                              disabled={a.uuid === activeAcc.uuid}
-                              onClick={() => void switchActiveAccount(a.uuid, { refreshSkinKey: true })}
-                            >
-                              {a.uuid === activeAcc.uuid ? t('account.active') : t('account.activate')}
-                            </button>
-                          </div>
-                        ))}
-                      </div>
-                    </details>
-                  ) : null}
-
-                  {accountFb && <div className="account-feedback">{accountFb}</div>}
-
-                  <div className="actions-bar account-footer-actions">
-                    <button
-                      type="button"
-                      className="btn-muted"
-                      onClick={() => tryLeaveSettings(() => setView('news'))}
-                    >
-                      {t('account.back')}
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <p className="account-empty">{t('account.empty')}</p>
-              )}
-              </div>
-            </div>
-          </div>
-        )}
-        </div>
-        {reportModalOpen ? (
-          <div
-            className="pack-confirm-backdrop"
-            role="presentation"
-            onClick={() => {
-              setReportHelpOpen(false)
-              setReportModalOpen(false)
-            }}
-          >
-            <div
-              ref={reportModalRef}
-              className="pack-confirm-modal pack-confirm-modal--support home-report-modal"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="home-report-title"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="home-report-heading">
-                <div className="home-report-heading-main">
-                  <p className="pack-confirm-eyebrow">{t('home.help.report')}</p>
-                  <h2 id="home-report-title" className="pack-confirm-title home-report-title">
-                    {t('home.report.title')}
-                  </h2>
-                </div>
-                <div className="home-report-heading-actions">
-                  <button
-                    type="button"
-                    className={`home-report-icon-btn${reportHelpOpen ? ' is-active' : ''}`}
-                    aria-expanded={reportHelpOpen}
-                    aria-controls="home-report-help"
-                    title={t('home.report.helpAria')}
-                    onClick={() => setReportHelpOpen((o) => !o)}
-                  >
-                    <svg className="home-report-icon-btn-svg" viewBox="0 0 24 24" fill="none" aria-hidden>
-                      <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2" />
-                      <path
-                        d="M9.5 9.5a2.5 2.5 0 015 0c0 2-2.5 1.5-2.5 4M12 17h.01"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                  </button>
-                  <button
-                    type="button"
-                    className="home-report-discord-btn"
-                    onClick={() => void window.solea.openExternalUrl(DISCORD_INVITE_URL)}
-                  >
-                    <IconDiscord className="home-report-discord-ico" />
-                    <span>{t('home.report.joinDiscord')}</span>
-                  </button>
-                </div>
-              </div>
-              {reportHelpOpen ? (
-                <div
-                  id="home-report-help"
-                  className="home-report-help"
-                  role="region"
-                  aria-label={t('home.report.helpTitle')}
-                >
-                  <p className="home-report-help-title">{t('home.report.helpTitle')}</p>
-                  <p className="home-report-help-body">{t('home.report.helpBody')}</p>
-                </div>
-              ) : null}
-              <p className="pack-confirm-body home-report-lead">{t('home.report.lead')}</p>
-              <div className="home-report-panel">
-                <div className="home-report-section">
-                  <span className="home-report-section-label">{t('home.report.scopeLabel')}</span>
-                  <div
-                    className="home-report-segment"
-                    role="group"
-                    aria-label={t('home.report.scopeLabel')}
-                  >
-                    <button
-                      type="button"
-                      className={reportScope === 'launcher' ? 'is-active' : ''}
-                      onClick={() => {
-                        setReportScope('launcher')
-                        setReportCategory(REPORT_LAUNCHER_CATEGORIES[0])
-                      }}
-                    >
-                      {t('home.report.scopeLauncher')}
-                    </button>
-                    <button
-                      type="button"
-                      className={reportScope === 'instance' ? 'is-active' : ''}
-                      onClick={() => {
-                        setReportScope('instance')
-                        setReportCategory(REPORT_INSTANCE_CATEGORIES[0])
-                      }}
-                    >
-                      {t('home.report.scopeInstance')}
-                    </button>
-                  </div>
-                  <p className="home-report-section-hint">{t('home.report.scopeHint')}</p>
-                </div>
-                <div className="home-report-fields">
-                  {reportScope === 'instance' ? (
-                    <>
-                      <span className="home-report-label">{t('home.report.instance')}</span>
-                      <LauncherSelect
-                        className="home-report-launcher-select"
-                        aria-label={t('home.report.instance')}
-                        value={reportModpackId}
-                        onChange={setReportModpackId}
-                        options={reportInstanceSelectOptions}
-                        disabled={reportInstanceSelectOptions.length === 0}
-                      />
-                    </>
-                  ) : null}
-                  <span className="home-report-label">{t('home.report.category')}</span>
-                  <LauncherSelect
-                    key={reportScope}
-                    className="home-report-launcher-select"
-                    aria-label={t('home.report.category')}
-                    value={reportCategory}
-                    onChange={setReportCategory}
-                    options={reportCategorySelectOptions}
-                  />
-                  <label className="home-report-label" htmlFor="home-report-details">
-                    {t('home.report.details')}
-                  </label>
-                  <textarea
-                    id="home-report-details"
-                    className="home-report-textarea"
-                    rows={5}
-                    value={reportDetails}
-                    onChange={(e) => setReportDetails(e.target.value)}
-                  />
-                  <label className="home-report-check home-report-check--themed">
-                    <input
-                      type="checkbox"
-                      className="home-report-check-input"
-                      checked={reportIncludeTech}
-                      onChange={(e) => setReportIncludeTech(e.target.checked)}
-                    />
-                    <span className="home-report-check-box" aria-hidden />
-                    <span className="home-report-check-text">
-                      {t(
-                        reportScope === 'launcher'
-                          ? 'home.report.includeTechLauncher'
-                          : 'home.report.includeTech'
-                      )}
-                    </span>
-                  </label>
-                </div>
-              </div>
-              <div className="pack-confirm-actions home-report-actions">
-                <button
-                  type="button"
-                  className="btn-muted pack-confirm-btn-cancel"
-                  onClick={() => setReportModalOpen(false)}
-                >
-                  {t('home.report.close')}
-                </button>
-                <button
-                  type="button"
-                  className="btn-muted"
-                  onClick={() => void copyReportToClipboard()}
-                >
-                  {t('home.report.copy')}
-                </button>
-                <button
-                  type="button"
-                  className="btn-save pack-confirm-btn-primary"
-                  disabled={reportSending}
-                  onClick={() => void sendReportDiscord()}
-                >
-                  {t('home.report.send')}
-                </button>
-              </div>
-            </div>
-          </div>
-        ) : null}
-        <SettingsUnsavedModal
-          open={settingsUnsavedOpen}
-          sections={settingsUnsavedSections}
-          busy={settingsUnsavedBusy}
-          onSave={handleUnsavedSave}
-          onDiscard={handleUnsavedDiscard}
-        />
         <CreditsModal open={creditsModalOpen} onClose={() => setCreditsModalOpen(false)} />
-        {addAccountModalOpen ? (
+        {addAccountModalOpen && typeof document !== 'undefined'
+          ? createPortal(
           <div
             className="pack-confirm-backdrop add-account-modal-backdrop"
             role="presentation"
@@ -5703,7 +5536,7 @@ export function App() {
           >
             <div
               ref={addAccountModalRef}
-              className="add-account-aether-modal"
+              className="add-account-portal-modal"
               role="dialog"
               aria-modal="true"
               aria-labelledby="add-account-modal-title"
@@ -5711,61 +5544,61 @@ export function App() {
             >
               <button
                 type="button"
-                className="add-account-aether-dismiss"
+                className="add-account-portal-dismiss"
                 aria-label={t('account.addModalClose')}
                 disabled={addAccountBusy}
                 onClick={() => closeAddAccountModal()}
               >
                 ×
               </button>
-              <p className="add-account-aether-eyebrow">{t('account.addModalEyebrow')}</p>
-              <h2 id="add-account-modal-title" className="add-account-aether-title">
+              <p className="add-account-portal-eyebrow">{t('account.addModalEyebrow')}</p>
+              <h2 id="add-account-modal-title" className="add-account-portal-title">
                 {t('account.addModalTitle')}
               </h2>
-              <p className="add-account-aether-lead">{t('account.addModalLead')}</p>
+              <p className="add-account-portal-lead">{t('account.addModalLead')}</p>
 
               {addAccountStep === 'pick' ? (
-                <div className="add-account-aether-pick">
-                  <div className="add-account-aether-choice">
+                <div className="add-account-portal-pick">
+                  <div className="add-account-portal-choice">
                     <button
                       type="button"
-                      className="add-account-aether-btn-ms"
+                      className="add-account-portal-btn-ms"
                       disabled={addAccountBusy}
                       onClick={() => void handleAddAccountMicrosoft()}
                     >
-                      <span className="add-account-aether-btn-label">
+                      <span className="add-account-portal-btn-label">
                         {addAccountBusy ? t('login.connectBusy') : t('login.connect')}
                       </span>
                       {!addAccountBusy ? (
-                        <span className="add-account-aether-btn-sub">{t('account.addModalMicrosoftHint')}</span>
+                        <span className="add-account-portal-btn-sub">{t('account.addModalMicrosoftHint')}</span>
                       ) : null}
                     </button>
                   </div>
-                  <div className="add-account-aether-or" aria-hidden>
-                    <span className="add-account-aether-or-line" />
-                    <span className="add-account-aether-or-text">{t('account.addModalOr')}</span>
-                    <span className="add-account-aether-or-line" />
+                  <div className="add-account-portal-or" aria-hidden>
+                    <span className="add-account-portal-or-line" />
+                    <span className="add-account-portal-or-text">{t('account.addModalOr')}</span>
+                    <span className="add-account-portal-or-line" />
                   </div>
-                  <div className="add-account-aether-choice">
+                  <div className="add-account-portal-choice">
                     <button
                       type="button"
-                      className="add-account-aether-btn-offline"
+                      className="add-account-portal-btn-offline"
                       disabled={addAccountBusy}
                       onClick={() => {
                         setAddAccountStep('offline')
                         setAddAccountErr(null)
                       }}
                     >
-                      <span className="add-account-aether-btn-label">{t('login.playOffline')}</span>
-                      <span className="add-account-aether-btn-sub">{t('account.addModalOfflineHint')}</span>
+                      <span className="add-account-portal-btn-label">{t('login.playOffline')}</span>
+                      <span className="add-account-portal-btn-sub">{t('account.addModalOfflineHint')}</span>
                     </button>
                   </div>
                 </div>
               ) : (
-                <div className="add-account-aether-offline">
+                <div className="add-account-portal-offline">
                   <button
                     type="button"
-                    className="add-account-aether-back"
+                    className="add-account-portal-back"
                     disabled={addAccountBusy}
                     onClick={() => {
                       setAddAccountStep('pick')
@@ -5774,13 +5607,13 @@ export function App() {
                   >
                     {t('account.addModalBack')}
                   </button>
-                  <p className="add-account-aether-offline-hint">{t('login.offlineModalLead')}</p>
-                  <label className="add-account-aether-field" htmlFor="add-account-offline-input">
-                    <span className="add-account-aether-field-label">{t('login.offlinePlaceholder')}</span>
+                  <p className="add-account-portal-offline-hint">{t('login.offlineModalLead')}</p>
+                  <label className="add-account-portal-field" htmlFor="add-account-offline-input">
+                    <span className="add-account-portal-field-label">{t('login.offlinePlaceholder')}</span>
                     <input
                       id="add-account-offline-input"
                       type="text"
-                      className="add-account-aether-input"
+                      className="add-account-portal-input"
                       value={addAccountOfflineName}
                       onChange={(e) => setAddAccountOfflineName(e.target.value)}
                       onKeyDown={(e) => {
@@ -5792,11 +5625,11 @@ export function App() {
                       autoFocus
                     />
                   </label>
-                  {addAccountErr ? <p className="login-error add-account-aether-err">{addAccountErr}</p> : null}
-                  <div className="add-account-aether-actions">
+                  {addAccountErr ? <p className="login-error add-account-portal-err">{addAccountErr}</p> : null}
+                  <div className="add-account-portal-actions">
                     <button
                       type="button"
-                      className="btn-muted add-account-aether-sec"
+                      className="btn-muted add-account-portal-sec"
                       disabled={addAccountBusy}
                       onClick={() => {
                         setAddAccountStep('pick')
@@ -5807,7 +5640,7 @@ export function App() {
                     </button>
                     <button
                       type="button"
-                      className="add-account-aether-btn-ms add-account-aether-btn-ms--compact"
+                      className="add-account-portal-btn-ms add-account-portal-btn-ms--compact"
                       disabled={addAccountBusy}
                       onClick={() => void handleAddAccountOfflineSubmit()}
                     >
@@ -5817,8 +5650,10 @@ export function App() {
                 </div>
               )}
             </div>
-          </div>
-        ) : null}
+          </div>,
+          document.body
+        )
+          : null}
         <ModpackUpdatesModal
           open={showModpackUpdatesModal}
           packs={allModpacksAction ?? []}
@@ -5878,9 +5713,10 @@ export function App() {
             onCancel={() => setMemoryClearOpen(false)}
           />
         ) : null}
-        {settingsResetConfirm ? (
+        {settingsResetConfirm && typeof document !== 'undefined'
+          ? createPortal(
           <div
-            className="pack-confirm-backdrop"
+            className="pack-confirm-backdrop pack-confirm-backdrop--front"
             role="presentation"
             onClick={() => setSettingsResetConfirm(null)}
           >
@@ -5927,51 +5763,32 @@ export function App() {
                 </button>
               </div>
             </div>
-          </div>
-        ) : null}
+          </div>,
+          document.body
+        )
+          : null}
         {backgroundInstallOrUninstall ? (
-          <div className="solea-global-progress" aria-live="polite">
-            <div className="solea-global-progress-inner">
-              <p className="solea-global-progress-title font-mc">
-                {phase === 'uninstalling'
-                  ? t('globalProgress.uninstalling')
-                  : t('globalProgress.installing')}
-              </p>
-              <div
-                className={`solea-global-progress-track${
-                  installIndeterminate ? ' solea-global-progress-track--indeterminate' : ''
-                }`}
-                role="progressbar"
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={installIndeterminate ? undefined : installPct}
-                aria-label={t('install.progressAria')}
-                aria-valuetext={
-                  installIndeterminate
-                    ? installLine
-                    : `${installLine} — ${formatPercent(installPct)}`
-                }
-              >
-                <div
-                  className="solea-global-progress-fill"
-                  style={
-                    installIndeterminate
-                      ? undefined
-                      : { width: `${Math.max(0, Math.min(100, installPct))}%` }
-                  }
-                />
-              </div>
-              <div className="solea-global-progress-meta">
-                <span className="solea-global-progress-label">{installLine}</span>
-                {!installIndeterminate ? (
-                  <span className="solea-global-progress-pct" aria-hidden>
-                    {formatPercent(installPct)}
-                  </span>
-                ) : null}
-              </div>
-            </div>
-          </div>
+          <PortalInstallOverlay
+            t={t}
+            mode={phase === 'uninstalling' ? 'uninstall' : installUiMode}
+            title={
+              phase === 'uninstalling'
+                ? t('globalProgress.uninstalling')
+                : installUiMode === 'download'
+                  ? t('portal.install.downloadEyebrow')
+                  : t('globalProgress.installing')
+            }
+            line={installLine}
+            percent={installPct}
+            indeterminate={installIndeterminate}
+            formatPercent={formatPercent}
+          />
         ) : null}
+        <PortalFakeSetupWizard
+          open={fakeSetupOpen}
+          t={t}
+          onClose={() => setFakeSetupOpen(false)}
+        />
         <div className="launcher-version-badge" role="status">
           {LAUNCHER_VERSION_DISPLAY}
         </div>

@@ -127,6 +127,8 @@ export type SoleaApi = {
   resetSettings: () => Promise<{ ok: true } | { ok: false; error: string }>
   installModpack: () => Promise<{ ok: true } | { ok: false; error: string }>
   installModpackPack: (id: string) => Promise<{ ok: true } | { ok: false; error: string }>
+  setModpackInstallPaused: (paused: boolean) => Promise<{ ok: true; paused: boolean }>
+  getModpackInstallPaused: () => Promise<{ paused: boolean }>
   reinstallModpack: (
     id: string,
     preserve?: import('./launcherTypes').ReinstallPreserveOptions
@@ -238,10 +240,12 @@ export type SoleaApi = {
   ) => Promise<{ ok: true } | { ok: false; error: string }>
   /** Fenêtre debug uniquement : demande une fausse install/maj sur la fenêtre launcher. */
   debugRequestFakeInstall: (
-    kind: 'install' | 'update'
+    kind: 'install' | 'update' | 'download' | 'setup'
   ) => Promise<{ ok: true } | { ok: false; error: string }>
   /** Fenêtre launcher uniquement : reçoit l’ordre de lancer la simulation (voir debugRequestFakeInstall). */
-  onDebugFakeInstall: (cb: (kind: 'install' | 'update') => void) => () => void
+  onDebugFakeInstall: (
+    cb: (kind: 'install' | 'update' | 'download' | 'setup') => void
+  ) => () => void
 
   vanillaEnsureProfile: (profileId: string) => Promise<{ ok: true; profileId: string; gameDir: string }>
   vanillaOpenFolder: (

@@ -205,6 +205,7 @@ import {
   rmTreeRecursiveWithProgress
 } from './diskUsage.js'
 import { normalizeReinstallPreserve, reinstallModpackPreserveFlow } from './modpackReinstall.js'
+import { isInstallPaused, setInstallPaused } from './installPauseGate.js'
 import { showNativeNotification } from './notifications.js'
 import { logMain } from './logger.js'
 import { errWithCode, SPX } from './supportCodes.js'
@@ -336,6 +337,8 @@ async function installModpackByResolvedId(
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e)
     return { ok: false as const, error: msg }
+  } finally {
+    setInstallPaused(false)
   }
 }
 
@@ -988,6 +991,9 @@ function createWindow(): void {
 
   mainWindow.webContents.once('did-finish-load', () => {
     mainWindow?.setTitle(MAIN_WINDOW_TITLE)
+    if (process.env.SOLEA_TEST_MODE === '1') {
+      setTimeout(() => openDebugToolsWindow(), 400)
+    }
     const st = loadSettings()
     if (st.discordRichPresence) {
       void initDiscordRpcIfNeeded().then(() => void setMenuPresence(discordPresenceForActivePack()))
@@ -1587,13 +1593,24 @@ ipcMain.handle('modpack:set-active', (_e, id: string) => {
 })
 
 ipcMain.handle('modpack:install', async () => {
+  setInstallPaused(false)
   const resolved = resolveModpackId(loadSettings().activeModpackId)
   return installModpackByResolvedId(resolved)
 })
 
 ipcMain.handle('modpack:install-pack', async (_e, id: string) => {
   if (typeof id !== 'string') return { ok: false as const, error: 'Modpack invalide.' }
+  setInstallPaused(false)
   return installModpackByResolvedId(resolveModpackId(id))
+})
+
+ipcMain.handle('modpack:install-set-paused', (_e, paused: unknown) => {
+  setInstallPaused(Boolean(paused))
+  return { ok: true as const, paused: isInstallPaused() }
+})
+
+ipcMain.handle('modpack:install-is-paused', () => {
+  return { paused: isInstallPaused() }
 })
 
 ipcMain.handle('modpack:reinstall', async (_e, id: string, preserveRaw?: unknown) => {
@@ -1757,10 +1774,10 @@ ipcMain.handle('game-log-window:open', () => {
   return { ok: true as const }
 })
 
-ipcMain.handle('debug-window:open', () => {
+function openDebugToolsWindow(): { ok: true } {
   if (debugWindow && !debugWindow.isDestroyed()) {
     debugWindow.focus()
-    return { ok: true as const }
+    return { ok: true }
   }
   const iconPath = getAppIconPath()
   const icon = iconPath ? nativeImage.createFromPath(iconPath) : undefined
@@ -1806,8 +1823,10 @@ ipcMain.handle('debug-window:open', () => {
   } else {
     void debugWindow.loadFile(join(mainDir, '../renderer/index.html'), { query: { solea: 'debug' } })
   }
-  return { ok: true as const }
-})
+  return { ok: true }
+}
+
+ipcMain.handle('debug-window:open', () => openDebugToolsWindow())
 
 ipcMain.handle('debug:get-snapshot', async () =>
   getDebugSnapshot(getInstanceRoot, isAnySoleaMinecraftRunning)
@@ -1823,7 +1842,7 @@ ipcMain.handle('debug:reload-main', () => {
 
 /** Fenêtre debug → lance une fausse barre d’install / maj sur la fenêtre launcher (aucun téléchargement réel). */
 ipcMain.handle('debug:fake-install-main', (_e, kind: unknown) => {
-  if (kind !== 'install' && kind !== 'update') {
+  if (kind !== 'install' && kind !== 'update' && kind !== 'download' && kind !== 'setup') {
     return { ok: false as const, error: 'Invalid kind.' }
   }
   if (!mainWindow || mainWindow.isDestroyed()) {

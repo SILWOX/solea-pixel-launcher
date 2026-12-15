@@ -1,4 +1,4 @@
-/** AETHER UI — V1 | Solea Pixel Launcher (proprietary interface layer). */
+/** PORTAL UI | Solea Pixel Launcher. */
 import { type RefObject, useEffect, useRef } from 'react'
 
 const FOCUSABLE_SELECTOR = [

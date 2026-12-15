@@ -1,5 +1,6 @@
-/** AETHER UI — V1 | Solea Pixel Launcher (proprietary interface layer). */
+/** PORTAL UI | Solea Pixel Launcher. */
 import { useRef } from 'react'
+import { createPortal } from 'react-dom'
 import type { ModpackActionInfoRow } from './launcherTypes'
 import { useI18n } from './i18n/I18nContext'
 import { useFocusTrap } from './a11y/useFocusTrap'
@@ -15,11 +16,11 @@ export function ModpackUpdatesModal({ open, packs, onClose }: Props) {
   const dialogRef = useRef<HTMLDivElement>(null)
   useFocusTrap(open, dialogRef, { onEscape: onClose })
 
-  if (!open) return null
+  if (!open || typeof document === 'undefined') return null
 
   const lines = packs.filter((p) => p.needsUpdate && !p.needsInstall)
 
-  return (
+  return createPortal(
     <div className="pack-confirm-backdrop" role="presentation" onClick={onClose}>
       <div
         ref={dialogRef}
@@ -54,6 +55,7 @@ export function ModpackUpdatesModal({ open, packs, onClose }: Props) {
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }

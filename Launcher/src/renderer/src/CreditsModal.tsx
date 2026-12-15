@@ -1,5 +1,6 @@
-/** AETHER UI — V1 | Solea Pixel Launcher (proprietary interface layer). */
+/** PORTAL UI | Solea Pixel Launcher. */
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useI18n } from './i18n/I18nContext'
 import { useFocusTrap } from './a11y/useFocusTrap'
 import { LAUNCHER_VERSION_LABEL } from './launcherVersionLabel'
@@ -114,9 +115,9 @@ export function CreditsModal({ open, onClose }: CreditsModalProps) {
   const buildDisplay =
     packageVersion && packageVersion.length > 0 ? `${LAUNCHER_VERSION_LABEL} · ${packageVersion}` : LAUNCHER_VERSION_LABEL
 
-  if (!open) return null
+  if (!open || typeof document === 'undefined') return null
 
-  return (
+  return createPortal(
     <div className="pack-confirm-backdrop credits-backdrop" role="presentation" onClick={onClose}>
       <div
         ref={dialogRef}
@@ -217,6 +218,7 @@ export function CreditsModal({ open, onClose }: CreditsModalProps) {
           </footer>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }

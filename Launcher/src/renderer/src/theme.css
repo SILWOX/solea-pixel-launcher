@@ -1,4 +1,4 @@
-/* AETHER UI — V1 | Solea Pixel Launcher (proprietary interface layer). */
+/* PORTAL UI | Solea Pixel Launcher. */
 /* Thème clair + réduction de mouvement (complète les variables dans styles.css) */
 :root {
   --ui-font-scale: 1;
@@ -170,20 +170,20 @@ html[data-reduce-motion='1'] .toast-item {
 .toast-item-surface {
   display: flex;
   flex-direction: row;
-  align-items: flex-start;
-  gap: 0.72rem;
-  padding: 0.78rem 0.85rem 0.78rem 0.72rem;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.72rem 0.75rem 0.72rem 0.8rem;
 }
 
 .toast-item-icon-wrap {
   flex-shrink: 0;
-  width: 2.35rem;
-  height: 2.35rem;
-  border-radius: 11px;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 999px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-top: 0.12rem;
+  margin-top: 0;
 }
 
 .toast-item-icon-wrap--info {
@@ -577,10 +577,11 @@ html[data-reduce-motion='1'] .account-viewer-skeleton {
   }
 }
 
-.pack-confirm-backdrop {
+.pack-confirm-backdrop,
+.pack-confirm-backdrop--front {
   position: fixed;
   inset: 0;
-  z-index: 26000;
+  z-index: 90000;
   background: rgba(0, 0, 0, 0.58);
   backdrop-filter: blur(5px);
   -webkit-backdrop-filter: blur(5px);
@@ -595,7 +596,7 @@ html[data-reduce-motion='1'] .account-viewer-skeleton {
 .settings-unsaved-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 27000;
+  z-index: 95000;
   background: rgba(0, 0, 0, 0.62);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
@@ -1544,7 +1545,7 @@ html[data-reduce-motion='1'] .pack-confirm-backdrop .pack-confirm-modal {
   --text-muted: #a89888;
 }
 
-/* AETHER UI v3 — fonds neutres sombres ; or abeille réservé aux boutons / détails */
+/* PORTAL UI v3 — fonds neutres sombres ; or abeille réservé aux boutons / détails */
 [data-theme='dark'][data-ui-preset='studio'] {
   --bg-void: #08080c;
   --bg-sidebar: #0c0c10;

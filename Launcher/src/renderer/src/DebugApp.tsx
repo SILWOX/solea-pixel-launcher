@@ -1,4 +1,4 @@
-/** AETHER UI — V1 | Solea Pixel Launcher (proprietary interface layer). */
+/** PORTAL UI | Solea Pixel Launcher. */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useFocusTrap } from './a11y/useFocusTrap'
 import { applyAppearanceSettings } from './appearance'
@@ -649,6 +649,28 @@ export function DebugApp() {
                 }
               >
                 {t('debug.fakeHomeUpdate')}
+              </button>
+              <button
+                type="button"
+                className="debug-btn debug-btn--ghost debug-btn--compact"
+                onClick={() =>
+                  void window.solea.debugRequestFakeInstall('download').then((r) => {
+                    if (!r.ok) pushToast(r.error, 'error', 6000)
+                  })
+                }
+              >
+                {t('debug.fakeHomeDownload')}
+              </button>
+              <button
+                type="button"
+                className="debug-btn debug-btn--ghost debug-btn--compact"
+                onClick={() =>
+                  void window.solea.debugRequestFakeInstall('setup').then((r) => {
+                    if (!r.ok) pushToast(r.error, 'error', 6000)
+                  })
+                }
+              >
+                {t('debug.fakeHomeSetupExe')}
               </button>
             </div>
           </div>

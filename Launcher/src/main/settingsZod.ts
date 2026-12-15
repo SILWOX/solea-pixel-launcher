@@ -46,7 +46,7 @@ export const launcherSettingsStoredSchema = z
     uiReduceMotion: z.boolean().optional(),
     uiCompact: z.boolean().optional(),
     uiHomeCardVariant: z.enum(['studio', 'classic', 'beta']).optional(),
-    uiSettingsShell: z.enum(['aether2', 'legacy']).optional(),
+    uiSettingsShell: z.enum(['portal', 'legacy', 'aether2']).optional(),
     uiSounds: z.boolean().optional(),
     uiSoundVolume: z.coerce.number().min(0).max(1).optional(),
     uiSoundInstall: z.boolean().optional(),

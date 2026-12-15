@@ -1,4 +1,4 @@
-/** AETHER UI — V1 | Solea Pixel Launcher (proprietary interface layer). */
+/** PORTAL UI | Solea Pixel Launcher. */
 import { isModpackId } from './modpackTheme'
 
 /**
@@ -17,6 +17,8 @@ export type HomeTagPresetId =
   | 'huge'
   | 'medium'
   | 'small'
+  | 'solea_pixel'
+  | 'cobble_studio'
 
 /** Ordre stable pour prévisualisation debug et documentation. */
 export const HOME_TAG_PRESET_IDS: HomeTagPresetId[] = [
@@ -29,13 +31,21 @@ export const HOME_TAG_PRESET_IDS: HomeTagPresetId[] = [
   'vanilla',
   'small',
   'medium',
-  'huge'
+  'huge',
+  'solea_pixel',
+  'cobble_studio'
 ]
 
 /** Étiquettes affichées sur la carte d’accueil pour le modpack sélectionné (logique produit actuelle). */
 export function homeTagsForModpack(modpackId: string): HomeTagPresetId[] {
   if (!isModpackId(modpackId)) return ['modded_survival']
   const tags: HomeTagPresetId[] = ['modded_survival']
+
+  if (modpackId === 'earthmc') {
+    tags.push('cobble_studio')
+  } else {
+    tags.push('solea_pixel')
+  }
 
   if (modpackId === 'palamod-recreated') {
     tags.push('popular', 'small')
@@ -47,6 +57,8 @@ export function homeTagsForModpack(modpackId: string): HomeTagPresetId[] {
     tags.push('extreme_popular', 'small')
   } else if (modpackId === 'solea-optimised') {
     tags.push('featured', 'vanilla', 'small')
+  } else if (modpackId === 'earthmc') {
+    tags.push('small')
   }
 
   return tags

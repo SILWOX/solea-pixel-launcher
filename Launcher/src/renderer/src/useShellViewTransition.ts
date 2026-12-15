@@ -1,4 +1,4 @@
-/** AETHER UI — transition fluide entre pages du shell (sans flash noir). */
+/** PORTAL UI — transition fluide entre pages du shell (sans flash noir). */
 import { useEffect, useRef, useState } from 'react'
 
 export type ShellAppView = 'home' | 'news' | 'settings' | 'account' | 'screenshots'

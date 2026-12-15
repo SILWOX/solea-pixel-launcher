@@ -1,4 +1,4 @@
-/** AETHER UI — V1 | Solea Pixel Launcher (proprietary interface layer). */
+/** PORTAL UI | Solea Pixel Launcher. */
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
 import {
   CrouchAnimation,
@@ -25,6 +25,9 @@ type AccountSkinViewerProps = {
   viewerBackground: string
   animation: SkinViewerAnimation
   reduceMotion: boolean
+  /** front = ¾ face ; back = dos + cape bien visibles */
+  viewAngle?: 'front' | 'back'
+  enableControls?: boolean
 }
 
 const NAMETAG_FONT = '44px "Mac Minecraft", "Segoe UI", sans-serif'
@@ -37,7 +40,17 @@ function useMinecraftFontReady() {
 
 export const AccountSkinViewer = forwardRef<AccountSkinViewerHandle, AccountSkinViewerProps>(
   function AccountSkinViewer(
-    { skinDataUrl, model, capeDataUrl, playerName, viewerBackground, animation, reduceMotion },
+    {
+      skinDataUrl,
+      model,
+      capeDataUrl,
+      playerName,
+      viewerBackground,
+      animation,
+      reduceMotion,
+      viewAngle = 'front',
+      enableControls = true
+    },
     ref
   ) {
     useMinecraftFontReady()
@@ -72,15 +85,17 @@ export const AccountSkinViewer = forwardRef<AccountSkinViewerHandle, AccountSkin
         canvas,
         width: w,
         height: h,
-        enableControls: true,
+        enableControls,
         background: viewerBackground || '#141416',
-        zoom: 0.86,
+        zoom: viewAngle === 'back' ? 0.92 : 0.86,
         model: 'auto-detect'
       })
 
-      viewer.controls.enablePan = false
-      viewer.controls.minDistance = 14
-      viewer.controls.maxDistance = 52
+      if (enableControls) {
+        viewer.controls.enablePan = false
+        viewer.controls.minDistance = 14
+        viewer.controls.maxDistance = 52
+      }
       viewerRef.current = viewer
 
       const ro = new ResizeObserver(() => {
@@ -99,13 +114,25 @@ export const AccountSkinViewer = forwardRef<AccountSkinViewerHandle, AccountSkin
         viewerRef.current = null
         canvas.remove()
       }
-    }, [])
+    }, [enableControls])
 
     useEffect(() => {
       const v = viewerRef.current
       if (!v || v.disposed) return
       v.background = viewerBackground || '#141416'
     }, [viewerBackground])
+
+    useEffect(() => {
+      const v = viewerRef.current
+      if (!v || v.disposed) return
+      /* Dos = cape bien visible ; face = ¾ avant */
+      v.playerObject.rotation.y = viewAngle === 'back' ? Math.PI : 0.42
+      try {
+        v.zoom = viewAngle === 'back' ? 0.92 : 0.86
+      } catch {
+        /* ignore */
+      }
+    }, [viewAngle])
 
     useEffect(() => {
       const v = viewerRef.current

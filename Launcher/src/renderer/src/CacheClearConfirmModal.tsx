@@ -1,5 +1,6 @@
-/** AETHER UI — V1 | Solea Pixel Launcher (proprietary interface layer). */
+/** PORTAL UI | Solea Pixel Launcher. */
 import { useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { useI18n } from './i18n/I18nContext'
 import { useFocusTrap } from './a11y/useFocusTrap'
 
@@ -22,9 +23,9 @@ export function CacheClearConfirmModal({
   const dialogRef = useRef<HTMLDivElement>(null)
   useFocusTrap(open, dialogRef, { onEscape: onCancel })
 
-  if (!open) return null
+  if (!open || typeof document === 'undefined') return null
 
-  return (
+  return createPortal(
     <div className="pack-confirm-backdrop" role="presentation" onClick={onCancel}>
       <div
         ref={dialogRef}
@@ -51,6 +52,7 @@ export function CacheClearConfirmModal({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }

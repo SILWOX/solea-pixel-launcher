@@ -42,8 +42,8 @@ export type UpdateChannel = 'stable' | 'beta'
 /** Barre latérale + carte d’accueil : v2.0 Studio (défaut), v1.0 Classique, ou v3 bêta. */
 export type UiHomeCardVariant = 'studio' | 'classic' | 'beta'
 
-/** Onglet Paramètres : refonte AETHER 2.0 ou apparence d’origine (Legacy). */
-export type UiSettingsShellVariant = 'aether2' | 'legacy'
+/** Onglet Paramètres : refonte PORTAL 2.0 ou apparence d’origine (Legacy). */
+export type UiSettingsShellVariant = 'portal' | 'legacy'
 
 export type LauncherSettingsUI = {
   memoryMin: string
@@ -82,7 +82,7 @@ export type LauncherSettingsUI = {
   uiChromeGlass: boolean
   /** Style Liquid Glass (type Apple) ; exclusif avec le chrome givré. */
   uiLiquidGlass: boolean
-  /** Écran Paramètres : AETHER UI 2.0 (défaut) ou Legacy (style avant refonte). */
+  /** Écran Paramètres : PORTAL UI 2.0 (défaut) ou Legacy (style avant refonte). */
   uiSettingsShell: UiSettingsShellVariant
   uiSounds: boolean
   /** 0–1 */

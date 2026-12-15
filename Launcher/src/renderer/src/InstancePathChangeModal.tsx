@@ -1,5 +1,6 @@
-/** AETHER UI — V1 | Solea Pixel Launcher (proprietary interface layer). */
+/** PORTAL UI | Solea Pixel Launcher. */
 import { useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { useI18n } from './i18n/I18nContext'
 import { useFocusTrap } from './a11y/useFocusTrap'
 
@@ -18,9 +19,9 @@ export function InstancePathChangeModal(props: InstancePathChangeModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null)
   useFocusTrap(open, dialogRef, { onEscape: busy ? undefined : onCancel })
 
-  if (!open) return null
+  if (!open || typeof document === 'undefined') return null
 
-  return (
+  return createPortal(
     <div className="pack-confirm-backdrop" role="presentation" onClick={busy ? undefined : onCancel}>
       <div
         ref={dialogRef}
@@ -54,6 +55,7 @@ export function InstancePathChangeModal(props: InstancePathChangeModalProps) {
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }

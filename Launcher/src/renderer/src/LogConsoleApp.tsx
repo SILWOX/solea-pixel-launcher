@@ -1,4 +1,4 @@
-/** AETHER UI — V1 | Solea Pixel Launcher (proprietary interface layer). */
+/** PORTAL UI | Solea Pixel Launcher. */
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useI18n } from './i18n/I18nContext'
 import { applyAppearanceSettings, subscribeSystemTheme } from './appearance'
@@ -38,7 +38,7 @@ const LogLine = memo(function LogLine({ line }: { line: string }) {
 
 type LogFont = 's' | 'm' | 'l'
 
-/** Fenêtre secondaire : `index.html?solea=log`, barre titre custom AETHER. */
+/** Fenêtre secondaire : `index.html?solea=log`, barre titre custom PORTAL. */
 export function LogConsoleApp() {
   const { t, formatInteger, setLocale } = useI18n()
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -161,7 +161,7 @@ export function LogConsoleApp() {
       <header className="titlebar log-console-titlebar">
         <div className="titlebar-drag" role="presentation" onDoubleClick={() => void toggleMax()}>
           <span className="titlebar-title log-console-titlebar-product">{t('logConsole.titlebar')}</span>
-          <span className="log-console-titlebar-badge">AETHER</span>
+          <span className="log-console-titlebar-badge">PORTAL UI</span>
         </div>
         <div className="titlebar-controls">
           <button

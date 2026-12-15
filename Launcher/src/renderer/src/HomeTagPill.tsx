@@ -1,4 +1,4 @@
-/** AETHER UI — V1 | Solea Pixel Launcher (proprietary interface layer). */
+/** PORTAL UI | Solea Pixel Launcher. */
 import { useId } from 'react'
 import type { HomeTagPresetId } from './homeTagPresets'
 
@@ -85,6 +85,24 @@ function TagIcon({ presetId }: { presetId: HomeTagPresetId }) {
           <path
             fill="currentColor"
             d="M12.5 3.5 7 9l-2-2-3 3v3h3l5.5-5.5-1.5-1.5zM3 12.5h3v1H3v-1z"
+          />
+        </svg>
+      )
+    case 'solea_pixel':
+      return (
+        <svg {...common}>
+          <path
+            fill="currentColor"
+            d="M8 1.5 9.6 6.2l4.9.4-3.8 3.2 1.2 4.7L8 12.2l-3.9 2.3 1.2-4.7-3.8-3.2 4.9-.4L8 1.5z"
+          />
+        </svg>
+      )
+    case 'cobble_studio':
+      return (
+        <svg {...common}>
+          <path
+            fill="currentColor"
+            d="M8 1.5 14 4.5v7L8 14.5 2 11.5v-7L8 1.5zm0 1.8L4 5.3v5.4l4 2.1 4-2.1V5.3L8 3.3z"
           />
         </svg>
       )

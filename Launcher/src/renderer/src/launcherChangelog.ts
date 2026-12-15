@@ -13,6 +13,19 @@ export type LauncherChangelogEntry = {
 
 export const LAUNCHER_CHANGELOG: LauncherChangelogEntry[] = [
   {
+    version: '26.6',
+    date: '2026-12-14',
+    added: [
+      '**PORTAL UI 26.1:** full shell redesign — floating account/settings and skins/captures, home hub (last played + news + links), scroll-snap modpack carousel, dedicated pack pages.'
+    ],
+    changed: [
+      '**Navigation:** left pack rail removed; general settings vs per-pack settings are separated (pack settings from the pack page).',
+      '**Toasts:** cleaner glass stack on the right.',
+      '**Launch:** lighter boot refresh path and clearer first-launch warmup feedback.',
+      '**Release branding:** footer and Home badge show **26.6 | Release** (package **26.6.0**).'
+    ]
+  },
+  {
     version: '26.5.3',
     date: '2026-12-02',
     fixed: [
@@ -50,7 +63,7 @@ export const LAUNCHER_CHANGELOG: LauncherChangelogEntry[] = [
     version: '26.5',
     date: '2026-11-24',
     added: [
-      '**AETHER UI V4:** full visual redesign of every surface — login, titlebar, sidebar, home, play deck, settings, account/skins, news hub, and modals — while keeping Solea’s warm void and **bee gold** identity.',
+      '**PORTAL UI V1:** full visual redesign of every surface — login, titlebar, sidebar, home, play deck, settings, account/skins, news hub, and modals — while keeping Solea’s warm void and **bee gold** identity.',
       '**Home tags — Popular** and **Extreme Popularity** (`Popular` / `Extreme Popularité`) for clearer pack discovery.'
     ],
     changed: [
@@ -88,7 +101,7 @@ export const LAUNCHER_CHANGELOG: LauncherChangelogEntry[] = [
     version: '26.4',
     date: '2026-05-24',
     changed: [
-      '**AETHER UI v3:** neutral dark backgrounds (no warm yellow tint on settings and studio theme); **bee gold** accent restored on primary buttons (**Save**, **Play** on hub) and kept on toggles, sliders, section accents, and nav highlights.',
+      '**PORTAL UI v3:** neutral dark backgrounds (no warm yellow tint on settings and studio theme); **bee gold** accent restored on primary buttons (**Save**, **Play** on hub) and kept on toggles, sliders, section accents, and nav highlights.',
       '**Modpack themes:** sidebar pills and **Play** buttons keep each pack’s brand color (Palamod, Better MC / Aeloria, Wither Storm, Mythic Trials).',
       '**Release branding:** footer and Home & news badge show **26.4 | Release** (package **26.4.0**).'
     ]
@@ -97,7 +110,7 @@ export const LAUNCHER_CHANGELOG: LauncherChangelogEntry[] = [
     version: '26.3.3',
     date: '2026-03-30',
     changed: [
-      '**Settings → Launcher:** **Experimental (BETA)** is a collapsible section **below Keyboard shortcuts** (same tab). It contains only **My servers (experimental)** and **Launcher interface (home & settings — AETHER v2.0 vs Legacy)**.',
+      '**Settings → Launcher:** **Experimental (BETA)** is a collapsible section **below Keyboard shortcuts** (same tab). It contains only **My servers (experimental)** and **Launcher interface (home & settings — PORTAL UI v2.0 vs Legacy)**.',
       '**Settings → Launcher:** **Notifications**, **Discord Rich Presence**, **update channel**, and **Audio** are back in the main **Appearance & language** flow — they are no longer isolated under a separate sidebar “Experimental” entry.',
       '**Release branding:** footer and Home & news badge show **26.3.3 | Release** (package **26.3.3**).'
     ],
@@ -110,7 +123,7 @@ export const LAUNCHER_CHANGELOG: LauncherChangelogEntry[] = [
     date: '2026-03-30',
     fixed: [
       '**Vanilla Minecraft — Java for calendar-era releases (e.g. 26.1.x):** the JVM passed to `minecraft-java-core` now follows Mojang’s **`javaVersion.majorVersion`** (reads the installed client JSON under `.minecraft/versions/…`, following **`inheritsFrom`** when needed), then the online manifest, then a small heuristic — instead of always defaulting to Java **21** whenever the version id does not start with `1.`.',
-      '**Legacy launcher UI (AETHER v1.0):** the main **left shell sidebar** (Home, modpacks, etc.) is no longer hidden on the **Settings** tab; titlebar safe-area alignment restored.'
+      '**Legacy launcher UI (PORTAL UI v1.0):** the main **left shell sidebar** (Home, modpacks, etc.) is no longer hidden on the **Settings** tab; titlebar safe-area alignment restored.'
     ],
     added: [
       '**Legacy v1 sidebar skin (`sidebarClassicV1.css`):** flatter rail, thin horizontal section dividers, **46×46** squircle tiles with a clearer orange active border — closer to the **26.1** look.'
@@ -150,8 +163,8 @@ export const LAUNCHER_CHANGELOG: LauncherChangelogEntry[] = [
     version: '26.2',
     date: '2026-03-30',
     added: [
-      '**Home & news — AETHER UI:** full-page scroll shell with the themed AETHER scrollbar, a centered content rail, hero eyebrow, and a **spotlight** card for the latest release so patch notes read clearly before history.',
-      '**Screenshots — AETHER UI:** page-level scroll (same scrollbar treatment), sharper glass cards with a top accent strip, and spacing/typography aligned with Settings and Account.',
+      '**Home & news — PORTAL UI:** full-page scroll shell with the themed PORTAL UI scrollbar, a centered content rail, hero eyebrow, and a **spotlight** card for the latest release so patch notes read clearly before history.',
+      '**Screenshots — PORTAL UI:** page-level scroll (same scrollbar treatment), sharper glass cards with a top accent strip, and spacing/typography aligned with Settings and Account.',
       '**Release history column** now lists earlier versions only; the newest build is always shown in the spotlight above the three-column hub.'
     ],
     changed: [

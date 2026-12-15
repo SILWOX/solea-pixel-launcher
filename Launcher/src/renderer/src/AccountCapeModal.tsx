@@ -1,32 +1,12 @@
-/** AETHER UI — V1 | Solea Pixel Launcher (proprietary interface layer). */
+/** PORTAL UI | Solea Pixel Launcher. */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { SyntheticEvent } from 'react'
 import { AccountSkinViewer } from './AccountSkinViewer'
+import { CapeFaceThumb } from './SkinTextureThumbs'
 import { useI18n } from './i18n/I18nContext'
 import type { SkinViewerAnimation } from './launcherTypes'
 import { LauncherSelect } from './ui/LauncherSelect'
 import { useToast } from './ui/ToastContext'
 import { useFocusTrap } from './a11y/useFocusTrap'
-
-function isMojangCapeElytraAtlas(w: number, h: number): boolean {
-  return w > 0 && h > 0 && w * 11 === h * 23
-}
-
-function CapeTileImage({ src, alt }: { src: string; alt: string }) {
-  const [mojangAtlas, setMojangAtlas] = useState(false)
-  const onLoad = (e: SyntheticEvent<HTMLImageElement>) => {
-    const { naturalWidth, naturalHeight } = e.currentTarget
-    setMojangAtlas(isMojangCapeElytraAtlas(naturalWidth, naturalHeight))
-  }
-  return (
-    <img
-      src={src}
-      alt={alt}
-      className={`cape-tile-img${mojangAtlas ? ' cape-tile-img-mojang-atlas' : ''}`}
-      onLoad={onLoad}
-    />
-  )
-}
 
 type CapeRow = {
   id: string
@@ -182,6 +162,7 @@ export function AccountCapeModal({
                   viewerBackground={viewerBackground}
                   animation={skinAnim}
                   reduceMotion={reduceMotion}
+                  viewAngle="back"
                 />
               )}
             </div>
@@ -223,16 +204,6 @@ export function AccountCapeModal({
               </div>
             ) : null}
             <div className="cape-tile-grid">
-              <button
-                type="button"
-                className={`cape-tile cape-tile-none ${pendingId === null ? 'active' : ''}`}
-                onClick={() => setPendingId(null)}
-              >
-                <span className="cape-tile-none-x" aria-hidden>
-                  ×
-                </span>
-                <span>{t('cape.none')}</span>
-              </button>
               {filteredSorted.map((c) => (
                 <button
                   key={c.id}
@@ -242,7 +213,7 @@ export function AccountCapeModal({
                   onClick={() => setPendingId(c.id)}
                 >
                   {c.dataUrl ? (
-                    <CapeTileImage src={c.dataUrl} alt="" />
+                    <CapeFaceThumb src={c.dataUrl} alt="" className="cape-tile-img cape-tile-img--face" />
                   ) : (
                     <span className="cape-tile-fallback">{c.alias.slice(0, 2)}</span>
                   )}

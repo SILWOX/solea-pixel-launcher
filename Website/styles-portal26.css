@@ -1,0 +1,348 @@
+/**
+ * Solea Pixel Site — PORTAL 26 redesign layer
+ * Fresh typography (Syne + Outfit) · bee-gold void · cleaner hub
+ */
+
+.site-portal26 {
+  --font-display: 'Syne', 'Chakra Petch', system-ui, sans-serif;
+  --font-mc: 'Minecraft Ten', 'Press Start 2P', ui-monospace, monospace;
+  --font-body: 'Outfit', 'DM Sans', system-ui, sans-serif;
+  --v2-gold: #ffd54a;
+  --v2-gold-deep: #e8a83a;
+  --v2-ink: #f5f1ea;
+  --v2-muted: rgba(245, 241, 234, 0.68);
+  font-family: var(--font-body);
+}
+
+.site-portal26 h1,
+.site-portal26 h2,
+.site-portal26 h3,
+.site-portal26 .nav-brand__solea,
+.site-portal26 .nav-brand__pixel {
+  font-family: var(--font-display);
+}
+
+/* Titres OS téléchargements : police simple, pas étirée */
+.site-portal26 .dl-card__os {
+  font-family: var(--font-body);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  font-stretch: normal;
+}
+
+.site-portal26 .nav-brand__wordmark {
+  display: block;
+  height: clamp(1.15rem, 2.2vw, 1.45rem);
+  width: auto;
+  max-width: min(11.5rem, 28vw);
+  object-fit: contain;
+  object-position: left center;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.35));
+}
+
+/* Titre hub : police blocky Minecraft (MinecraftTen) */
+.site-portal26 .hub__title,
+.site-portal26 .hub__title-line,
+.site-portal26 .hub__title-accent {
+  font-family: var(--font-mc);
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  -webkit-font-smoothing: none;
+  image-rendering: pixelated;
+}
+
+.site-portal26 .hub__title {
+  font-size: clamp(1.55rem, 2.4cqi + 0.55rem, 2.85rem);
+  line-height: 1.12;
+  gap: 0.28em;
+}
+
+.site-portal26 .hub__title-line {
+  color: #faf7f0;
+  text-shadow:
+    3px 3px 0 rgba(0, 0, 0, 0.65),
+    0 0 18px rgba(0, 0, 0, 0.28);
+}
+
+.site-portal26 .hub__title-accent {
+  background: none;
+  -webkit-background-clip: unset;
+  background-clip: unset;
+  color: var(--v2-gold);
+  text-shadow:
+    3px 3px 0 color-mix(in srgb, #5a3208 82%, transparent),
+    0 0 22px rgba(255, 196, 74, 0.42);
+}
+
+/*
+ * Fond Solea — épuré : charcoal + une lueur or douce + grille très légère
+ */
+.site-portal26 .ambient {
+  --lux-grid: rgba(255, 255, 255, 0.028);
+}
+
+.site-portal26 .ambient__base {
+  background: linear-gradient(180deg, #0b0b0d 0%, #09090b 50%, #070708 100%) !important;
+}
+
+html[data-active-section='faq'] .site-portal26 .ambient__base,
+html[data-active-section='discover'] .site-portal26 .ambient__base,
+html[data-active-section='features'] .site-portal26 .ambient__base,
+html[data-active-section='downloads'] .site-portal26 .ambient__base {
+  background: linear-gradient(180deg, #0b0b0d 0%, #09090b 50%, #070708 100%) !important;
+}
+
+/* Lueurs discrètes violet / or / rouge */
+.site-portal26 .ambient__glows {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.site-portal26 .ambient-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.22;
+  will-change: transform, opacity;
+}
+
+.site-portal26 .ambient-glow--gold {
+  width: min(52vw, 520px);
+  height: min(52vw, 520px);
+  left: 42%;
+  top: 8%;
+  background: radial-gradient(circle, rgba(255, 196, 74, 0.55) 0%, transparent 70%);
+  animation: ambient-glow-drift-a 28s ease-in-out infinite;
+}
+
+.site-portal26 .ambient-glow--violet {
+  width: min(46vw, 460px);
+  height: min(46vw, 460px);
+  right: -6%;
+  top: 38%;
+  background: radial-gradient(circle, rgba(150, 100, 255, 0.42) 0%, transparent 70%);
+  opacity: 0.18;
+  animation: ambient-glow-drift-b 34s ease-in-out infinite;
+}
+
+.site-portal26 .ambient-glow--red {
+  width: min(44vw, 440px);
+  height: min(44vw, 440px);
+  left: -4%;
+  bottom: 6%;
+  background: radial-gradient(circle, rgba(220, 70, 70, 0.38) 0%, transparent 70%);
+  opacity: 0.16;
+  animation: ambient-glow-drift-c 31s ease-in-out infinite;
+}
+
+@keyframes ambient-glow-drift-a {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(3%, 4%);
+  }
+}
+
+@keyframes ambient-glow-drift-b {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-4%, -3%);
+  }
+}
+
+@keyframes ambient-glow-drift-c {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(4%, -2%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-portal26 .ambient-glow {
+    animation: none;
+  }
+}
+
+.site-portal26 .ambient-net {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+/* Grille très discrète */
+.site-portal26 .ambient::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.45;
+  background-image:
+    linear-gradient(var(--lux-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--lux-grid) 1px, transparent 1px);
+  background-size: 96px 96px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, #000 15%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, #000 15%, transparent 78%);
+}
+
+/* Pas de starfield / voile supplémentaire */
+.site-portal26 .ambient::after {
+  content: none;
+  display: none;
+}
+
+.site-v2.site-portal26 .ambient::after,
+.site-portal26.site-v2 .ambient::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  opacity: 0 !important;
+}
+
+/* Plus de blobs animés */
+.site-portal26 .ambient-blob {
+  opacity: 0 !important;
+  animation: none !important;
+  visibility: hidden;
+}
+
+.site-portal26 .hub-stars,
+.site-portal26 .hub-bg-fx {
+  opacity: 0 !important;
+  visibility: hidden;
+}
+
+.site-portal26 .ambient__grain {
+  opacity: 0.06;
+  mix-blend-mode: soft-light;
+}
+
+.site-portal26 .ambient__blobs {
+  opacity: 0 !important;
+}
+
+.site-portal26 .nav {
+  backdrop-filter: blur(18px) saturate(1.12);
+  -webkit-backdrop-filter: blur(18px) saturate(1.12);
+}
+
+.site-portal26 .nav-links a {
+  font-family: var(--font-body);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.site-portal26 .nav-links a.is-active,
+.site-portal26 .nav-links a:hover {
+  color: #fff;
+}
+
+.site-portal26 .btn-primary,
+.site-portal26 .hub__cta .btn-primary {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.site-portal26 .hub-wordmark__img {
+  filter: drop-shadow(0 12px 40px rgba(0, 0, 0, 0.45));
+}
+
+/* Flèche bas hub → Découvrir */
+.site-portal26 .site-section--hub {
+  position: relative;
+}
+
+.site-portal26 .hub-scroll-cue {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(2.75rem, 7vh, 4.5rem);
+  z-index: 4;
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.35rem;
+  height: 3.35rem;
+  border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, #ffd54a 48%, rgba(255, 255, 255, 0.16));
+  background: color-mix(in srgb, rgba(10, 8, 14, 0.72) 70%, #ffd54a 8%);
+  color: #ffd54a;
+  text-decoration: none;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+  transition:
+    border-color 0.18s ease,
+    background 0.18s ease,
+    transform 0.18s ease;
+}
+
+.site-portal26 .hub-scroll-cue:hover,
+.site-portal26 .hub-scroll-cue:focus-visible {
+  border-color: #fff;
+  background: color-mix(in srgb, rgba(12, 10, 16, 0.75) 45%, #ffd54a 22%);
+}
+
+.site-portal26 .hub-scroll-cue__chev {
+  display: block;
+  width: 0.85rem;
+  height: 0.85rem;
+  border-right: 2.5px solid currentColor;
+  border-bottom: 2.5px solid currentColor;
+  transform: rotate(45deg) translate(-1px, -2px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-portal26 .hub-scroll-cue__chev {
+    animation: hub-scroll-cue-bob 2.2s ease-in-out infinite;
+  }
+}
+
+@keyframes hub-scroll-cue-bob {
+  0%,
+  100% {
+    transform: rotate(45deg) translate(-1px, -2px);
+  }
+  50% {
+    transform: rotate(45deg) translate(-1px, 3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-portal26 .hub-scroll-cue__chev {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-portal26 .hub__title-accent {
+    animation: portal26-mc-pulse 6.5s ease-in-out infinite;
+  }
+}
+
+@keyframes portal26-mc-pulse {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.1);
+  }
+}

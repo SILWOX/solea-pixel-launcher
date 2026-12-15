@@ -1,7 +1,8 @@
-/** AETHER UI — v2 | Captures d’écran — Solea Pixel Launcher (proprietary interface layer). */
+/** PORTAL UI — v2 | Captures d’écran — Solea Pixel Launcher (proprietary interface layer). */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { isModpackId } from './modpackTheme'
 import { useI18n } from './i18n/I18nContext'
+import { PortalIconCapture, PortalIconChevronLeft, PortalIconChevronRight, PortalIconRefresh } from './portal/PortalIcons'
 import { LauncherSelect, type LauncherSelectEntry } from './ui/LauncherSelect'
 import { useToast } from './ui/ToastContext'
 
@@ -18,9 +19,7 @@ export function ScreenshotsView({
   const { pushToast } = useToast()
   const modpackOptions = modpacksList.filter((m) => isModpackId(m.id))
   const [packId, setPackId] = useState<string>(() =>
-    isModpackId(initialModpackId)
-      ? initialModpackId
-      : modpackOptions[0]?.id ?? ''
+    isModpackId(initialModpackId) ? initialModpackId : modpackOptions[0]?.id ?? ''
   )
   const [items, setItems] = useState<ShotItem[]>([])
   const [loading, setLoading] = useState(false)
@@ -48,6 +47,12 @@ export function ScreenshotsView({
     if (!preview) return -1
     return items.findIndex((it) => it.fileName === preview.fileName)
   }, [items, preview])
+
+  const countLabel = loading
+    ? t('screenshots.loadingHint')
+    : items.length === 0
+      ? t('screenshots.countEmpty')
+      : t('screenshots.count', { n: items.length })
 
   const refreshList = useCallback(async () => {
     if (!isModpackId(packId)) {
@@ -207,155 +212,111 @@ export function ScreenshotsView({
   return (
     <div className="shell-content shell-content-news screenshots-view">
       <div className="screenshots-scroll">
-        <div className="screenshots-page-inner screenshots-page-inner--redesign">
-        <section className="screenshots-card screenshots-card--hero" aria-labelledby="shots-title">
-          <div className="screenshots-hero-intro">
-            <p className="screenshots-eyebrow">{t('screenshots.eyebrow')}</p>
-            <h2 id="shots-title" className="screenshots-h2">
-              {t('screenshots.title')}
-            </h2>
-            <p className="screenshots-subtitle">{t('screenshots.subtitle')}</p>
-            <div className="screenshots-hero-kpis">
-              <span className="screenshots-hero-kpi">
-                <span className="screenshots-hero-kpi-label">{t('screenshots.instanceSection')}</span>
-                <span className="screenshots-hero-kpi-value">{currentPackLabel}</span>
-              </span>
-              <span className="screenshots-hero-kpi">
-                <span className="screenshots-hero-kpi-label">{t('screenshots.galleryTitle')}</span>
-                <span className="screenshots-hero-kpi-value">
-                  {loading
-                    ? t('screenshots.loadingHint')
-                    : items.length === 0
-                      ? t('screenshots.countEmpty')
-                      : t('screenshots.count', { n: items.length })}
-                </span>
-              </span>
-            </div>
-            <div className="screenshots-steps">
-              <p className="screenshots-steps-title">{t('screenshots.howTitle')}</p>
-              <ol className="screenshots-steps-list">
-                <li>{t('screenshots.howStep1')}</li>
-                <li>{t('screenshots.howStep2')}</li>
-                <li>{t('screenshots.howStep3')}</li>
-              </ol>
-            </div>
-          </div>
-          <div className="screenshots-hero-toolbar" aria-label={t('screenshots.toolbarAria')}>
-            <div className="screenshots-toolbar-grid">
-              <div className="screenshots-field">
-                <span className="screenshots-field-label">{t('screenshots.instanceSection')}</span>
-                <LauncherSelect
-                  className="screenshots-instance-select"
-                  aria-label={t('screenshots.instanceSection')}
-                  value={packId}
-                  onChange={setPackId}
-                  options={packSelectEntries}
-                />
-                {modpackOptions.length > 0 ? (
-                  <p className="screenshots-field-hint">{t('screenshots.instancePickerHint')}</p>
-                ) : null}
-              </div>
-              <div className="screenshots-toolbar-actions">
-                <button
-                  type="button"
-                  className="btn-muted screenshots-toolbar-btn"
-                  disabled={loading}
-                  onClick={() => void refreshList()}
-                >
-                  {t('screenshots.refresh')}
-                </button>
-                <button
-                  type="button"
-                  className="btn-save screenshots-toolbar-btn screenshots-toolbar-btn--primary"
-                  disabled={!isModpackId(packId)}
-                  onClick={openShotsFolder}
-                >
-                  {t('screenshots.openFolder')}
-                </button>
-              </div>
-              <p className="screenshots-toolbar-meta">
-                {loading
-                  ? t('screenshots.loadingHint')
-                  : items.length === 0
-                    ? t('screenshots.countEmpty')
-                    : t('screenshots.count', { n: items.length })}
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section className="screenshots-card screenshots-card--gallery" aria-labelledby="shots-gallery-title">
-          <div className="screenshots-gallery-head">
-            <div>
-              <h3 id="shots-gallery-title" className="screenshots-h3">
-                {t('screenshots.galleryTitle')}
-              </h3>
-              <p className="screenshots-gallery-sub">{currentPackLabel}</p>
-            </div>
-            {!loading ? (
-              <span
-                className={`screenshots-badge${items.length === 0 ? ' screenshots-badge--dim' : ''}`}
-              >
-                {items.length === 0 ? t('screenshots.countEmpty') : t('screenshots.count', { n: items.length })}
-              </span>
-            ) : (
-              <span className="screenshots-badge screenshots-badge--loading">{t('screenshots.loadingHint')}</span>
-            )}
-          </div>
-
-          {loading ? (
-            <div className="screenshots-skeleton" aria-busy="true" aria-label={t('screenshots.loading')}>
-              {Array.from({ length: 8 }, (_, i) => (
-                <div key={i} className="shots-skel-tile" />
-              ))}
-            </div>
-          ) : items.length === 0 ? (
-            <div className="screenshots-empty-state">
-              <div className="screenshots-empty-icon" aria-hidden>
-                <span className="screenshots-empty-glyph">📷</span>
-              </div>
-              <h4 className="screenshots-empty-title">{t('screenshots.emptyTitle')}</h4>
-              <p className="screenshots-empty-body">{t('screenshots.emptyText')}</p>
-              <p className="screenshots-empty-toolbar-hint">{t('screenshots.emptyToolbarHint')}</p>
-              <p className="screenshots-empty-tip">{t('screenshots.actionHint')}</p>
-              <div className="screenshots-empty-actions">
-                <button type="button" className="btn-muted screenshots-toolbar-btn" onClick={() => void refreshList()}>
-                  {t('screenshots.refresh')}
-                </button>
-                <button
-                  type="button"
-                  className="btn-save screenshots-toolbar-btn screenshots-toolbar-btn--primary"
-                  disabled={!isModpackId(packId)}
-                  onClick={openShotsFolder}
-                >
-                  {t('screenshots.openFolder')}
-                </button>
-              </div>
-            </div>
-          ) : (
-            <>
-              <p className="screenshots-grid-hint">{t('screenshots.gridHint')}</p>
-              <div className="screenshots-grid">
-                {items.map((it) => (
-                  <button
-                    key={it.fileName}
-                    type="button"
-                    className="screenshots-tile"
-                    aria-label={it.fileName}
-                    onClick={() => openPreview(it)}
+        <div className="screenshots-portal">
+          <section className="screenshots-portal-card" aria-labelledby="shots-title">
+            <header className="screenshots-portal-head">
+              <div className="screenshots-portal-head-text">
+                <p className="screenshots-eyebrow">{t('screenshots.eyebrow')}</p>
+                <div className="screenshots-portal-title-row">
+                  <h2 id="shots-title" className="screenshots-h2">
+                    {t('screenshots.title')}
+                  </h2>
+                  <span
+                    className={`screenshots-badge${
+                      loading ? ' screenshots-badge--loading' : items.length === 0 ? ' screenshots-badge--dim' : ''
+                    }`}
                   >
-                    <span className="screenshots-tile-frame">
-                      <img src={it.thumbDataUrl} alt="" loading="lazy" />
-                    </span>
-                    <span className="screenshots-tile-meta">
-                      <span className="screenshots-tile-name">{it.fileName}</span>
-                    </span>
-                  </button>
-                ))}
+                    {countLabel}
+                  </span>
+                </div>
+                <p className="screenshots-subtitle">{t('screenshots.subtitle')}</p>
               </div>
-            </>
-          )}
-        </section>
+
+              <div className="screenshots-portal-toolbar" aria-label={t('screenshots.toolbarAria')}>
+                <div className="screenshots-field">
+                  <span className="screenshots-field-label">{t('screenshots.instanceSection')}</span>
+                  <LauncherSelect
+                    className="screenshots-instance-select"
+                    aria-label={t('screenshots.instanceSection')}
+                    value={packId}
+                    onChange={setPackId}
+                    options={packSelectEntries}
+                  />
+                </div>
+                <div className="screenshots-toolbar-actions">
+                  <button
+                    type="button"
+                    className="btn-muted screenshots-toolbar-btn screenshots-toolbar-btn--icon"
+                    disabled={loading}
+                    onClick={() => void refreshList()}
+                    title={t('screenshots.refresh')}
+                    aria-label={t('screenshots.refresh')}
+                  >
+                    <PortalIconRefresh className="screenshots-toolbar-ico" />
+                    <span>{t('screenshots.refresh')}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-save screenshots-toolbar-btn screenshots-toolbar-btn--primary"
+                    disabled={!isModpackId(packId)}
+                    onClick={openShotsFolder}
+                  >
+                    {t('screenshots.openFolder')}
+                  </button>
+                </div>
+              </div>
+            </header>
+
+            <div className="screenshots-portal-body">
+              {loading ? (
+                <div className="screenshots-skeleton" aria-busy="true" aria-label={t('screenshots.loading')}>
+                  {Array.from({ length: 8 }, (_, i) => (
+                    <div key={i} className="shots-skel-tile" />
+                  ))}
+                </div>
+              ) : items.length === 0 ? (
+                <div className="screenshots-empty-state">
+                  <div className="screenshots-empty-icon" aria-hidden>
+                    <PortalIconCapture className="screenshots-empty-svg" />
+                  </div>
+                  <h3 className="screenshots-empty-title">{t('screenshots.emptyTitle')}</h3>
+                  <p className="screenshots-empty-body">{t('screenshots.emptyText')}</p>
+                  <div className="screenshots-empty-actions">
+                    <button type="button" className="btn-muted screenshots-toolbar-btn" onClick={() => void refreshList()}>
+                      {t('screenshots.refresh')}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-save screenshots-toolbar-btn screenshots-toolbar-btn--primary"
+                      disabled={!isModpackId(packId)}
+                      onClick={openShotsFolder}
+                    >
+                      {t('screenshots.openFolder')}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="screenshots-grid" aria-label={`${t('screenshots.galleryTitle')} — ${currentPackLabel}`}>
+                  {items.map((it) => (
+                    <button
+                      key={it.fileName}
+                      type="button"
+                      className="screenshots-tile"
+                      aria-label={it.fileName}
+                      onClick={() => openPreview(it)}
+                    >
+                      <span className="screenshots-tile-frame">
+                        <img src={it.thumbDataUrl} alt="" loading="lazy" />
+                      </span>
+                      <span className="screenshots-tile-meta">
+                        <span className="screenshots-tile-name">{it.fileName}</span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </section>
         </div>
       </div>
 
@@ -384,7 +345,7 @@ export function ScreenshotsView({
                   disabled={items.length < 2}
                   aria-label="Previous screenshot"
                 >
-                  ‹
+                  <PortalIconChevronLeft className="screenshots-preview-nav-ico" />
                 </button>
                 <button
                   type="button"
@@ -393,13 +354,14 @@ export function ScreenshotsView({
                   disabled={items.length < 2}
                   aria-label="Next screenshot"
                 >
-                  ›
+                  <PortalIconChevronRight className="screenshots-preview-nav-ico" />
                 </button>
                 <button type="button" className="btn-muted screenshots-preview-close" onClick={closePreview}>
                   {t('screenshots.close')}
                 </button>
               </div>
             </div>
+
             <div className="screenshots-preview-body">
               {fullLoading ? (
                 <div className="screenshots-preview-loading">
@@ -414,31 +376,26 @@ export function ScreenshotsView({
                 <p className="screenshots-preview-err">{t('screenshots.errors.loadFull')}</p>
               ) : null}
             </div>
+
             {!retouchOpen ? (
-              <>
-                <p className="screenshots-modal-actions-hint">{t('screenshots.modalActionsHint')}</p>
-                <div className="screenshots-preview-actions">
-                  <button
-                    type="button"
-                    className="btn-muted screenshots-preview-action"
-                    disabled={!fullUrl}
-                    onClick={() => fullUrl && void exportDataUrl(fullUrl, preview.fileName)}
-                  >
-                    <span className="screenshots-action-label">{t('screenshots.shareExport')}</span>
-                    <span className="screenshots-action-desc">{t('screenshots.shareExportDesc')}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="btn-save screenshots-preview-action screenshots-preview-action--primary"
-                    disabled={!fullUrl}
-                    onClick={openRetouch}
-                  >
-                    <span className="screenshots-action-label">{t('screenshots.retouch')}</span>
-                    <span className="screenshots-action-desc">{t('screenshots.retouchDesc')}</span>
-                  </button>
-                </div>
-                <p className="screenshots-preview-shortcuts">{t('screenshots.actionHint')}</p>
-              </>
+              <div className="screenshots-preview-actions">
+                <button
+                  type="button"
+                  className="btn-muted screenshots-preview-action"
+                  disabled={!fullUrl}
+                  onClick={() => fullUrl && void exportDataUrl(fullUrl, preview.fileName)}
+                >
+                  {t('screenshots.shareExport')}
+                </button>
+                <button
+                  type="button"
+                  className="btn-save screenshots-preview-action screenshots-preview-action--primary"
+                  disabled={!fullUrl}
+                  onClick={openRetouch}
+                >
+                  {t('screenshots.retouch')}
+                </button>
+              </div>
             ) : (
               <div className="screenshots-retouch-panel">
                 <p className="screenshots-retouch-hint">{t('screenshots.retouchHint')}</p>
@@ -471,7 +428,14 @@ export function ScreenshotsView({
                   <button type="button" className="btn-muted" onClick={() => setRetouchOpen(false)}>
                     {t('screenshots.backPreview')}
                   </button>
-                  <button type="button" className="btn-muted" onClick={() => { setBrightness(100); setContrast(100) }}>
+                  <button
+                    type="button"
+                    className="btn-muted"
+                    onClick={() => {
+                      setBrightness(100)
+                      setContrast(100)
+                    }}
+                  >
                     {t('screenshots.resetFilters')}
                   </button>
                   <button type="button" className="btn-save" onClick={exportRetouched}>

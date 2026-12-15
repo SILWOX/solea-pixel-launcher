@@ -1,4 +1,4 @@
-/** AETHER UI — V1 | Solea Pixel Launcher (proprietary interface layer). */
+/** PORTAL UI | Solea Pixel Launcher. */
 
 export type CrashPayloadUi = {
   source: 'main' | 'renderer' | 'unknown'

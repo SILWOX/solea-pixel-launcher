@@ -14,12 +14,58 @@
       'nav.about': 'About',
       'nav.downloads': 'Downloads',
       'nav.faq': 'FAQ',
+      'nav.discover': 'Discover',
       'nav.content': 'Content',
       'nav.skip': 'Skip to content',
+      'discover.pageTitle': 'SOLEA PIXEL — Discover',
+      'discover.eyebrow': 'Catalogue',
+      'discover.title': 'Discover',
+      'discover.lead':
+        'Two rows of Modrinth packs & mods — one scrolls left, one right; pause on hover.',
+      'discover.loading': 'Loading projects from Modrinth…',
+      'discover.error': 'Could not load Modrinth projects ({detail}).',
+      'discover.empty': 'Nothing here yet.',
+      'discover.modpacksTitle': 'Modpacks',
+      'discover.modpacksDesc': 'Full experiences ready to install in the launcher.',
+      'discover.modsTitle': 'Mods',
+      'discover.modsDesc': 'Standalone mods from the Solea Pixel organisation.',
+      'discover.moreTitle': 'More',
+      'discover.moreDesc': 'Resource packs and other projects.',
+      'discover.typeModpack': 'Modpack',
+      'discover.typeMod': 'Mod',
+      'discover.statsDl': '{n} downloads',
+      'discover.ctaText':
+        'Want the full catalogue on Modrinth — or install everything from the Solea Pixel launcher?',
+      'discover.ctaBtn': 'Open on Modrinth',
+      'discover.prev': 'Previous',
+      'discover.next': 'Next',
+      'discover.metaDescription':
+        'Discover SOLEA PIXEL modpacks and mods from Modrinth — horizontal carousels, same catalogue as the launcher.',
+      'footer.brandDesc':
+        'Free Minecraft launcher and Modrinth catalogue for Solea Pixel packs, mods, and community tools.',
+      'footer.colProduct': 'Product',
+      'footer.colResources': 'Resources',
+      'footer.colLegal': 'Legal & project',
+      'footer.linkHome': 'Home',
+      'footer.linkDiscover': 'Discover',
+      'footer.linkDownloads': 'Downloads',
+      'footer.linkDownloadsPage': 'Download page',
+      'footer.linkContent': 'Content',
+      'footer.linkAbout': 'About',
+      'footer.linkAboutPage': 'About the project',
+      'footer.linkFaq': 'FAQ',
+      'footer.linkFaqPage': 'FAQ (full page)',
+      'footer.linkDiscord': 'Discord',
+      'footer.linkModrinth': 'Modrinth',
+      'footer.linkLicense': 'SPL license',
+      'footer.linkLegal': 'Legal & privacy',
+      'footer.copy': '© 2026 SOLEA PIXEL. All rights reserved.',
+      'footer.disclaimer':
+        'Not affiliated with Mojang AB or Microsoft. Minecraft is a trademark of Mojang Synergies AB.',
       'nav.top': 'Back to top',
       'nav.socialToolbar': 'Social links',
       'nav.ariaModrinth': 'Solea Pixel on Modrinth',
-      'nav.ariaYoutube': 'SILWOX on YouTube',
+      'nav.ariaYoutube': 'LORD_RYVEN on YouTube',
       'nav.ariaX': 'SILWOX on X',
       'nav.ariaDiscord': 'Solea Pixel on Discord',
       'nav.ariaBmc': 'Support on Buy Me a Coffee',
@@ -70,10 +116,21 @@
       'hub.typePrefix': 'The SOLEA PIXEL universe:',
       'hub.lead':
         'Discover our new launcher, tuned for Minecraft and the Solea ecosystem. Install SOLEA PIXEL modpacks from Modrinth, stay updated, and jump in with a clean, fast workflow.',
+      'hub.slide0.h1a': 'SOLEA PIXEL',
+      'hub.slide0.h1b': 'LAUNCHER',
+      'hub.slide0.lead':
+        'Find the official **SOLEA PIXEL STUDIO** modpacks and those from our collaborator **CobbleStudio**. Download the launcher now if you haven’t already.',
+      'hub.slide0.imgAlt': 'Solea Pixel launcher — PORTAL home, news, and CobbleStudio announcement',
+      'hub.slide1.h1a': 'SOLEA PIXEL',
+      'hub.slide1.h1b': 'LAUNCHER',
+      'hub.slide1.lead':
+        'Find the official **SOLEA PIXEL STUDIO** modpacks and those from our collaborator **CobbleStudio**. Download the launcher now if you haven’t already.',
+      'hub.slide1.imgAlt': 'Solea Pixel launcher — PORTAL modpack carousel with CobbleStudio packs',
       'hub.btnDl': 'Download',
       'nav.menuOpen': 'Open menu',
       'nav.menuClose': 'Close menu',
       'hub.btnDiscover': 'Discover',
+      'hub.scrollDown': 'Scroll down',
       'hub.versionLoading': 'Loading latest installer…',
       'hub.versionSlow': 'GitHub is slow — still fetching the latest installer…',
       'hub.versionOk': 'Latest Windows installer: **{v}**.',
@@ -82,8 +139,8 @@
       'tilt.pool.0.sub': 'Powered by Modrinth — install in a few clicks',
       'tilt.pool.1.title': 'Easy sign-in',
       'tilt.pool.1.sub': 'Connect your Minecraft account from the launcher',
-      'tilt.pool.2.title': 'UI glow-up',
-      'tilt.pool.2.sub': 'Sharper panels and calmer layouts while you play',
+      'tilt.pool.2.title': 'PORTAL UI',
+      'tilt.pool.2.sub': 'Full shell redesign — home hub, carousel, and pack pages',
       'tilt.pool.3.title': 'Modpack hub',
       'tilt.pool.3.sub': 'All SOLEA packs in one place, synced from Modrinth',
       'tilt.pool.4.title': 'Offline & cracked',
@@ -98,6 +155,12 @@
       'tilt.pool.8.sub': 'The launcher stays current from the same channel as this site',
       'tilt.pool.9.title': 'Discord & help',
       'tilt.pool.9.sub': 'Jump to the community when you need a hand or a hint',
+      'tilt.pool.10.title': 'CobbleStudio',
+      'tilt.pool.10.sub': 'Official collab — two studios, one launcher',
+      'tilt.pool.11.title': 'EarthMC & more',
+      'tilt.pool.11.sub': 'CobbleStudio packs listed next to Solea creations',
+      'tilt.pool.12.title': 'Shared carousel',
+      'tilt.pool.12.sub': 'Discover both studios’ projects in PORTAL UI',
       'meta.build': 'Build',
       'meta.platform': 'Platform',
       'downloads.tag': 'Get',
@@ -127,8 +190,26 @@
         'Read the <a href="#faq">FAQ</a> or ask on <a href="https://discord.gg/DCHQMzTAa8" target="_blank" rel="noopener noreferrer">Discord</a>.',
       'downloads.platformsAria': 'Download options by platform',
       'about.tag': 'About',
-      'about.title': 'The project behind the launcher',
-      'about.lead': 'Modpacks, community, support — everything we build for players.',
+      'about.title': 'Who we are',
+      'about.lead':
+        'SOLEA PIXEL STUDIO — independent creators building a Minecraft launcher, Modrinth packs, and a community that grows with players.',
+      'about.whoKicker': 'Who we are',
+      'about.whoTitle': 'An independent Minecraft studio',
+      'about.whoBody':
+        'We are <strong>SOLEA PIXEL STUDIO</strong>: a small independent team passionate about Minecraft experiences that feel clear, fair, and fun. We are not affiliated with Mojang or Microsoft — we build tools and packs for players who want our universe without the usual friction.',
+      'about.projectsKicker': 'Our projects',
+      'about.projectsTitle': 'Launcher, modpacks, and more',
+      'about.projectsBody':
+        'Our flagship is the <strong>Solea Pixel launcher</strong> (PORTAL UI), wired to <strong>Modrinth</strong> for installs. We publish modpacks and mods under the Solea Pixel organisation, collaborate with partners like CobbleStudio, and keep news, downloads, and support in one place — Discord first.',
+      'about.ambitionKicker': 'Ambitions',
+      'about.ambitionTitle': 'Where we want to go',
+      'about.ambitionBody':
+        'We aim for a polished launcher more players can trust, richer Solea experiences on Modrinth, tighter community tools, and partnerships that respect creators. Long term: stay independent, ship often, and make “install & play Solea” as simple as it should be.',
+      'about.hireKicker': 'Join the team',
+      'about.hireTitle': 'We are recruiting staff',
+      'about.hireBody':
+        'Builders, builders-of-packs, support helpers, designers, community leads — if you care about Minecraft and want to help Solea grow, we are looking for motivated people. Roles are community-driven (volunteer / collab first); talk to us on Discord and tell us what you bring.',
+      'about.hireCta': 'Apply / talk on Discord',
       'about.c1t': 'Modpacks via Modrinth',
       'about.c1b':
         'Packs are wired straight into the launcher from Modrinth: install from the app and jump in — no manual folder juggling.',
@@ -582,7 +663,7 @@
       'bmcwiki.backBmc': '← Back to BMC teaser',
       'bmcwiki.backHome': '← Home',
       'footer.legal':
-        'Not affiliated with Mojang AB or Microsoft · <a href="/about/">About</a> · <a href="/downloads/">Downloads</a> · <a href="/faq/">FAQ</a> · <a href="/content/">Content</a> · <a href="/legal/">Legal & privacy</a> · <a href="/license/" class="footer-license-pill" rel="noopener noreferrer">SPL license</a> · <a href="https://discord.gg/DCHQMzTAa8" target="_blank" rel="noopener noreferrer">Discord</a>',
+        'Not affiliated with Mojang AB or Microsoft · <a href="/#features">About</a> · <a href="/#discover">Discover</a> · <a href="/downloads/">Downloads</a> · <a href="/faq/">FAQ</a> · <a href="/legal/">Legal & privacy</a> · <a href="/license/" class="footer-license-pill" rel="noopener noreferrer">SPL license</a> · <a href="https://discord.gg/DCHQMzTAa8" target="_blank" rel="noopener noreferrer">Discord</a>',
     },
     fr: {
       'page.title': 'SOLEA PIXEL — Launcher Minecraft',
@@ -593,12 +674,58 @@
       'nav.about': 'À propos',
       'nav.downloads': 'Téléchargements',
       'nav.faq': 'FAQ',
+      'nav.discover': 'Découvrir',
       'nav.content': 'Contenu',
+      'discover.pageTitle': 'SOLEA PIXEL — Découvrir',
+      'discover.eyebrow': 'Catalogue',
+      'discover.title': 'Découvrir',
+      'discover.lead':
+        'Deux lignes de packs & mods Modrinth — une défile à gauche, l’autre à droite ; pause au survol.',
+      'discover.loading': 'Chargement des projets Modrinth…',
+      'discover.error': 'Impossible de charger Modrinth ({detail}).',
+      'discover.empty': 'Rien ici pour le moment.',
+      'discover.modpacksTitle': 'Modpacks',
+      'discover.modpacksDesc': 'Expériences complètes à installer dans le launcher.',
+      'discover.modsTitle': 'Mods',
+      'discover.modsDesc': 'Mods autonomes de l’organisation Solea Pixel.',
+      'discover.moreTitle': 'Plus',
+      'discover.moreDesc': 'Resource packs et autres projets.',
+      'discover.typeModpack': 'Modpack',
+      'discover.typeMod': 'Mod',
+      'discover.statsDl': '{n} téléchargements',
+      'discover.ctaText':
+        'Tu veux le catalogue complet sur Modrinth — ou tout installer depuis le launcher Solea Pixel ?',
+      'discover.ctaBtn': 'Ouvrir sur Modrinth',
+      'discover.prev': 'Précédent',
+      'discover.next': 'Suivant',
+      'discover.metaDescription':
+        'Découvre les modpacks et mods SOLEA PIXEL sur Modrinth — carrousels horizontaux, même catalogue que le launcher.',
+      'footer.brandDesc':
+        'Launcher Minecraft gratuit et catalogue Modrinth pour les packs Solea Pixel, mods et outils communautaires.',
+      'footer.colProduct': 'Produit',
+      'footer.colResources': 'Ressources',
+      'footer.colLegal': 'Légal & projet',
+      'footer.linkHome': 'Accueil',
+      'footer.linkDiscover': 'Découvrir',
+      'footer.linkDownloads': 'Téléchargements',
+      'footer.linkDownloadsPage': 'Page téléchargements',
+      'footer.linkContent': 'Contenu',
+      'footer.linkAbout': 'À propos',
+      'footer.linkAboutPage': 'À propos du projet',
+      'footer.linkFaq': 'FAQ',
+      'footer.linkFaqPage': 'FAQ (page complète)',
+      'footer.linkDiscord': 'Discord',
+      'footer.linkModrinth': 'Modrinth',
+      'footer.linkLicense': 'Licence SPL',
+      'footer.linkLegal': 'Mentions & confidentialité',
+      'footer.copy': '© 2026 SOLEA PIXEL. Tous droits réservés.',
+      'footer.disclaimer':
+        'Non affilié à Mojang AB ni Microsoft. Minecraft est une marque de Mojang Synergies AB.',
       'nav.skip': 'Aller au contenu',
       'nav.top': 'Haut de page',
       'nav.socialToolbar': 'Réseaux sociaux',
       'nav.ariaModrinth': 'Solea Pixel sur Modrinth',
-      'nav.ariaYoutube': 'SILWOX sur YouTube',
+      'nav.ariaYoutube': 'LORD_RYVEN sur YouTube',
       'nav.ariaX': 'SILWOX sur X',
       'nav.ariaDiscord': 'Solea Pixel sur Discord',
       'nav.ariaBmc': 'Soutien sur Buy Me a Coffee',
@@ -649,10 +776,21 @@
       'hub.typePrefix': "L'univers SOLEA PIXEL :",
       'hub.lead':
         'Découvrez notre nouveau launcher, pensé pour Minecraft et l’écosystème Solea. Installez les modpacks SOLEA PIXEL via Modrinth, restez à jour, et lancez-vous avec une expérience claire et rapide.',
+      'hub.slide0.h1a': 'SOLEA PIXEL',
+      'hub.slide0.h1b': 'LAUNCHER',
+      'hub.slide0.lead':
+        'Retrouvez les modpacks officiels de **SOLEA PIXEL STUDIO** ainsi que ceux de notre collaborateur **CobbleStudio**. Télécharge le launcher dès maintenant si tu ne l’as pas encore fait.',
+      'hub.slide0.imgAlt': 'Launcher Solea Pixel — accueil PORTAL, actus et annonce CobbleStudio',
+      'hub.slide1.h1a': 'SOLEA PIXEL',
+      'hub.slide1.h1b': 'LAUNCHER',
+      'hub.slide1.lead':
+        'Retrouvez les modpacks officiels de **SOLEA PIXEL STUDIO** ainsi que ceux de notre collaborateur **CobbleStudio**. Télécharge le launcher dès maintenant si tu ne l’as pas encore fait.',
+      'hub.slide1.imgAlt': 'Launcher Solea Pixel — carrousel PORTAL avec les packs CobbleStudio',
       'hub.btnDl': 'Télécharger',
       'nav.menuOpen': 'Ouvrir le menu',
       'nav.menuClose': 'Fermer le menu',
       'hub.btnDiscover': 'Découvrir',
+      'hub.scrollDown': 'Descendre',
       'hub.versionLoading': 'Chargement de la dernière version…',
       'hub.versionSlow': 'GitHub est lent — on récupère encore la dernière version…',
       'hub.versionOk': 'Installateur Windows détecté : **{v}**.',
@@ -661,8 +799,8 @@
       'tilt.pool.0.sub': 'Propulsé par Modrinth — installation en quelques clics',
       'tilt.pool.1.title': 'Connexion facile',
       'tilt.pool.1.sub': 'Relie ton compte Minecraft depuis le launcher',
-      'tilt.pool.2.title': 'Interface soignée',
-      'tilt.pool.2.sub': 'Panneaux plus nets et lecture plus confortable',
+      'tilt.pool.2.title': 'PORTAL UI',
+      'tilt.pool.2.sub': 'Refonte complète — hub, carrousel et pages de packs',
       'tilt.pool.3.title': 'Tous les modpacks',
       'tilt.pool.3.sub': 'Les packs SOLEA au même endroit, synchronisés via Modrinth',
       'tilt.pool.4.title': 'Crack & hors-ligne',
@@ -677,6 +815,12 @@
       'tilt.pool.8.sub': 'Le launcher reste à jour via le même canal que ce site',
       'tilt.pool.9.title': 'Discord & support',
       'tilt.pool.9.sub': 'La communauté quand tu bloques ou cherches une info',
+      'tilt.pool.10.title': 'CobbleStudio',
+      'tilt.pool.10.sub': 'Collab officielle — deux studios, un launcher',
+      'tilt.pool.11.title': 'EarthMC & plus',
+      'tilt.pool.11.sub': 'Les packs CobbleStudio à côté des créations Solea',
+      'tilt.pool.12.title': 'Carrousel partagé',
+      'tilt.pool.12.sub': 'Les projets des deux studios dans PORTAL UI',
       'meta.build': 'Build',
       'meta.platform': 'Plateforme',
       'downloads.tag': 'Téléchargements',
@@ -707,8 +851,26 @@
         'Consulte la <a href="#faq">FAQ</a> ou demande sur <a href="https://discord.gg/DCHQMzTAa8" target="_blank" rel="noopener noreferrer">Discord</a>.',
       'downloads.platformsAria': 'Options de téléchargement par plateforme',
       'about.tag': 'À propos',
-      'about.title': 'Le projet derrière le launcher',
-      'about.lead': 'Modpacks, communauté, support — ce que nous construisons pour les joueurs.',
+      'about.title': 'Qui sommes-nous',
+      'about.lead':
+        'SOLEA PIXEL STUDIO — créateurs indépendants : launcher Minecraft, packs Modrinth, et une communauté qui grandit avec les joueurs.',
+      'about.whoKicker': 'Qui sommes-nous',
+      'about.whoTitle': 'Un studio Minecraft indépendant',
+      'about.whoBody':
+        'Nous sommes <strong>SOLEA PIXEL STUDIO</strong> : une petite équipe indépendante passionnée par des expériences Minecraft claires, justes et fun. Non affiliés à Mojang ni Microsoft — on construit des outils et des packs pour les joueurs qui veulent notre univers sans la friction habituelle.',
+      'about.projectsKicker': 'Nos projets',
+      'about.projectsTitle': 'Launcher, modpacks, et plus',
+      'about.projectsBody':
+        'Notre projet phare est le <strong>launcher Solea Pixel</strong> (UI PORTAL), branché sur <strong>Modrinth</strong> pour les installs. On publie modpacks et mods sous l’organisation Solea Pixel, on collabore avec des partenaires comme CobbleStudio, et on centralise actus, téléchargements et support — Discord en premier.',
+      'about.ambitionKicker': 'Nos ambitions',
+      'about.ambitionTitle': 'Là où on veut aller',
+      'about.ambitionBody':
+        'Un launcher plus solide et plus fiable, des expériences Solea plus riches sur Modrinth, des outils communauté plus utiles, et des partenariats qui respectent les créateurs. Sur le long terme : rester indépendants, sortir souvent, et rendre « installer & jouer Solea » aussi simple que ça devrait l’être.',
+      'about.hireKicker': 'Rejoins l’équipe',
+      'about.hireTitle': 'On recrute du staff',
+      'about.hireBody':
+        'Builders, créateurs de packs, aide support, design, animation communauté — si Minecraft te passionne et que tu veux faire grandir Solea, on cherche des gens motivés. Rôles communautaires (bénévolat / collab en premier) : viens sur Discord et dis-nous ce que tu apportes.',
+      'about.hireCta': 'Postuler / parler sur Discord',
       'about.c1t': 'Modpacks via Modrinth',
       'about.c1b':
         'Les modpacks sont intégrés directement au launcher depuis Modrinth : installe depuis l’appli et joue — sans bricoler les dossiers à la main.',
@@ -1136,7 +1298,7 @@
       'bmcwiki.backBmc': '← Retour au teaser BMC',
       'bmcwiki.backHome': '← Accueil',
       'footer.legal':
-        'Non affilié Mojang AB ni Microsoft · <a href="/about/">À propos</a> · <a href="/downloads/">Téléchargements</a> · <a href="/faq/">FAQ</a> · <a href="/content/">Contenu</a> · <a href="/legal/">Mentions & confidentialité</a> · <a href="/license/" class="footer-license-pill" rel="noopener noreferrer">Licence SPL</a> · <a href="https://discord.gg/DCHQMzTAa8" target="_blank" rel="noopener noreferrer">Discord</a>',
+        'Non affilié Mojang AB ni Microsoft · <a href="/#features">À propos</a> · <a href="/#discover">Découvrir</a> · <a href="/downloads/">Téléchargements</a> · <a href="/faq/">FAQ</a> · <a href="/legal/">Mentions & confidentialité</a> · <a href="/license/" class="footer-license-pill" rel="noopener noreferrer">Licence SPL</a> · <a href="https://discord.gg/DCHQMzTAa8" target="_blank" rel="noopener noreferrer">Discord</a>',
     },
   }
 
@@ -1204,7 +1366,9 @@
           ? t('page404.metaDescription')
           : profile === 'contentHub'
             ? t('content.metaDescription')
-            : t('meta.description')
+            : profile === 'discover'
+              ? t('discover.metaDescription')
+              : t('meta.description')
     const shareTitle =
       profile === 'license'
         ? t('license.pageTitle')
@@ -1212,7 +1376,9 @@
           ? t('page404.docTitle')
           : profile === 'contentHub'
             ? t('content.pageTitle')
-            : t('page.title')
+            : profile === 'discover'
+              ? t('discover.pageTitle')
+              : t('page.title')
     const meta = document.querySelector('meta[name="description"]')
     if (meta) meta.setAttribute('content', desc)
     document.querySelector('meta[property="og:description"]')?.setAttribute('content', desc)

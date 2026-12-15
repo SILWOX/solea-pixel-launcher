@@ -868,6 +868,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initSnapPage()
   initFaqAriaExpanded()
   initSectionInview('hub', 'hub--inview')
+  initSectionInview('discover', 'discover--inview')
   initSectionInview('features', 'features--inview')
   initSectionInview('downloads', 'downloads--inview')
   initSectionInview('faq', 'faq--inview')

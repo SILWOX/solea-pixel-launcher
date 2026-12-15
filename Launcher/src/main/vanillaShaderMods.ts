@@ -6,9 +6,8 @@
  * la liste est paginée (~20 entrées) et les builds récentes pour une vraie release MC
  * (ex. 1.21.4) peuvent être absentes → aucun jar téléchargé.
  *
- * **Alignement produit :** le hub ne doit être enrichi (tuile `major-*.png`, pitch i18n) pour une nouvelle
- * ligne MC qu’une fois **Fabric**, **Iris** et **Sodium** publiés pour cette version sur Modrinth — voir
- * JSDoc `releaseLineAtLeast18` dans `VanillaMinecraftView.tsx`.
+ * **Alignement produit :** n’enrichir une ligne MC (assets / i18n) qu’une fois **Fabric**, **Iris** et
+ * **Sodium** publiés pour cette version sur Modrinth.
  *
  * Lignes 1.8–1.15 (stack OptiFine) : **Forge** est installé via `minecraft-java-core` dans `index.ts`, pas ce module.
  */

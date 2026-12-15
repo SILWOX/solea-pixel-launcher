@@ -1,4 +1,4 @@
-/** AETHER UI — V1 | Solea Pixel Launcher (proprietary interface layer). */
+/** PORTAL UI | Solea Pixel Launcher. */
 import type { LauncherSettingsUI, ModpackGameProfileUI } from './launcherTypes'
 import type { TFunction } from './i18n/I18nContext'
 
@@ -91,10 +91,10 @@ const LAUNCHER_FIELD_LABEL_KEY: Partial<Record<keyof LauncherSettingsUI, string>
   uiFontScale: 'settings.fontScale',
   uiReduceMotion: 'settings.reduceMotion',
   uiCompact: 'settings.uiCompact',
-  uiHomeCardVariant: 'settings.uiLauncherExperience',
+  uiHomeCardVariant: 'settings.unsaved.label.homeCard',
   uiChromeGlass: 'settings.chromeGlass',
   uiLiquidGlass: 'settings.liquidGlass',
-  uiSettingsShell: 'settings.uiLauncherExperience',
+  uiSettingsShell: 'settings.unsaved.label.settingsShell',
   uiSounds: 'settings.uiSounds',
   uiSoundVolume: 'settings.uiSoundVolume',
   uiSoundInstall: 'settings.uiSoundInstall',

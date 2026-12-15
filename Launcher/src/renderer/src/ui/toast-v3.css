@@ -1,32 +1,37 @@
-/* AETHER UI v3 — pile de notifications (max 4, repli / dépli au survol) */
+/* PORTAL UI — pile de notifications (max 5, coin bas-droit) */
 
 .toast-stack {
-  --toast-slot-h: 4.35rem;
-  --toast-stack-peek: 11px;
-  bottom: max(1rem, env(safe-area-inset-bottom, 0px));
-  right: max(1rem, env(safe-area-inset-right, 0px));
-  width: min(380px, calc(100vw - 1.75rem));
+  --toast-slot-h: 4.5rem;
+  --toast-stack-peek: 12px;
+  top: auto !important;
+  bottom: max(1.25rem, env(safe-area-inset-bottom, 0px)) !important;
+  right: max(1.1rem, env(safe-area-inset-right, 0px));
+  left: auto;
+  width: min(360px, calc(100vw - 1.75rem));
   pointer-events: none;
 }
 
 .toast-stack--has-items {
   pointer-events: auto;
+  /* Zone de hit continue : monter d’un toast à l’autre ne quitte pas la pile */
+  padding: 0.55rem;
+  margin: -0.55rem;
 }
 
 .toast-stack--stacked:not(.toast-stack--expanded) {
   display: block;
   min-height: var(--toast-slot-h);
   height: calc(
-    var(--toast-slot-h) + (min(var(--toast-stack-count, 1), 4) - 1) * var(--toast-stack-peek)
+    var(--toast-slot-h) + (min(var(--toast-stack-count, 1), 5) - 1) * var(--toast-stack-peek)
   );
 }
 
 .toast-stack--stacked.toast-stack--expanded,
 .toast-stack:not(.toast-stack--stacked) {
   display: flex;
-  flex-direction: column;
+  flex-direction: column-reverse;
   align-items: stretch;
-  gap: 0.55rem;
+  gap: 0.5rem;
   height: auto;
   min-height: 0;
 }
@@ -42,18 +47,19 @@
 
 .toast-stack--stacked:not(.toast-stack--expanded) .toast-stack-slot {
   position: absolute;
-  right: 0;
-  bottom: 0;
-  transform: translateY(calc(var(--toast-from-top, 0) * -1 * var(--toast-stack-peek)))
-    scale(calc(1 - var(--toast-from-top, 0) * 0.04));
+  right: 0.55rem;
+  left: 0.55rem;
+  width: auto;
+  top: auto;
+  bottom: 0.55rem;
+  transform: translateY(calc(var(--toast-from-top, 0) * var(--toast-stack-peek) * -1))
+    scale(calc(1 - var(--toast-from-top, 0) * 0.035));
   transform-origin: bottom right;
   z-index: calc(20 + var(--toast-stack-index, 0));
-  opacity: calc(1 - var(--toast-from-top, 0) * 0.14);
-  filter: brightness(calc(1 - var(--toast-from-top, 0) * 0.06));
-}
-
-.toast-stack--stacked:not(.toast-stack--expanded) .toast-stack-slot:not(.toast-stack-slot--front) {
-  pointer-events: none;
+  opacity: calc(1 - var(--toast-from-top, 0) * 0.12);
+  filter: brightness(calc(1 - var(--toast-from-top, 0) * 0.05));
+  /* Les peeks capturent le curseur → pas de mouseleave / repli en montant */
+  pointer-events: auto;
 }
 
 .toast-stack--stacked.toast-stack--expanded .toast-stack-slot {
@@ -66,31 +72,32 @@
 
 .toast-stack-count {
   position: absolute;
-  top: -0.35rem;
-  right: -0.2rem;
+  top: auto;
+  bottom: calc(100% - 0.3rem);
+  right: -0.15rem;
   z-index: 80;
-  min-width: 1.35rem;
-  height: 1.35rem;
-  padding: 0 0.35rem;
+  min-width: 1.3rem;
+  height: 1.3rem;
+  padding: 0 0.32rem;
   border-radius: 999px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-detail);
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   font-weight: 800;
   line-height: 1;
-  color: #1a1008;
+  color: #14110a;
   background: linear-gradient(
     155deg,
     var(--accent-bee-bright, #ffe082) 0%,
     var(--accent-bee, #ffd54a) 55%,
     var(--accent-bee-deep, #ffb300) 100%
   );
-  border: 1px solid rgba(255, 255, 255, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.4);
   box-shadow:
-    0 4px 14px color-mix(in srgb, var(--accent-bee, #ffd54a) 45%, transparent),
-    0 0 0 2px rgba(0, 0, 0, 0.35);
+    0 4px 12px color-mix(in srgb, var(--accent-bee, #ffd54a) 40%, transparent),
+    0 0 0 2px rgba(0, 0, 0, 0.32);
   pointer-events: none;
 }
 
@@ -100,33 +107,34 @@
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-/* Pastilles — verre sombre + accent or (v3) */
+/* —— Carte toast PORTAL (propre, verre sombre) —— */
 html[data-ui-v3='1'] .toast-item {
-  border-radius: var(--v3-radius-md, 14px);
-  border: 1px solid var(--v3-border-soft, rgba(255, 255, 255, 0.12));
-  background: linear-gradient(
-    158deg,
-    rgba(12, 10, 8, 0.94) 0%,
-    rgba(6, 5, 8, 0.88) 100%
-  );
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background:
+    linear-gradient(165deg, rgba(255, 255, 255, 0.07) 0%, transparent 42%),
+    color-mix(in srgb, #0a0d14 82%, transparent);
   box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.04) inset,
-    0 16px 40px rgba(0, 0, 0, 0.48),
-    0 4px 12px rgba(0, 0, 0, 0.28);
-  backdrop-filter: blur(16px) saturate(1.15);
-  -webkit-backdrop-filter: blur(16px) saturate(1.15);
+    0 0 0 1px rgba(0, 0, 0, 0.35) inset,
+    0 14px 36px rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  overflow: hidden;
 }
 
 html[data-ui-v3='1'] .toast-stack--stacked:not(.toast-stack--expanded) .toast-stack-slot--front .toast-item {
+  border-color: color-mix(in srgb, var(--accent, var(--accent-bee, #ffd54a)) 28%, rgba(255, 255, 255, 0.14));
   box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--accent-bee, #ffd54a) 22%, transparent) inset,
-    0 20px 48px rgba(0, 0, 0, 0.5),
-    0 0 28px color-mix(in srgb, var(--accent-bee, #ffd54a) 18%, transparent);
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+    0 16px 40px rgba(0, 0, 0, 0.48);
 }
 
 html[data-ui-v3='1'] .toast-item-accent {
-  width: 5px;
-  border-radius: var(--v3-radius-md, 14px) 0 0 var(--v3-radius-md, 14px);
+  width: 3px;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  border-radius: 999px;
 }
 
 html[data-ui-v3='1'] .toast-item-info .toast-item-accent,
@@ -134,40 +142,96 @@ html[data-ui-v3='1'] .toast-item-success .toast-item-accent {
   background: linear-gradient(
     180deg,
     var(--accent-bee-bright, #ffe082) 0%,
-    var(--accent-bee, #ffd54a) 45%,
+    var(--accent-bee, #ffd54a) 50%,
     var(--accent-bee-deep, #ffb300) 100%
   );
-  box-shadow: 2px 0 16px color-mix(in srgb, var(--accent-bee, #ffd54a) 35%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent-bee, #ffd54a) 35%, transparent);
 }
 
 html[data-ui-v3='1'] .toast-item-error .toast-item-accent {
-  background: linear-gradient(180deg, #fb7185 0%, #b91c1c 100%);
-  box-shadow: 2px 0 12px rgba(248, 113, 113, 0.28);
+  background: linear-gradient(180deg, #fda4af 0%, #e11d48 100%);
+  box-shadow: 0 0 12px rgba(244, 63, 94, 0.35);
+}
+
+html[data-ui-v3='1'] .toast-item-surface {
+  gap: 0.7rem;
+  padding: 0.72rem 0.7rem 0.72rem 0.85rem;
+  background: transparent;
+  align-items: center;
+}
+
+html[data-ui-v3='1'] .toast-item-icon-wrap {
+  width: 2.05rem;
+  height: 2.05rem;
+  border-radius: 999px;
+  margin-top: 0;
 }
 
 html[data-ui-v3='1'] .toast-item-icon-wrap--info {
-  background: color-mix(in srgb, var(--accent-bee, #ffd54a) 18%, rgba(0, 0, 0, 0.35));
+  background: color-mix(in srgb, var(--accent-bee, #ffd54a) 14%, rgba(0, 0, 0, 0.28));
   color: var(--accent-bee-bright, #ffe082);
-  border: 1px solid color-mix(in srgb, var(--accent-bee, #ffd54a) 38%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent-bee, #ffd54a) 32%, transparent);
 }
 
 html[data-ui-v3='1'] .toast-item-icon-wrap--success {
-  background: color-mix(in srgb, #4ade80 22%, rgba(0, 0, 0, 0.4));
+  background: color-mix(in srgb, #4ade80 16%, rgba(0, 0, 0, 0.3));
   color: #bbf7d0;
-  border: 1px solid color-mix(in srgb, #4ade80 35%, var(--accent-bee, #ffd54a) 15%);
+  border: 1px solid color-mix(in srgb, #4ade80 32%, transparent);
 }
 
-html[data-ui-v3='1'] .toast-item-success {
-  background: linear-gradient(
-    158deg,
-    color-mix(in srgb, #0f2418 55%, rgba(12, 10, 8, 0.94)) 0%,
-    rgba(6, 5, 8, 0.9) 100%
-  );
-  border-color: color-mix(in srgb, #4ade80 28%, var(--v3-border-soft));
+html[data-ui-v3='1'] .toast-item-icon-wrap--error {
+  background: color-mix(in srgb, #fb7185 14%, rgba(0, 0, 0, 0.3));
+  color: #fecdd3;
+  border: 1px solid color-mix(in srgb, #fb7185 30%, transparent);
+}
+
+html[data-ui-v3='1'] .toast-item-glyph-svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+html[data-ui-v3='1'] .toast-item-main {
+  gap: 0.22rem;
+}
+
+html[data-ui-v3='1'] .toast-item-header {
+  min-height: 1.15rem;
+}
+
+html[data-ui-v3='1'] .toast-item-kind {
+  font-size: 0.62rem;
+  font-weight: 750;
+  letter-spacing: 0.14em;
+  color: color-mix(in srgb, var(--accent, var(--accent-bee, #ffd54a)) 72%, #fff);
 }
 
 html[data-ui-v3='1'] .toast-item-success .toast-item-kind {
-  color: color-mix(in srgb, #86efac 75%, var(--accent-bee-bright, #ffe082));
+  color: color-mix(in srgb, #86efac 80%, #fff);
+}
+
+html[data-ui-v3='1'] .toast-item-error .toast-item-kind {
+  color: color-mix(in srgb, #fda4af 85%, #fff);
+}
+
+html[data-ui-v3='1'] .toast-item-text {
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.94);
+}
+
+html[data-ui-v3='1'] .toast-item-success {
+  background:
+    linear-gradient(165deg, color-mix(in srgb, #14532d 22%, transparent) 0%, transparent 50%),
+    color-mix(in srgb, #0a0d14 82%, transparent);
+  border-color: color-mix(in srgb, #4ade80 22%, rgba(255, 255, 255, 0.1));
+}
+
+html[data-ui-v3='1'] .toast-item-error {
+  background:
+    linear-gradient(165deg, color-mix(in srgb, #7f1d1d 24%, transparent) 0%, transparent 50%),
+    color-mix(in srgb, #0a0d14 82%, transparent);
+  border-color: color-mix(in srgb, #fb7185 24%, rgba(255, 255, 255, 0.1));
 }
 
 html[data-ui-v3='1'] .toast-item-info .toast-item-action {
@@ -177,18 +241,23 @@ html[data-ui-v3='1'] .toast-item-info .toast-item-action {
     var(--accent-bee-deep, #ffb300) 100%
   );
   color: #1a1008;
-  border-color: color-mix(in srgb, var(--accent-bee, #ffd54a) 50%, rgba(255, 255, 255, 0.3));
+  border-color: color-mix(in srgb, var(--accent-bee, #ffd54a) 45%, rgba(255, 255, 255, 0.25));
+  border-radius: 10px;
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--accent-bee, #ffd54a) 28%, transparent);
 }
 
 html[data-ui-v3='1'] .toast-item-dismiss {
+  width: 1.55rem;
+  height: 1.55rem;
   border-radius: 8px;
   border: 1px solid transparent;
+  color: rgba(255, 255, 255, 0.45);
 }
 
 html[data-ui-v3='1'] .toast-item-dismiss:hover {
-  background: color-mix(in srgb, var(--accent-bee, #ffd54a) 14%, rgba(255, 255, 255, 0.06));
-  border-color: color-mix(in srgb, var(--accent-bee, #ffd54a) 25%, transparent);
-  color: var(--accent-bee-bright, #ffe082);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.92);
 }
 
 /* Évite le conflit avec v3-rise-in global (pile + transform) */

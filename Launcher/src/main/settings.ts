@@ -21,7 +21,7 @@ export interface ModpackGameProfile {
 }
 
 export type UiLanguage = 'en' | 'fr'
-/** Thème visuel complet (clair / sombre / système + palettes AETHER UI et thèmes étendus). */
+/** Thème visuel complet (clair / sombre / système + palettes PORTAL UI et thèmes étendus). */
 export type UiTheme =
   | 'light'
   | 'dark'
@@ -50,7 +50,7 @@ export type SkinViewerAnimation =
   | 'hit'
 export type UpdateChannel = 'stable' | 'beta'
 export type UiHomeCardVariant = 'studio' | 'classic' | 'beta'
-export type UiSettingsShellVariant = 'aether2' | 'legacy'
+export type UiSettingsShellVariant = 'portal' | 'legacy'
 
 export interface LauncherSettings {
   memoryMin: string
@@ -120,7 +120,7 @@ export interface LauncherSettings {
   uiLiquidGlass: boolean
   /** Barre latérale + carte accueil : v2.0 (studio) ou v1.0 legacy (classic). */
   uiHomeCardVariant: UiHomeCardVariant
-  /** Onglet Paramètres : AETHER 2.0 ou Legacy. */
+  /** Onglet Paramètres : PORTAL UI ou Legacy. */
   uiSettingsShell: UiSettingsShellVariant
 }
 
@@ -163,7 +163,7 @@ export const DEFAULT_SETTINGS: LauncherSettings = {
   networkSlowDownloads: false,
   uiChromeGlass: false,
   uiLiquidGlass: false,
-  uiSettingsShell: 'aether2',
+  uiSettingsShell: 'portal',
   openGameLogOnInstanceLaunch: false,
   vanillaGameProfile: {
     memoryMin: '2G',
@@ -498,7 +498,9 @@ export function saveSettings(s: LauncherSettings): { ok: true } | { ok: false; e
   if (next.uiHomeCardVariant !== 'studio' && next.uiHomeCardVariant !== 'classic') {
     next.uiHomeCardVariant = DEFAULT_SETTINGS.uiHomeCardVariant
   }
-  if (next.uiSettingsShell !== 'aether2' && next.uiSettingsShell !== 'legacy') {
+  // Migration AETHER → PORTAL UI
+  if ((next.uiSettingsShell as string) === 'aether2') next.uiSettingsShell = 'portal'
+  if (next.uiSettingsShell !== 'portal' && next.uiSettingsShell !== 'legacy') {
     next.uiSettingsShell = DEFAULT_SETTINGS.uiSettingsShell
   }
   if (typeof next.uiSounds !== 'boolean') next.uiSounds = DEFAULT_SETTINGS.uiSounds
