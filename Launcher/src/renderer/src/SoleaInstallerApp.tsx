@@ -39,6 +39,7 @@ function readFlow(): Flow {
 export function SoleaInstallerApp() {
   const { t, setLocale } = useI18n()
   const flow = useMemo(() => readFlow(), [])
+  const real = useMemo(() => new URLSearchParams(window.location.search).get('real') === '1', [])
   const steps = flow === 'update' ? UPDATE_STEPS : INSTALL_STEPS
   const k = (key: string) => (flow === 'update' ? `installer.update.${key}` : `installer.${key}`)
 
@@ -47,6 +48,10 @@ export function SoleaInstallerApp() {
   const [line, setLine] = useState('')
   const [desktop, setDesktop] = useState(true)
   const [startMenu, setStartMenu] = useState(true)
+  const [version, setVersion] = useState('')
+  const [previousVersion, setPreviousVersion] = useState('')
+  const [requiredLabel, setRequiredLabel] = useState('')
+  const [error, setError] = useState('')
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const stepIndex = Math.max(0, steps.indexOf(step))
 
@@ -65,6 +70,15 @@ export function SoleaInstallerApp() {
       .getSettings()
       .then((s) => setLocale(s.uiLanguage))
       .catch(() => {})
+    void window.solea.installerState().then((state) => {
+        setVersion(state.version)
+        if (!real) return
+        setPreviousVersion(state.previousVersion)
+        setRequiredLabel(state.requiredLabel)
+        setDesktop(state.desktop)
+        setStartMenu(state.startMenu)
+        if (state.resume) void startRealInstall(state.desktop, state.startMenu)
+      }).catch(() => {})
     return () => {
       document.documentElement.removeAttribute('data-solea-installer')
       document.documentElement.removeAttribute('data-installer-flow')
@@ -84,7 +98,35 @@ export function SoleaInstallerApp() {
     []
   )
 
+  const startRealInstall = async (desk = desktop, menu = startMenu) => {
+    setError('')
+    setStep('progress')
+    setPct(0)
+    setLine('')
+    const off = window.solea.onInstallerProgress((p) => {
+      setPct(p.pct)
+      setLine(p.detail)
+    })
+    try {
+      const result = await window.solea.installerStart({ desktop: desk, startMenu: menu })
+      if (!result.ok) {
+        if (!result.elevating) setError(result.error)
+        return
+      }
+      setPct(100)
+      setStep('done')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      off()
+    }
+  }
+
   const startFakeInstall = () => {
+    if (real) {
+      void startRealInstall()
+      return
+    }
     const files = flow === 'update' ? FAKE_UPDATE_FILES : FAKE_FILES
     setStep('progress')
     setPct(0)
@@ -115,7 +157,7 @@ export function SoleaInstallerApp() {
         <div className="sp-setup__drag" role="presentation">
           <img className="sp-setup__tb-ico" src={logoUrl} alt="" draggable={false} />
           <span className="sp-setup__tb-title">{t(k('windowTitle'))}</span>
-          <span className="sp-setup__tb-badge">{t('installer.fakeBadge')}</span>
+          {real ? null : <span className="sp-setup__tb-badge">{t('installer.fakeBadge')}</span>}
           {flow === 'update' ? (
             <span className="sp-setup__tb-badge sp-setup__tb-badge--update">
               {t('installer.update.flowBadge')}
@@ -178,11 +220,11 @@ export function SoleaInstallerApp() {
             <p className="sp-setup__brand-sub">{t(k('brandSub'))}</p>
             {flow === 'update' ? (
               <div className="sp-setup__ver-chip">
-                <span>26.6.0</span>
+                <span>{previousVersion || '—'}</span>
                 <span className="sp-setup__ver-arrow" aria-hidden>
                   →
                 </span>
-                <span className="sp-setup__ver-new">26.6.1</span>
+                <span className="sp-setup__ver-new">{version}</span>
               </div>
             ) : null}
           </div>
@@ -239,7 +281,7 @@ export function SoleaInstallerApp() {
                     <span>{t(k('bullet3'))}</span>
                   </li>
                 </ul>
-                <p className="sp-setup__hint">{t('installer.fakeHint')}</p>
+                {real ? null : <p className="sp-setup__hint">{t('installer.fakeHint')}</p>}
               </>
             ) : null}
 
@@ -247,7 +289,7 @@ export function SoleaInstallerApp() {
               <>
                 <p className="sp-setup__eyebrow">{t('installer.optionsEyebrow')}</p>
                 <h1 className="sp-setup__h1">{t('installer.optionsTitle')}</h1>
-                <p className="sp-setup__lead">{t('installer.optionsLead')}</p>
+                <p className="sp-setup__lead">{real ? t('installer.optionsLeadReal') : t('installer.optionsLead')}</p>
                 <div className="sp-setup__path">
                   <span className="sp-setup__path-label">{t('installer.pathLabel')}</span>
                   <span className="sp-setup__path-value">{t('installer.pathValue')}</span>
@@ -283,7 +325,7 @@ export function SoleaInstallerApp() {
                   </label>
                 </div>
                 <div className="sp-setup__space">
-                  <span>{t('installer.spaceRequired')}</span>
+                  <span>{real && requiredLabel ? t('installer.spaceRequiredReal', { size: requiredLabel }) : t('installer.spaceRequired')}</span>
                   <span className="sp-setup__space-sep" aria-hidden />
                   <span>{t('installer.spaceFree')}</span>
                 </div>
@@ -294,7 +336,8 @@ export function SoleaInstallerApp() {
               <>
                 <p className="sp-setup__eyebrow">{t(k('progressEyebrow'))}</p>
                 <h1 className="sp-setup__h1">{t(k('progressTitle'))}</h1>
-                <p className="sp-setup__lead">{t(k('progressLead'))}</p>
+                <p className="sp-setup__lead">{real ? t(flow === 'update' ? 'installer.update.progressLeadReal' : 'installer.progressLeadReal') : t(k('progressLead'))}</p>
+                {error ? <p className="sp-setup__hint">{error}</p> : null}
                 <div className="sp-setup__ring-wrap">
                   <svg className="sp-setup__ring" viewBox="0 0 120 120" aria-hidden>
                     <circle className="sp-setup__ring-bg" cx="60" cy="60" r="52" />
@@ -347,15 +390,19 @@ export function SoleaInstallerApp() {
                 </div>
                 <p className="sp-setup__eyebrow">{t(k('doneEyebrow'))}</p>
                 <h1 className="sp-setup__h1">{t(k('doneTitle'))}</h1>
-                <p className="sp-setup__lead">{t(k('doneLead'))}</p>
-                <p className="sp-setup__hint">{t('installer.fakeHint')}</p>
+                <p className="sp-setup__lead">
+                  {real
+                    ? t(flow === 'update' ? 'installer.update.doneLeadReal' : 'installer.doneLeadReal', { version })
+                    : t(k('doneLead'))}
+                </p>
+                {real ? null : <p className="sp-setup__hint">{t('installer.fakeHint')}</p>}
               </div>
             ) : null}
           </div>
 
           <footer className="sp-setup__foot">
             <span className="sp-setup__ver">
-              {flow === 'update' ? '26.6.0 → 26.6.1' : 'Solea Pixel 26.6.1'}
+              {flow === 'update' ? `${previousVersion || '—'} → ${version}` : `Solea Pixel ${version}`}
             </span>
             <div className="sp-setup__actions">
               {step === 'welcome' ? (
@@ -394,8 +441,15 @@ export function SoleaInstallerApp() {
                 </>
               ) : null}
               {step === 'done' ? (
-                <button type="button" className="sp-setup__btn sp-setup__btn--primary" onClick={close}>
-                  {flow === 'update' ? t('installer.update.finish') : t('installer.finish')}
+                <button
+                  type="button"
+                  className="sp-setup__btn sp-setup__btn--primary"
+                  onClick={() => {
+                    if (real) void window.solea.installerLaunch().finally(() => close())
+                    else close()
+                  }}
+                >
+                  {real ? t('installer.update.finish') : flow === 'update' ? t('installer.update.finish') : t('installer.finish')}
                 </button>
               ) : null}
             </div>

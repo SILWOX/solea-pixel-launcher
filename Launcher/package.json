@@ -1,6 +1,6 @@
 {
   "name": "solea-pixel-launcher",
-  "version": "26.6.1",
+  "version": "26.6.2",
   "description": "Launcher Solea Pixel — modpack Modrinth, NeoForge 1.21.1",
   "main": "out/main/index.js",
   "type": "module",
@@ -21,7 +21,7 @@
     "installer:assets": "node scripts/generate-installer-assets.mjs",
     "predist": "node scripts/generate-installer-assets.mjs",
     "dist": "npm run predist && npm run build && electron-builder",
-    "dist:win": "npm run predist && npm run build && electron-builder --win",
+    "dist:win": "npm run predist && npm run build && node scripts/dist-win.mjs",
     "dist:mac": "npm run predist && npm run build && electron-builder --mac",
     "dist:publish": "npm run predist && npm run build && electron-builder --publish always",
     "dist:dir": "npm run predist && npm run build && electron-builder --dir",

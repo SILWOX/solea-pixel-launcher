@@ -252,6 +252,27 @@ export type SoleaApi = {
   openDebugWindow: () => Promise<{ ok: true }>
   /** Ouvre l’uninstallateur Solea. En test mode → factice (aucune suppression). */
   openLauncherUninstaller: (opts?: { fake?: boolean }) => Promise<{ ok: true }>
+  installerState: () => Promise<{
+    version: string
+    previousVersion: string
+    installDir: string
+    flow: 'install' | 'update'
+    requiredBytes: number
+    requiredLabel: string
+    resume: boolean
+    desktop: boolean
+    startMenu: boolean
+  }>
+  installerStart: (opts: {
+    desktop: boolean
+    startMenu: boolean
+  }) => Promise<{ ok: true } | { ok: false; error: string; elevating?: boolean }>
+  installerLaunch: () => Promise<{ ok: true }>
+  uninstallerState: () => Promise<{ resume: boolean; keepData: boolean; version: string }>
+  uninstallerStart: (opts: {
+    keepData: boolean
+  }) => Promise<{ ok: true } | { ok: false; error: string; elevating?: boolean }>
+  onInstallerProgress: (cb: (payload: { pct: number; detail: string }) => void) => () => void
   getDebugSnapshot: () => Promise<import('./debugTypes').DebugSnapshotUi>
   reloadMainLauncher: () => Promise<{ ok: true } | { ok: false; error: string }>
   debugOpenKnownFolder: (

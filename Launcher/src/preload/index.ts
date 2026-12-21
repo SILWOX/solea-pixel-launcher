@@ -312,6 +312,38 @@ const api = {
   /** Ouvre l’uninstallateur custom. En test mode → toujours factice (aucun fichier supprimé). */
   openLauncherUninstaller: (opts?: { fake?: boolean }) =>
     ipcRenderer.invoke('uninstaller:open', opts) as Promise<{ ok: true }>,
+  installerState: () =>
+    ipcRenderer.invoke('installer:state') as Promise<{
+      version: string
+      previousVersion: string
+      installDir: string
+      flow: 'install' | 'update'
+      requiredBytes: number
+      requiredLabel: string
+      resume: boolean
+      desktop: boolean
+      startMenu: boolean
+    }>,
+  installerStart: (opts: { desktop: boolean; startMenu: boolean }) =>
+    ipcRenderer.invoke('installer:start', opts) as Promise<
+      { ok: true } | { ok: false; error: string; elevating?: boolean }
+    >,
+  installerLaunch: () => ipcRenderer.invoke('installer:launch') as Promise<{ ok: true }>,
+  uninstallerState: () =>
+    ipcRenderer.invoke('uninstaller:state') as Promise<{
+      resume: boolean
+      keepData: boolean
+      version: string
+    }>,
+  uninstallerStart: (opts: { keepData: boolean }) =>
+    ipcRenderer.invoke('uninstaller:start', opts) as Promise<
+      { ok: true } | { ok: false; error: string; elevating?: boolean }
+    >,
+  onInstallerProgress: (cb: (payload: { pct: number; detail: string }) => void) => {
+    const listener = (_e: Electron.IpcRendererEvent, payload: { pct: number; detail: string }) => cb(payload)
+    ipcRenderer.on('installer:progress', listener)
+    return () => ipcRenderer.removeListener('installer:progress', listener)
+  },
   getDebugSnapshot: () => ipcRenderer.invoke('debug:get-snapshot'),
   reloadMainLauncher: () =>
     ipcRenderer.invoke('debug:reload-main') as Promise<{ ok: true } | { ok: false; error: string }>,

@@ -13,6 +13,17 @@ export type LauncherChangelogEntry = {
 
 export const LAUNCHER_CHANGELOG: LauncherChangelogEntry[] = [
   {
+    version: '26.6.2',
+    date: '2026-12-21',
+    fixed: [
+      '**Installer:** the downloaded setup now opens the Solea Pixel installer, not the old Windows wizard.',
+      '**Uninstaller:** uninstall is real. The fake badge and “nothing is deleted” mode are gone from the installed launcher.'
+    ],
+    changed: [
+      '**Release branding:** footer and Home badge show **26.6.2 | Release** (package **26.6.2**).'
+    ]
+  },
+  {
     version: '26.6.1',
     date: '2026-12-21',
     fixed: [

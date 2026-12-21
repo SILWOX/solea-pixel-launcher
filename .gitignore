@@ -6,6 +6,11 @@ build/
 release/
 Launcher/release-26.6.1/
 Launcher/release-26.6.1-final/
+Launcher/release-setup/
+Launcher/release-26.6.2/
+Launcher/release-setup-26.6.2/
+Launcher/release-26.6.2b/
+Launcher/release-setup-26.6.2b/
 *.log
 .DS_Store
 test/electron-user-data/

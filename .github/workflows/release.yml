@@ -53,7 +53,7 @@ jobs:
       - name: Build and publish (Windows)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npm run predist && npm run build && npx electron-builder --win --publish always
+        run: npm run dist:win
 
       # electron-updater lit GitHub « Latest ». Une republish mac sur un vieux tag peut voler Latest
       # sans latest.yml → 404. On force le tag Windows courant comme Latest.

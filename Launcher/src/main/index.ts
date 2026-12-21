@@ -38,7 +38,8 @@ if (process.env.SOLEA_TEST_MODE === '1') {
 }
 
 /** Une seule instance du launcher : les lancements suivants réveillent la fenêtre et affichent un message. */
-const soleaSingleInstanceLockOk = app.requestSingleInstanceLock()
+const soleaSetupProcess = isSoleaSetupProcess()
+const soleaSingleInstanceLockOk = soleaSetupProcess ? true : app.requestSingleInstanceLock()
 if (!soleaSingleInstanceLockOk) {
   app.quit()
   process.exit(0)
@@ -189,6 +190,18 @@ function invalidateModpackAllActionCache(): void {
 }
 import { getDebugSnapshot } from './debugSnapshot.js'
 import { setupAutoUpdater, checkForUpdatesManual, quitAndInstall, downloadUpdate } from './updater.js'
+import {
+  isSoleaSetupProcess,
+  launchInstalledSolea,
+  readSetupState,
+  runSilentSetup,
+  runSoleaInstall,
+  runSoleaUninstall,
+  sendSetupProgress,
+  setupFlowFromArgs,
+  uninstallerKeepDataFromArgs,
+  uninstallerResumeRequested
+} from './soleaSetup.js'
 import {
   initDiscordRpcIfNeeded,
   reconnectDiscordRpcIfNeeded,
@@ -1132,6 +1145,16 @@ if (!soleaProcessCrashHooksRegistered) {
 }
 
 app.whenReady().then(() => {
+  if (soleaSetupProcess) {
+    app.setAppUserModelId('fr.solea.pixel.launcher.setup')
+    if (process.argv.includes('/S')) {
+      void runSilentSetup().then((code) => app.exit(code))
+      return
+    }
+    if (process.argv.includes('--solea-uninstall')) openFakeUninstallerWindow({ fake: false })
+    else openFakeInstallerWindow(setupFlowFromArgs(), true)
+    return
+  }
   logMain('info', 'Application ready', { version: readAppVersion() })
   try {
     migrateExternalSoleapixelInstanceFolderToInstances(loadSettings())
@@ -1903,7 +1926,7 @@ function openDebugToolsWindow(): { ok: true } {
 }
 
 /** Standalone custom setup UI — fake install / update only (no disk writes). */
-function openFakeInstallerWindow(flow: 'install' | 'update' = 'install'): { ok: true } {
+function openFakeInstallerWindow(flow: 'install' | 'update' = 'install', real = false): { ok: true } {
   if (fakeInstallerWindow && !fakeInstallerWindow.isDestroyed()) {
     fakeInstallerWindow.focus()
     return { ok: true }
@@ -1954,9 +1977,10 @@ function openFakeInstallerWindow(flow: 'install' | 'update' = 'install'): { ok: 
       app.quit()
     }
   })
-  const query = isUpdate
+  const query: Record<string, string> = isUpdate
     ? { solea: 'installer', flow: 'update' }
     : { solea: 'installer' }
+  if (real) query.real = '1'
   if (process.env.ELECTRON_RENDERER_URL) {
     const base = process.env.ELECTRON_RENDERER_URL.replace(/\/$/, '')
     const qs = new URLSearchParams(query).toString()
@@ -2017,8 +2041,7 @@ function openFakeUninstallerWindow(opts?: { fake?: boolean }): { ok: true } {
   fakeUninstallerWindow.on('closed', () => {
     fakeUninstallerWindow = null
   })
-  const query: Record<string, string> = { solea: 'uninstaller' }
-  if (fake) query.fake = '1'
+  const query: Record<string, string> = { solea: 'uninstaller', fake: fake ? '1' : '0' }
   if (process.env.ELECTRON_RENDERER_URL) {
     const base = process.env.ELECTRON_RENDERER_URL.replace(/\/$/, '')
     const qs = new URLSearchParams(query).toString()
@@ -2029,9 +2052,45 @@ function openFakeUninstallerWindow(opts?: { fake?: boolean }): { ok: true } {
   return { ok: true }
 }
 
-ipcMain.handle('uninstaller:open', () => {
-  // Always open custom UI as fake for now (no disk deletes). Test mode uses the same safe path.
-  return openFakeUninstallerWindow({ fake: true })
+ipcMain.handle('uninstaller:open', (_e, opts?: { fake?: boolean }) => {
+  const testMode = process.env.SOLEA_TEST_MODE === '1'
+  const fake = testMode || opts?.fake === true
+  return openFakeUninstallerWindow({ fake })
+})
+
+ipcMain.handle('installer:state', () => readSetupState())
+
+ipcMain.handle('installer:start', async (e, opts: unknown) => {
+  const body = opts && typeof opts === 'object' ? (opts as { desktop?: boolean; startMenu?: boolean }) : {}
+  const win = BrowserWindow.fromWebContents(e.sender)
+  return runSoleaInstall(
+    { desktop: body.desktop !== false, startMenu: body.startMenu !== false },
+    (progress) => sendSetupProgress(win, progress)
+  )
+})
+
+ipcMain.handle('installer:launch', () => {
+  launchInstalledSolea()
+  return { ok: true as const }
+})
+
+ipcMain.handle('uninstaller:state', () => ({
+  resume: uninstallerResumeRequested(),
+  keepData: uninstallerKeepDataFromArgs(),
+  version: readAppVersion()
+}))
+
+ipcMain.handle('uninstaller:start', async (e, opts: unknown) => {
+  if (process.env.SOLEA_TEST_MODE === '1') {
+    return { ok: false as const, error: 'Test mode keeps uninstall fake.' }
+  }
+  const keepData = !(opts && typeof opts === 'object' && (opts as { keepData?: boolean }).keepData === false)
+  const win = BrowserWindow.fromWebContents(e.sender)
+  const result = await runSoleaUninstall(keepData, (progress) => sendSetupProgress(win, progress))
+  if (result.ok) {
+    setTimeout(() => app.quit(), 1200)
+  }
+  return result
 })
 
 ipcMain.handle('debug:get-snapshot', async () =>

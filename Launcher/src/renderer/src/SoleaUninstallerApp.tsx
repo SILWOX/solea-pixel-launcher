@@ -30,6 +30,8 @@ export function SoleaUninstallerApp() {
   const [pct, setPct] = useState(0)
   const [line, setLine] = useState('')
   const [keepData, setKeepData] = useState(true)
+  const [version, setVersion] = useState('')
+  const [error, setError] = useState('')
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const stepIndex = STEPS.indexOf(step)
 
@@ -47,6 +49,13 @@ export function SoleaUninstallerApp() {
       .getSettings()
       .then((s) => setLocale(s.uiLanguage))
       .catch(() => {})
+    void window.solea.uninstallerState().then((state) => {
+      setVersion(state.version)
+      if (!fake) {
+        setKeepData(state.keepData)
+        if (state.resume) void startRealUninstall(state.keepData)
+      }
+    }).catch(() => {})
     return () => {
       document.documentElement.removeAttribute('data-solea-uninstaller')
       clearTimer()
@@ -65,7 +74,35 @@ export function SoleaUninstallerApp() {
     []
   )
 
+  const startRealUninstall = async (keep = keepData) => {
+    setError('')
+    setStep('progress')
+    setPct(0)
+    setLine('')
+    const off = window.solea.onInstallerProgress((p) => {
+      setPct(p.pct)
+      setLine(p.detail)
+    })
+    try {
+      const result = await window.solea.uninstallerStart({ keepData: keep })
+      if (!result.ok) {
+        if (!result.elevating) setError(result.error)
+        return
+      }
+      setPct(100)
+      setStep('done')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      off()
+    }
+  }
+
   const startFakeUninstall = () => {
+    if (!fake) {
+      void startRealUninstall()
+      return
+    }
     setStep('progress')
     setPct(0)
     setLine(FAKE_REMOVE[0]!)
@@ -212,7 +249,7 @@ export function SoleaUninstallerApp() {
               <>
                 <p className="sp-un__eyebrow">{t('uninstaller.optionsEyebrow')}</p>
                 <h1 className="sp-un__h1">{t('uninstaller.optionsTitle')}</h1>
-                <p className="sp-un__lead">{t('uninstaller.optionsLead')}</p>
+                <p className="sp-un__lead">{fake ? t('uninstaller.optionsLead') : t('uninstaller.optionsLeadReal')}</p>
                 <label className={`sp-un__check${keepData ? ' is-on' : ''}`}>
                   <input
                     type="checkbox"
@@ -223,16 +260,19 @@ export function SoleaUninstallerApp() {
                   <span>{t('uninstaller.keepData')}</span>
                 </label>
                 <p className="sp-un__hint">
-                  {keepData ? t('uninstaller.keepDataHint') : t('uninstaller.removeDataHint')}
+                  {keepData
+                    ? t(fake ? 'uninstaller.keepDataHint' : 'uninstaller.keepDataHintReal')
+                    : t(fake ? 'uninstaller.removeDataHint' : 'uninstaller.removeDataHintReal')}
                 </p>
               </>
             ) : null}
 
+            {error ? <p className="sp-un__hint">{error}</p> : null}
             {step === 'progress' ? (
               <>
                 <p className="sp-un__eyebrow">{t('uninstaller.progressEyebrow')}</p>
                 <h1 className="sp-un__h1">{t('uninstaller.progressTitle')}</h1>
-                <p className="sp-un__lead">{t('uninstaller.progressLead')}</p>
+                <p className="sp-un__lead">{fake ? t('uninstaller.progressLead') : t('uninstaller.progressLeadReal')}</p>
                 <div className="sp-un__ring-wrap">
                   <svg className="sp-un__ring" viewBox="0 0 120 120" aria-hidden>
                     <circle className="sp-un__ring-bg" cx="60" cy="60" r="52" />
@@ -281,14 +321,14 @@ export function SoleaUninstallerApp() {
                 </div>
                 <p className="sp-un__eyebrow">{t('uninstaller.doneEyebrow')}</p>
                 <h1 className="sp-un__h1">{t('uninstaller.doneTitle')}</h1>
-                <p className="sp-un__lead">{t('uninstaller.doneLead')}</p>
+                <p className="sp-un__lead">{fake ? t('uninstaller.doneLead') : t('uninstaller.doneLeadReal')}</p>
                 {fake ? <p className="sp-un__hint">{t('uninstaller.fakeHint')}</p> : null}
               </div>
             ) : null}
           </div>
 
           <footer className="sp-un__foot">
-            <span className="sp-un__ver">Solea Pixel 26.6.1</span>
+            <span className="sp-un__ver">Solea Pixel {version}</span>
             <div className="sp-un__actions">
               {step === 'welcome' ? (
                 <>
