@@ -5,6 +5,7 @@ dist/
 build/
 release/
 Launcher/release-26.6.1/
+Launcher/release-26.6.1-final/
 *.log
 .DS_Store
 test/electron-user-data/
