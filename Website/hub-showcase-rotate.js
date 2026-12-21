@@ -8,7 +8,7 @@
 
   const SLIDES = [
     {
-      img: 'assets/hub-launcher-home.jpg',
+      img: 'assets/hub-launcher-home.jpg?v=accueil2',
       altKey: 'hub.slide0.imgAlt',
       h1a: 'hub.slide0.h1a',
       h1b: 'hub.slide0.h1b',
@@ -16,7 +16,7 @@
       poolMode: 'collab',
     },
     {
-      img: 'assets/hub-launcher-portal.jpg',
+      img: 'assets/hub-launcher-portal.jpg?v=accueil2',
       altKey: 'hub.slide1.imgAlt',
       h1a: 'hub.slide1.h1a',
       h1b: 'hub.slide1.h1b',

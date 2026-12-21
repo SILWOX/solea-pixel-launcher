@@ -1,0 +1,116 @@
+/* Canevas de référence 2520×1440, mis à l’échelle pour garder les mêmes proportions. */
+
+html.site-fit {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #050406;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+html.site-fit body {
+  position: relative;
+  left: auto;
+  top: auto;
+  width: var(--fit-w, 2520px) !important;
+  height: var(--fit-h, 1440px) !important;
+  min-height: var(--fit-h, 1440px) !important;
+  margin: 0;
+  overflow: hidden;
+  zoom: var(--fit-scale, 1);
+  transform: none;
+}
+
+html.site-fit body.license-body,
+html.site-fit body.page-error {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+html.site-fit .page {
+  height: var(--fit-h, 1440px);
+  min-height: var(--fit-h, 1440px);
+}
+
+html.site-fit .snap-root {
+  height: calc(var(--fit-h, 1440px) - var(--nav-slot)) !important;
+}
+
+html.site-fit .site-section,
+html.site-fit .site-v2 .site-section--hub {
+  min-height: calc(var(--fit-h, 1440px) - var(--nav-slot)) !important;
+}
+
+html.site-fit .license-layout,
+html.site-fit body.page-error,
+html.site-fit .page-error__shell {
+  min-height: var(--fit-h, 1440px);
+}
+
+html.site-fit body.page-error,
+html.site-fit .page-error__shell {
+  height: var(--fit-h, 1440px);
+}
+
+html.site-fit .nav {
+  left: 0;
+  right: 0;
+  width: 100%;
+}
+
+html.site-fit body.page-error .page-error__top::after {
+  left: 0;
+  right: 0;
+}
+
+html.site-fit .snap-root,
+html.site-fit body.license-body,
+html.site-fit body.page-error {
+  scrollbar-width: none;
+}
+
+html.site-fit .snap-root::-webkit-scrollbar,
+html.site-fit body.license-body::-webkit-scrollbar,
+html.site-fit body.page-error::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+.site-scroll {
+  position: fixed;
+  right: 0;
+  width: 10px;
+  z-index: 90;
+  background: color-mix(in srgb, var(--bg-panel, #121018) 88%, #000);
+  border-radius: 999px 0 0 999px;
+  touch-action: none;
+}
+
+.site-scroll[hidden] {
+  display: none;
+}
+
+.site-scroll__thumb {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: 0;
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent, #e08a3c) 58%, #1c1014),
+    color-mix(in srgb, var(--accent, #e08a3c) 38%, #141018)
+  );
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent, #e08a3c) 22%, transparent);
+  cursor: pointer;
+}
+
+.site-scroll__thumb:hover {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent, #e08a3c) 72%, #241208),
+    color-mix(in srgb, var(--accent, #e08a3c) 52%, #1c1014)
+  );
+}

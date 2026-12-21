@@ -17,6 +17,9 @@ import aeBanner from './assets/modpacks/aeloria/banner.png?url'
 import soWall from './assets/modpacks/solea-optimised/wallpaper.png?url'
 import soIcon from './assets/modpacks/solea-optimised/icon.png?url'
 import soBanner from './assets/modpacks/solea-optimised/banner.png?url'
+import baWall from './assets/modpacks/bloodalypse/wallpaper.jpg?url'
+import baIcon from './assets/modpacks/bloodalypse/icon.png?url'
+import baBanner from './assets/modpacks/bloodalypse/banner.png?url'
 import emWall from './assets/modpacks/earthmc/wallpaper.png?url'
 import emIcon from './assets/modpacks/earthmc/icon.jpg?url'
 import emBanner from './assets/modpacks/earthmc/banner.png?url'
@@ -28,13 +31,17 @@ export type ModpackIdUi =
   | 'mythic-trials-2'
   | 'aeloria'
   | 'solea-optimised'
+  | 'bloodalypse'
   | 'earthmc'
 
+/** Par pack : wallpaper (fond) · sidebarIcon/logo (icône portail) · banner (page pack). */
 export const MODPACK_THEME: Record<
   ModpackIdUi,
   {
     wallpaper: string
+    /** Logo carré du pack (carrousel portail, sidebar, etc.). */
     sidebarIcon: string
+    /** Bannière texte affichée sur la page pack. */
     banner: string
     themeClass: string
   }
@@ -75,6 +82,12 @@ export const MODPACK_THEME: Record<
     banner: soBanner,
     themeClass: 'theme-solea-optimised'
   },
+  bloodalypse: {
+    wallpaper: baWall,
+    sidebarIcon: baIcon,
+    banner: baBanner,
+    themeClass: 'theme-bloodalypse'
+  },
   earthmc: {
     wallpaper: emWall,
     sidebarIcon: emIcon,
@@ -91,6 +104,7 @@ export function isModpackId(s: string): s is ModpackIdUi {
     s === 'mythic-trials-2' ||
     s === 'aeloria' ||
     s === 'solea-optimised' ||
+    s === 'bloodalypse' ||
     s === 'earthmc'
   )
 }
@@ -103,5 +117,6 @@ export const MODPACK_HOME_LEAD_KEY: Record<ModpackIdUi, string> = {
   'mythic-trials-2': 'home.lead.mythic-trials-2',
   aeloria: 'home.lead.aeloria',
   'solea-optimised': 'home.lead.solea-optimised',
+  bloodalypse: 'home.lead.bloodalypse',
   earthmc: 'home.lead.earthmc'
 }

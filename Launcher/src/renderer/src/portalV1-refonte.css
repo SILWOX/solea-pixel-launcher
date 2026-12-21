@@ -352,55 +352,42 @@ html[data-ui-v3='1'] .app-chrome .shell-main:not(.settings-mode) .btn-play:not(.
     filter 0.22s var(--v4-ease) !important;
 }
 
+/* Tokens --v4-gold* / --accent* du thème pack : tout nouveau theme-* marche sans liste :not(). */
 html[data-ui-v3='1']
   .app-chrome
-  .shell-main:not(.settings-mode):not(.theme-palamod):not(.theme-wither-storm):not(.theme-mythic-trials-1):not(.theme-mythic-trials-2):not(.theme-aeloria):not(.theme-solea-optimised):not(.theme-earthmc)
+  .shell-main:not(.settings-mode)
   .btn-play:not(.btn-play-close) {
   background: linear-gradient(
     168deg,
-    var(--v4-gold-bright) 0%,
-    var(--v4-gold) 42%,
-    var(--v4-gold-deep) 100%
+    var(--v4-gold-bright, var(--accent-orange-hover, #ffc14d)) 0%,
+    var(--v4-gold, var(--accent-orange, #ffd54a)) 42%,
+    var(--v4-gold-deep, var(--accent-bee-deep, #e85a10)) 100%
   ) !important;
-  color: var(--v3-primary-btn-fg, #1a1008) !important;
-}
-
-html[data-ui-v3='1'] .app-chrome .shell-main.theme-earthmc .btn-play:not(.btn-play-close) {
-  background: linear-gradient(180deg, #22d3ee 0%, #06b6d4 52%, #0e7490 100%) !important;
-  border: 1px solid color-mix(in srgb, #06b6d4 62%, rgba(255, 255, 255, 0.22)) !important;
   color: #fff !important;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28) !important;
+  border: 1px solid color-mix(in srgb, var(--portal-accent, var(--accent-orange, #ffd54a)) 55%, rgba(255, 255, 255, 0.22)) !important;
   box-shadow:
-    0 10px 38px rgba(6, 182, 212, 0.44),
+    0 10px 38px color-mix(in srgb, var(--accent-glow, rgba(255, 160, 30, 0.44)) 100%, transparent),
     inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
 }
 
-.app-chrome[data-ui-v3='1'] .btn-play:hover:not(:disabled),
-html[data-ui-v3='1']
-  .app-chrome
-  .shell-main:not(.settings-mode):not(.theme-palamod):not(.theme-wither-storm):not(.theme-mythic-trials-1):not(.theme-mythic-trials-2):not(.theme-aeloria):not(.theme-solea-optimised):not(.theme-earthmc)
-  .btn-play:hover:not(:disabled) {
-  transform: translateY(-2px) scale(1.015) !important;
+/* Lift hors page pack uniquement — jamais sur .portal-pack (rim blanc). */
+.app-chrome[data-ui-v3='1'] .shell-main:not(.settings-mode) > :not(.portal-pack) .btn-play:hover:not(:disabled),
+.app-chrome[data-ui-v3='1'] .shell-main:not(.settings-mode) .home-panel .btn-play:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.015);
   filter: brightness(1.06);
-  box-shadow:
-    0 14px 36px rgba(255, 170, 40, 0.38),
-    inset 0 1px 0 rgba(255, 255, 255, 0.42) !important;
 }
 
-/* Pack page PORTAL : jamais de lift (rim) ; hover EarthMC cyan */
 .app-chrome[data-ui-v3='1'] .portal-pack .btn-play:hover:not(:disabled),
 .app-chrome[data-ui-v3='1'] .portal-pack .btn-play:focus-visible:not(:disabled),
 .app-chrome[data-ui-v3='1'] .portal-pack .btn-play:active:not(:disabled),
 html[data-ui-v3='1'] .app-chrome .portal-pack .btn-play:hover:not(:disabled),
-html[data-ui-v3='1'] .app-chrome .shell-main.theme-earthmc .btn-play:hover:not(:disabled) {
+html[data-ui-v3='1'] .app-chrome .portal-pack .btn-play:focus-visible:not(:disabled),
+html[data-ui-v3='1'] .app-chrome .portal-pack .btn-play:active:not(:disabled),
+html[data-ui-v3='1'] .app-chrome .portal-pack .portal-cta-rim:hover .btn-play:not(:disabled),
+html[data-ui-v3='1'] .app-chrome .portal-pack .home-action-deck .play-row .btn-play:hover:not(:disabled) {
   transform: none !important;
   filter: brightness(1.06);
-}
-
-html[data-ui-v3='1'] .app-chrome .shell-main.theme-earthmc .btn-play:hover:not(:disabled) {
-  box-shadow:
-    0 12px 42px rgba(34, 211, 238, 0.52),
-    inset 0 1px 0 rgba(255, 255, 255, 0.32) !important;
 }
 
 .app-chrome[data-ui-v3='1'] .shell-main:not(.settings-mode) .btn-play .btn-play-label {

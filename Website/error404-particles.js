@@ -65,8 +65,8 @@
   const R_DIM = { r: 120, g: 70, b: 88 }
 
   function resize() {
-    const rw = window.innerWidth
-    const rh = window.innerHeight
+    const rw = window.SoleaSiteFit && window.SoleaSiteFit.viewWidth ? window.SoleaSiteFit.viewWidth() : window.innerWidth
+    const rh = window.SoleaSiteFit && window.SoleaSiteFit.viewHeight ? window.SoleaSiteFit.viewHeight() : window.innerHeight
     dpr = Math.min(window.devicePixelRatio || 1, 2)
     w = Math.max(1, Math.floor(rw))
     h = Math.max(1, Math.floor(rh))
@@ -534,6 +534,9 @@
   }
 
   function clientToCanvas(clientX, clientY) {
+    if (window.SoleaSiteFit && typeof window.SoleaSiteFit.toLocal === 'function') {
+      return window.SoleaSiteFit.toLocal(clientX, clientY, canvas)
+    }
     const rect = canvas.getBoundingClientRect()
     const sx = ((clientX - rect.left) / rect.width) * w
     const sy = ((clientY - rect.top) / rect.height) * h
@@ -603,10 +606,7 @@
   window.addEventListener('pointerdown', onPointerDown, { passive: true })
 
   function clientToCanvasLogical(clientX, clientY) {
-    const rect = canvas.getBoundingClientRect()
-    const sx = ((clientX - rect.left) / rect.width) * w
-    const sy = ((clientY - rect.top) / rect.height) * h
-    return { x: sx, y: sy }
+    return clientToCanvas(clientX, clientY)
   }
 
   window.Solea404Particles = {

@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'fs'
 import { join } from 'path'
+import { gunzipSync } from 'zlib'
 
 export type QuickLaunchHintKind = 'world' | 'server' | 'instance'
 
@@ -33,11 +34,48 @@ function readLastServerPlain(instanceRoot: string): string | null {
   return null
 }
 
-function findNewestWorldName(savesDir: string): string | null {
-  let best: { name: string; mtime: number } | null = null
+export type WorldPlayStamp = { folder: string; name: string; mtimeMs: number }
+
+function readLevelName(worldPath: string, folder: string): string {
+  const p = join(worldPath, 'level.dat')
+  if (!existsSync(p)) return folder
   try {
-    for (const name of readdirSync(savesDir)) {
-      const worldPath = join(savesDir, name)
+    const raw = readFileSync(p)
+    const buf = raw.length >= 2 && raw[0] === 0x1f && raw[1] === 0x8b ? gunzipSync(raw) : raw
+    const needle = Buffer.from('LevelName', 'utf8')
+    const idx = buf.indexOf(needle)
+    if (idx < 3) return folder
+    if (buf[idx - 3] !== 8 || buf.readUInt16BE(idx - 2) !== needle.length) return folder
+    const payloadAt = idx + needle.length
+    if (payloadAt + 2 > buf.length) return folder
+    const len = buf.readUInt16BE(payloadAt)
+    if (len < 1 || len > 64 || payloadAt + 2 + len > buf.length) return folder
+    const name = buf.subarray(payloadAt + 2, payloadAt + 2 + len).toString('utf8').trim()
+    return name || folder
+  } catch {
+    return folder
+  }
+}
+
+function stampMtime(worldPath: string): number {
+  let mtime = 0
+  for (const file of ['level.dat', 'session.lock', 'level.dat_old']) {
+    const p = join(worldPath, file)
+    if (!existsSync(p)) continue
+    try {
+      mtime = Math.max(mtime, statSync(p).mtimeMs)
+    } catch {
+      /* ignore */
+    }
+  }
+  return mtime
+}
+
+export function listWorldPlayStamps(savesDir: string): WorldPlayStamp[] {
+  const out: WorldPlayStamp[] = []
+  try {
+    for (const folder of readdirSync(savesDir)) {
+      const worldPath = join(savesDir, folder)
       let st: ReturnType<typeof statSync>
       try {
         st = statSync(worldPath)
@@ -45,21 +83,31 @@ function findNewestWorldName(savesDir: string): string | null {
         continue
       }
       if (!st.isDirectory()) continue
-      const levelDat = join(worldPath, 'level.dat')
-      let mtime = st.mtimeMs
-      if (existsSync(levelDat)) {
-        try {
-          mtime = Math.max(mtime, statSync(levelDat).mtimeMs)
-        } catch {
-          /* ignore */
-        }
-      }
-      if (!best || mtime > best.mtime) best = { name, mtime }
+      if (!existsSync(join(worldPath, 'level.dat'))) continue
+      out.push({
+        folder,
+        name: readLevelName(worldPath, folder),
+        mtimeMs: stampMtime(worldPath)
+      })
     }
   } catch {
-    return null
+    return []
   }
-  return best?.name ?? null
+  return out
+}
+
+function findNewestWorldName(savesDir: string): string | null {
+  const stamps = listWorldPlayStamps(savesDir)
+  if (stamps.length === 0) return null
+  let best = stamps[0]!
+  for (const s of stamps) {
+    if (s.mtimeMs > best.mtimeMs) best = s
+  }
+  return best.name
+}
+
+export function readLastServerHint(instanceRoot: string): string | null {
+  return readLastServerPlain(instanceRoot)
 }
 
 /**

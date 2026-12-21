@@ -5,6 +5,7 @@ export type ModpackId =
   | 'mythic-trials-2'
   | 'aeloria'
   | 'solea-optimised'
+  | 'bloodalypse'
   | 'earthmc'
 
 export type ModpackLoader = 'neoforge' | 'forge' | 'fabric'
@@ -94,6 +95,16 @@ export const MODPACKS: ModpackSpec[] = [
     loaderBuild: '0.18.4',
     recommendedJava: '21',
     discordLargeImageKey: 'solea_pack_optimised',
+    discordUrl: 'https://discord.gg/DCHQMzTAa8'
+  },
+  {
+    id: 'bloodalypse',
+    displayName: 'BLOODALYPSE',
+    projectSlug: 'bloodalypse',
+    gameVersion: '1.20.1',
+    loader: 'forge',
+    recommendedJava: '17',
+    discordLargeImageKey: 'solea_pack_bloodalypse',
     discordUrl: 'https://discord.gg/DCHQMzTAa8'
   },
   {

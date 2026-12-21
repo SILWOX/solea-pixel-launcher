@@ -32,8 +32,8 @@
 
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2)
-    w = window.innerWidth
-    h = window.innerHeight
+    w = window.SoleaSiteFit && window.SoleaSiteFit.viewWidth ? window.SoleaSiteFit.viewWidth() : window.innerWidth
+    h = window.SoleaSiteFit && window.SoleaSiteFit.viewHeight ? window.SoleaSiteFit.viewHeight() : window.innerHeight
     canvas.width = Math.floor(w * dpr)
     canvas.height = Math.floor(h * dpr)
     canvas.style.width = w + 'px'
@@ -120,8 +120,15 @@
   window.addEventListener(
     'pointermove',
     (e) => {
-      mouse.x = e.clientX
-      mouse.y = e.clientY
+      const local =
+        window.SoleaSiteFit && typeof window.SoleaSiteFit.toLocal === 'function'
+          ? window.SoleaSiteFit.toLocal(e.clientX, e.clientY, canvas)
+          : {
+              x: e.clientX - canvas.getBoundingClientRect().left,
+              y: e.clientY - canvas.getBoundingClientRect().top,
+            }
+      mouse.x = local.x
+      mouse.y = local.y
       mouse.active = true
     },
     { passive: true }

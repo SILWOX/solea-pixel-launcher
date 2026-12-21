@@ -100,6 +100,16 @@ export type SoleaApi = {
     kind: 'world' | 'server' | 'instance'
     label: string
   } | null>
+  getRecentGames: () => Promise<
+    {
+      modpackId: string
+      worldName: string | null
+      worldFolder: string | null
+      atMs: number
+      kind: 'world' | 'server' | 'pack'
+    }[]
+  >
+  getModpackPlayHours: () => Promise<Record<string, number>>
   getLauncherMeta: () => Promise<{
     knownVersion?: string
     lastLauncherUpdatedAt?: string | null
@@ -233,6 +243,8 @@ export type SoleaApi = {
   onUpdaterDownloaded: (cb: () => void) => () => void
   onUpdaterError: (cb: (msg: string) => void) => () => void
   openDebugWindow: () => Promise<{ ok: true }>
+  /** Ouvre l’uninstallateur Solea. En test mode → factice (aucune suppression). */
+  openLauncherUninstaller: (opts?: { fake?: boolean }) => Promise<{ ok: true }>
   getDebugSnapshot: () => Promise<import('./debugTypes').DebugSnapshotUi>
   reloadMainLauncher: () => Promise<{ ok: true } | { ok: false; error: string }>
   debugOpenKnownFolder: (

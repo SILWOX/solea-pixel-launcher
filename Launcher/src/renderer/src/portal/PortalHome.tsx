@@ -1,17 +1,19 @@
-/** PORTAL UI 26.1 — Accueil (last played + news + liens) */
-import type { ReactNode } from 'react'
+/** PORTAL UI 26.1 — Accueil (last played + suggestions + news + liens) */
+import { useEffect, useState, type ReactNode } from 'react'
 import type { LauncherChangelogEntry } from '../launcherChangelog'
-import { PortalIconChevronDown } from './PortalIcons'
+import { PortalIconChevronDown, PortalIconPlayMini } from './PortalIcons'
+import type { ModpackSuggestion } from '../modpackSuggestions'
+import { phraseKindFromReason, suggestPhrase } from '../suggestPhrases'
 
 export type PortalSocialRow = { id: string; url: string; label: string; icon: ReactNode }
 
-type LastPlayed = {
-  id: string
+export type PortalRecentGame = {
+  key: string
+  packId: string
   displayName: string
-  wallpaper: string
-  lastPlayLabel: string
-  hint?: string | null
-} | null
+  logo: string
+  worldLabel: string
+}
 
 type CollabLinks = {
   soleaSiteUrl: string
@@ -24,8 +26,12 @@ type Props = {
   t: (key: string, vars?: Record<string, string | number>) => string
   versionLabel: string
   changelog: LauncherChangelogEntry[]
-  lastPlayed: LastPlayed
-  onPlayLast: () => void
+  recentGames: PortalRecentGame[]
+  suggestions: ModpackSuggestion[]
+  locale: string
+  reduceMotion?: boolean
+  onPlayRecent: (packId: string) => void
+  onOpenSuggestion: (packId: string) => void
   social: PortalSocialRow[]
   onOpenSocial: (url: string) => void
   onGoCarousel: () => void
@@ -37,8 +43,12 @@ export function PortalHome({
   t,
   versionLabel,
   changelog,
-  lastPlayed,
-  onPlayLast,
+  recentGames,
+  suggestions,
+  locale,
+  reduceMotion,
+  onPlayRecent,
+  onOpenSuggestion,
   social,
   onOpenSocial,
   onGoCarousel,
@@ -46,34 +56,120 @@ export function PortalHome({
   collabLinks
 }: Props) {
   const latest = changelog.slice(0, 4)
+  const [suggestIndex, setSuggestIndex] = useState(0)
+  const [suggestPaused, setSuggestPaused] = useState(false)
+  const safeSuggest = suggestions.length ? ((suggestIndex % suggestions.length) + suggestions.length) % suggestions.length : 0
+  const currentSuggest = suggestions[safeSuggest]
+
+  useEffect(() => {
+    setSuggestIndex(0)
+  }, [suggestions.map((s) => s.id).join('|')])
+
+  useEffect(() => {
+    if (reduceMotion || suggestPaused || suggestions.length < 2) return
+    const id = window.setInterval(() => {
+      setSuggestIndex((i) => (i + 1) % suggestions.length)
+    }, 4200)
+    return () => window.clearInterval(id)
+  }, [reduceMotion, suggestPaused, suggestions.length])
 
   return (
     <section className="portal-section portal-home" data-portal-section="home" aria-label={t('portal.home')}>
       <h1 className="portal-home__title">{t('portal.home')}</h1>
 
       <div className="portal-home__grid">
-        <article className="portal-panel portal-last" aria-label={t('portal.lastPlayed')}>
-          <p className="portal-panel__head">{t('portal.lastPlayed')}</p>
-          {lastPlayed ? (
-            <>
-              <div
-                className="portal-last__art"
-                style={{ backgroundImage: `url(${lastPlayed.wallpaper})` }}
-                aria-hidden
-              />
-              <h2 className="portal-last__name">{lastPlayed.displayName}</h2>
-              <p className="portal-last__meta">
-                {t('portal.lastPlayedOn', { date: lastPlayed.lastPlayLabel })}
-                {lastPlayed.hint ? ` · ${lastPlayed.hint}` : ''}
-              </p>
-              <button type="button" className="portal-last__play portal-rift-hover" onClick={onPlayLast}>
-                {t('portal.play')}
-              </button>
-            </>
-          ) : (
-            <p className="portal-last__empty">{t('portal.lastPlayedEmpty')}</p>
-          )}
-        </article>
+        <div className="portal-home__left">
+          <article className="portal-panel portal-last" aria-label={t('portal.lastPlayed')}>
+            <p className="portal-panel__head">{t('portal.lastPlayed')}</p>
+            {recentGames.length > 0 ? (
+              <ul className="portal-last__list">
+                {recentGames.map((game, i) => (
+                  <li key={game.key} className="portal-last__row" style={{ ['--row-i' as string]: String(i) }}>
+                    <img className="portal-last__logo" src={game.logo} alt="" />
+                    <div className="portal-last__text">
+                      <p className="portal-last__name">{game.displayName}</p>
+                      <p className="portal-last__world">{game.worldLabel}</p>
+                    </div>
+                    <button
+                      type="button"
+                      className="portal-last__go portal-chrome__btn"
+                      aria-label={t('portal.playRecent', { name: game.displayName })}
+                      onClick={() => onPlayRecent(game.packId)}
+                    >
+                      <PortalIconPlayMini />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="portal-last__empty">{t('portal.lastPlayedEmpty')}</p>
+            )}
+          </article>
+
+          <article
+            className="portal-panel portal-suggest"
+            aria-label={t('portal.suggestions')}
+            onPointerEnter={() => setSuggestPaused(true)}
+            onPointerLeave={() => setSuggestPaused(false)}
+          >
+            <p className="portal-panel__head">{t('portal.suggestions')}</p>
+            {currentSuggest ? (
+              <div className="portal-suggest__stage">
+                <div className="portal-suggest__viewport">
+                  <div
+                    className={`portal-suggest__track${reduceMotion ? ' is-instant' : ''}`}
+                    style={{ transform: `translateX(-${safeSuggest * 100}%)` }}
+                  >
+                    {suggestions.map((s) => (
+                      <button
+                        key={s.id}
+                        type="button"
+                        className="portal-suggest__card"
+                        aria-label={t('portal.suggestOpen', { name: s.displayName })}
+                        onClick={() => onOpenSuggestion(s.id)}
+                      >
+                        <span
+                          className="portal-suggest__art"
+                          style={{ backgroundImage: `url(${s.wallpaper})` }}
+                          aria-hidden
+                        />
+                        <span className="portal-suggest__shade" aria-hidden />
+                        <img className="portal-suggest__logo" src={s.logo} alt="" />
+                        <span className="portal-suggest__copy">
+                          <span className="portal-suggest__name">{s.displayName}</span>
+                          <span className="portal-suggest__reason">
+                            {suggestPhrase(
+                              phraseKindFromReason(s.reasonKey),
+                              s.id,
+                              s.reasonName,
+                              locale
+                            )}
+                          </span>
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                  {suggestions.length > 1 ? (
+                    <div className="portal-suggest__dots" role="tablist" aria-label={t('portal.suggestions')}>
+                      {suggestions.map((s, i) => (
+                        <button
+                          key={s.id}
+                          type="button"
+                          className={`portal-suggest__dot${i === safeSuggest ? ' is-on' : ''}`}
+                          aria-label={s.displayName}
+                          aria-selected={i === safeSuggest}
+                          onClick={() => setSuggestIndex(i)}
+                        />
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+            ) : (
+              <p className="portal-last__empty">{t('portal.suggestionsEmpty')}</p>
+            )}
+          </article>
+        </div>
 
         <article className="portal-panel portal-panel--news" aria-label={t('portal.news')}>
           <div className="portal-panel__head portal-panel__head--news">

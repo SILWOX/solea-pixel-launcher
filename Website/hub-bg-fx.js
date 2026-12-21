@@ -258,8 +258,8 @@
 
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2)
-    w = window.innerWidth
-    h = window.innerHeight
+    w = window.SoleaSiteFit && window.SoleaSiteFit.viewWidth ? window.SoleaSiteFit.viewWidth() : window.innerWidth
+    h = window.SoleaSiteFit && window.SoleaSiteFit.viewHeight ? window.SoleaSiteFit.viewHeight() : window.innerHeight
     canvas.width = Math.floor(w * dpr)
     canvas.height = Math.floor(h * dpr)
     canvas.style.width = `${w}px`
@@ -417,8 +417,15 @@
   }
 
   function onPtr(e) {
-    ptr.tx = e.clientX
-    ptr.ty = e.clientY
+    const local =
+      window.SoleaSiteFit && typeof window.SoleaSiteFit.toLocal === 'function'
+        ? window.SoleaSiteFit.toLocal(e.clientX, e.clientY, canvas)
+        : {
+            x: e.clientX - canvas.getBoundingClientRect().left,
+            y: e.clientY - canvas.getBoundingClientRect().top,
+          }
+    ptr.tx = local.x
+    ptr.ty = local.y
   }
 
   function onScroll() {

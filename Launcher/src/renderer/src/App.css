@@ -379,6 +379,16 @@
   -webkit-backdrop-filter: blur(14px) saturate(1.06);
 }
 
+[data-chrome-glass='1'] .shell-main.theme-bloodalypse .home-panel {
+  background: linear-gradient(
+    165deg,
+    rgba(36, 10, 12, 0.5) 0%,
+    rgba(18, 8, 10, 0.42) 100%
+  );
+  backdrop-filter: blur(14px) saturate(1.06);
+  -webkit-backdrop-filter: blur(14px) saturate(1.06);
+}
+
 [data-theme='light'][data-chrome-glass='1'] .titlebar.titlebar--float {
   background: transparent;
   border-bottom: none;
@@ -2801,6 +2811,66 @@ html[data-reduce-motion='1'] [data-chrome-glass='1'] .shell-sidebar .sb-btn:not(
   filter: brightness(1.06);
 }
 
+/* Bloodalypse (Solea Pixel) — sang / apocalypse */
+.shell-main.theme-bloodalypse {
+  --accent: #dc2626;
+  --accent-orange: #dc2626;
+  --accent-orange-hover: #f87171;
+  --accent-glow: rgba(220, 38, 38, 0.52);
+  --portal-accent: #f87171;
+  --v4-gold: #dc2626;
+  --v4-gold-bright: #f87171;
+  --v4-gold-deep: #991b1b;
+}
+
+.shell-main.theme-bloodalypse::before {
+  background: linear-gradient(
+    102deg,
+    rgba(42, 8, 10, 0.72) 0%,
+    rgba(58, 12, 14, 0.42) 40%,
+    rgba(120, 28, 28, 0.14) 58%,
+    rgba(22, 8, 10, 0.44) 100%
+  );
+}
+
+.shell-main.theme-bloodalypse .shell-main-wallpaper {
+  background-position: center center;
+  background-size: cover;
+}
+
+.shell-main.theme-bloodalypse .home-panel {
+  border-color: rgba(248, 113, 113, 0.28);
+  background: linear-gradient(
+    155deg,
+    rgba(42, 10, 12, 0.84) 0%,
+    rgba(28, 8, 10, 0.86) 52%,
+    rgba(18, 6, 8, 0.9) 100%
+  );
+}
+
+.shell-main.theme-bloodalypse .home-panel::before {
+  background: radial-gradient(120% 80% at 0% 0%, rgba(220, 38, 38, 0.1) 0%, transparent 48%);
+}
+
+.shell-main.theme-bloodalypse .btn-play:not(.btn-play-close) {
+  background: linear-gradient(180deg, #f87171 0%, #dc2626 52%, #991b1b 100%);
+  box-shadow: 0 10px 38px rgba(220, 38, 38, 0.44);
+}
+
+.shell-main.theme-bloodalypse .btn-play:not(.btn-play-close):hover:not(:disabled) {
+  box-shadow: 0 12px 46px rgba(248, 113, 113, 0.52);
+}
+
+.shell-main.theme-bloodalypse .btn-play.btn-play-close {
+  background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+  box-shadow: 0 10px 36px rgba(220, 38, 38, 0.42);
+}
+
+.shell-main.theme-bloodalypse .btn-play.btn-play-close:hover:not(:disabled) {
+  box-shadow: 0 12px 44px rgba(239, 68, 68, 0.5);
+  filter: brightness(1.06);
+}
+
 .shell-main.pack-switching .home-panel {
   animation: packSwitchPanel 0.34s cubic-bezier(0.33, 1, 0.32, 1) both;
 }
@@ -2925,6 +2995,16 @@ html[data-reduce-motion='1'] [data-chrome-glass='1'] .shell-sidebar .sb-btn:not(
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
+.sb-btn-pack.theme-bloodalypse.active {
+  border-color: color-mix(in srgb, #dc2626 48%, rgba(255, 255, 255, 0.14));
+  background: color-mix(in srgb, #dc2626 12%, rgba(0, 0, 0, 0.46));
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.22),
+    0 0 0 3px color-mix(in srgb, #dc2626 58%, transparent),
+    0 8px 24px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
 .sb-btn-pack img.sb-pack-icon {
   position: relative;
   z-index: 1;
@@ -3004,6 +3084,14 @@ html[data-reduce-motion='1'] [data-chrome-glass='1'] .shell-sidebar .sb-btn:not(
       0 10px 28px rgba(0, 0, 0, 0.48),
       inset 0 1px 0 rgba(255, 255, 255, 0.1);
   }
+
+  .sb-btn-pack.theme-bloodalypse.active:hover {
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.26),
+      0 0 0 3px color-mix(in srgb, #dc2626 64%, transparent),
+      0 10px 28px rgba(0, 0, 0, 0.48),
+      inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  }
 }
 
 html[data-reduce-motion='1'] .sb-btn-pack:hover:not(.active) {
@@ -3050,6 +3138,10 @@ html[data-reduce-motion='1'] .sb-btn-pack.active:hover img.sb-pack-icon {
 
 [data-theme='light'] .sb-btn-pack.theme-aeloria.active {
   background: color-mix(in srgb, #14b8a6 9%, rgba(255, 255, 255, 0.9));
+}
+
+[data-theme='light'] .sb-btn-pack.theme-bloodalypse.active {
+  background: color-mix(in srgb, #dc2626 9%, rgba(255, 255, 255, 0.9));
 }
 
 .verify-banner {

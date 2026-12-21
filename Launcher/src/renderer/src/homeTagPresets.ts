@@ -57,6 +57,8 @@ export function homeTagsForModpack(modpackId: string): HomeTagPresetId[] {
     tags.push('extreme_popular', 'small')
   } else if (modpackId === 'solea-optimised') {
     tags.push('featured', 'vanilla', 'small')
+  } else if (modpackId === 'bloodalypse') {
+    tags.push('huge')
   } else if (modpackId === 'earthmc') {
     tags.push('small')
   }

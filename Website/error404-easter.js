@@ -251,11 +251,15 @@
   }
 
   function onPointerMove(e) {
-    mx = e.clientX
-    my = e.clientY
+    const pointer =
+      window.SoleaSiteFit && typeof window.SoleaSiteFit.point === 'function'
+        ? window.SoleaSiteFit.point(e.clientX, e.clientY)
+        : { x: e.clientX, y: e.clientY }
+    mx = pointer.x
+    my = pointer.y
     if (glitchCursor && window.__solea404Phase === 'glitch') {
-      glitchCursor.style.left = `${e.clientX - 22}px`
-      glitchCursor.style.top = `${e.clientY - 22}px`
+      glitchCursor.style.left = `${pointer.x - 22}px`
+      glitchCursor.style.top = `${pointer.y - 22}px`
     }
   }
 
@@ -425,8 +429,12 @@
     const crack = document.createElement('div')
     const variant = Math.floor(Math.random() * 4)
     crack.className = 'page-error-crack page-error-crack--persistent'
-    crack.style.left = `${clientX}px`
-    crack.style.top = `${clientY}px`
+    const crackPoint =
+      window.SoleaSiteFit && typeof window.SoleaSiteFit.point === 'function'
+        ? window.SoleaSiteFit.point(clientX, clientY)
+        : { x: clientX, y: clientY }
+    crack.style.left = `${crackPoint.x}px`
+    crack.style.top = `${crackPoint.y}px`
     crack.style.setProperty('--crack-rot', `${(Math.random() - 0.5) * 70}deg`)
     crack.style.setProperty('--crack-scale', `${0.92 + Math.random() * 0.28}`)
     const j4 =

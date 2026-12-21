@@ -9,9 +9,9 @@
     />
     <title data-i18n="license.pageTitle">SOLEA PIXEL — SPL License</title>
     <link rel="canonical" href="https://soleapixel.com/license/" />
-    <link rel="icon" type="image/png" href="/assets/logo.png" sizes="32x32" />
-    <link rel="icon" type="image/png" href="/assets/logo.png" sizes="48x48" />
-    <link rel="apple-touch-icon" href="/assets/logo.png" />
+    <link rel="icon" type="image/png" href="/assets/logo.png?v=s" sizes="32x32" />
+    <link rel="icon" type="image/png" href="/assets/logo.png?v=s" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/assets/logo.png?v=s" />
     <meta property="og:site_name" content="SOLEA PIXEL" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://soleapixel.com/license/" />
@@ -41,8 +41,7 @@
           "@type": "WebSite",
           "name": "SOLEA PIXEL",
           "url": "https://soleapixel.com/"
-        },
-        "isBasedOn": "https://github.com/SILWOX/Content-S/blob/main/License.md"
+        }
       }
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -53,6 +52,9 @@
     />
     <link rel="stylesheet" href="/styles.css" />
     <link rel="stylesheet" href="/license/license-page.css" />
+    <link rel="stylesheet" href="/styles-controls.css?v=jeune3" />
+    <link rel="stylesheet" href="/site-fit.css?v=fit7" />
+    <script src="/site-fit.js?v=fit7"></script>
   </head>
   <body class="license-body">
     <a class="skip-link" href="#license-doc-start">Skip to license text</a>
@@ -68,23 +70,16 @@
 
     <div class="license-layout">
       <header class="license-top">
-        <a class="license-brand" href="/">
-          <img src="/assets/logo.png" width="40" height="40" alt="" />
-          <span class="license-brand__type">
-            <span class="license-brand__solea">SOLEA</span>
-            <span class="license-brand__pixel">PIXEL</span>
-          </span>
-        </a>
+        <div class="license-brand-group">
+          <a class="license-brand" href="/" aria-label="SOLEA PIXEL">
+            <img src="/assets/logo.png?v=s" width="40" height="40" alt="" />
+          </a>
+          <a class="license-banner" href="/" aria-label="SOLEA PIXEL">
+            <img src="/assets/solea-pixel-wordmark.png?v=mojang" width="168" height="28" alt="SOLEA PIXEL" />
+          </a>
+        </div>
         <div class="license-top-actions">
-          <a
-            class="license-btn license-btn--primary"
-            href="https://github.com/SILWOX/Content-S/blob/main/License.md"
-            target="_blank"
-            rel="noopener noreferrer"
-            data-i18n="license.source"
-            >View on GitHub</a
-          >
-          <a class="license-btn" href="/" data-i18n="license.back">Back to site</a>
+          <a class="license-btn license-btn--primary" href="/" data-i18n="license.back">Back to site</a>
           <div class="lang-switch license-lang" role="group" aria-label="Language">
             <span class="lang-switch__globe" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -383,14 +378,8 @@
 
         <footer class="license-foot">
           <div class="license-foot__inner">
-            <span class="license-foot__label" data-i18n="license.sourceLabel">Source file</span>
-            <a
-              class="license-foot__link"
-              href="https://github.com/SILWOX/Content-S/blob/main/License.md"
-              target="_blank"
-              rel="noopener noreferrer"
-              >SILWOX/Content-S — License.md</a
-            >
+            <span class="license-foot__label" data-i18n="license.sourceLabel">Official text</span>
+            <a class="license-foot__link" href="https://soleapixel.com/license/">soleapixel.com/license/</a>
           </div>
         </footer>
       </main>

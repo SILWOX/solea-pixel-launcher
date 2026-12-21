@@ -42,17 +42,21 @@
   color: inherit;
 }
 
-.site-footer__brand-row img {
+.site-footer__logo {
   width: 36px;
   height: 36px;
   border-radius: 9px;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px rgba(255, 213, 74, 0.28);
 }
 
-.site-footer__brand-name {
-  font-family: 'Syne', 'Chakra Petch', system-ui, sans-serif;
-  font-weight: 800;
-  font-size: 0.95rem;
-  letter-spacing: 0.06em;
+.site-footer__wordmark {
+  display: block;
+  height: 1.15rem;
+  width: auto;
+  max-width: 9.6rem;
+  object-fit: contain;
+  object-position: left center;
 }
 
 .site-footer__brand-desc {

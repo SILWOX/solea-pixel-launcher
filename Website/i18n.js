@@ -9,11 +9,21 @@
       'page.title': 'SOLEA PIXEL — Minecraft launcher',
       'meta.description':
         'SOLEA PIXEL: free Minecraft launcher for our Modrinth modpacks. Official Windows & macOS downloads, FAQ, SPL license, and Discord community.',
+      'downloads.pageTitle': 'Downloads — SOLEA PIXEL',
+      'downloads.metaDescription':
+        'Download the official SOLEA PIXEL launcher for Windows and macOS. Direct installer, stable builds for Modrinth modpacks.',
+      'faq.pageTitle': 'FAQ — SOLEA PIXEL',
+      'faq.metaDescription':
+        'Frequently asked questions about the Solea Pixel launcher, downloads, Microsoft sign-in, Modrinth, the SPL licence, and SmartScreen.',
+      'legal.pageTitle': 'Legal & privacy — SOLEA PIXEL',
+      'legal.metaDescription':
+        'SOLEA PIXEL legal notices, privacy, and official Minecraft legal links from Mojang and Microsoft.',
       'nav.home': 'Home',
       'nav.news': 'News',
       'nav.about': 'About',
       'nav.downloads': 'Downloads',
       'nav.faq': 'FAQ',
+      'nav.legal': 'Legal',
       'nav.discover': 'Discover',
       'nav.content': 'Content',
       'nav.skip': 'Skip to content',
@@ -118,12 +128,12 @@
       'hub.slide0.h1b': 'LAUNCHER',
       'hub.slide0.lead':
         'Find the official **SOLEA PIXEL STUDIO** modpacks and those from our collaborator **CobbleStudio**. Download the launcher now if you haven’t already.',
-      'hub.slide0.imgAlt': 'Solea Pixel launcher — PORTAL home, news, and CobbleStudio announcement',
+      'hub.slide0.imgAlt': 'Solea Pixel launcher — home, news, and links',
       'hub.slide1.h1a': 'SOLEA PIXEL',
       'hub.slide1.h1b': 'LAUNCHER',
       'hub.slide1.lead':
         'Find the official **SOLEA PIXEL STUDIO** modpacks and those from our collaborator **CobbleStudio**. Download the launcher now if you haven’t already.',
-      'hub.slide1.imgAlt': 'Solea Pixel launcher — PORTAL modpack carousel with CobbleStudio packs',
+      'hub.slide1.imgAlt': 'Solea Pixel launcher — modpack carousel',
       'hub.btnDl': 'Download',
       'nav.menuOpen': 'Open menu',
       'nav.menuClose': 'Close menu',
@@ -164,15 +174,15 @@
       'downloads.tag': 'Get',
       'downloads.title': 'Downloads',
       'downloads.lead':
-        'Stable channel: **Windows** (NSIS installer) and **macOS** DMG (arm64 preferred). Buttons download the installer file directly — no GitHub page redirect.',
+        'Windows installer or macOS DMG, downloaded directly.',
       'downloads.stable': 'Stable',
       'downloads.beta': 'Beta',
-      'downloads.betaSoon': 'No separate beta channel yet — stay tuned on Discord.',
+      'downloads.betaSoon': 'There is no separate beta channel yet. Release news is posted on Discord.',
       'downloads.win': 'Windows (x64)',
       'downloads.winHint': 'x64 · NSIS installer',
       'downloads.winBtn': 'Download installer',
       'downloads.mac': 'macOS',
-      'downloads.macHint': 'Apple Silicon (arm64) DMG when attached to the release; Intel (x64) DMG also on GitHub if present.',
+      'downloads.macHint': 'Apple Silicon DMG. The Intel build is on GitHub when available.',
       'downloads.macBtn': 'Download DMG',
       'downloads.linux': 'Linux',
       'downloads.na': 'Not available yet',
@@ -180,12 +190,12 @@
       'downloads.req1': 'Windows 10 or 11 (64-bit)',
       'downloads.req2': 'About 400 MB free disk for the launcher',
       'downloads.req3': 'Internet for first launch and Modrinth installs',
-      'downloads.afterTitle': 'Install & updates',
+      'downloads.afterTitle': 'Install',
       'downloads.afterBody':
-        'The Windows build is code-signed when published. If SmartScreen appears, use “More info” then “Run anyway” only if you trust Solea Pixel. The launcher can update itself from the same release channel as this page.',
+        'Windows builds are signed when published. If SmartScreen appears, open “More info”, then “Run anyway” only if you trust Solea Pixel. The launcher updates itself from the same release channel.',
       'downloads.helpTitle': 'Need help?',
       'downloads.helpBody':
-        'Read the <a href="#faq">FAQ</a> or ask on <a href="https://discord.gg/DCHQMzTAa8" target="_blank" rel="noopener noreferrer">Discord</a>.',
+        'Read the <a href="/faq/">FAQ</a> or ask on <a href="https://discord.gg/DCHQMzTAa8" target="_blank" rel="noopener noreferrer">Discord</a>.',
       'downloads.platformsAria': 'Download options by platform',
       'about.tag': 'About',
       'about.title': 'Who we are',
@@ -270,20 +280,28 @@
       'engage.bug': 'Report a bug',
       'engage.bugSub': 'On Discord',
       'legal.title': 'Legal & privacy',
+      'legal.lead':
+        'Publisher, SOLEA PIXEL rights, data used by this site, and official Minecraft notices.',
+      'legal.rightsTitle': 'SOLEA PIXEL rights',
+      'legal.rightsBody':
+        '<p>The Solea Pixel name, logo, launcher interface, site identity, and Solea Pixel Studio content belong to Solea Pixel / Solea Pixel Studio, unless stated otherwise.</p><ul><li>Copying, redistributing, or selling the brand, the interface, or proprietary assets requires permission.</li><li>Third-party mods and libraries stay under their own licenses.</li></ul>',
       'legal.mentionsTitle': 'Publisher',
       'legal.mentionsBody':
-        'Solea Pixel is an independent community project. Minecraft is a trademark of Mojang AB. Solea Pixel is not affiliated with Mojang AB or Microsoft.',
+        '<p>Solea Pixel is an independent community project. It publishes this site and presents the SOLEA PIXEL launcher.</p><ul><li>Minecraft is a trademark of Mojang AB.</li><li>Solea Pixel is not affiliated with Mojang AB or Microsoft.</li></ul>',
       'legal.privacyTitle': 'Privacy',
       'legal.privacyBody':
-        'This site does not run advertising trackers. We call GitHub’s API when you load the page <strong>only for the latest installer version</strong> on the download block, and may store your <strong>language choice</strong> locally in the browser (localStorage). No account is required to browse.',
+        '<p>This site uses no advertising trackers and requires no account.</p><ul><li>The GitHub API is called <strong>only to show the latest installer version</strong> on the Downloads page.</li><li>Your <strong>language choice</strong> may be saved in the browser (localStorage).</li></ul>',
+      'legal.minecraftTitle': 'Minecraft legal notices',
+      'legal.minecraftBody':
+        '<p>Minecraft® is a trademark of Mojang Synergies AB.</p><p>Official Mojang / Microsoft terms and legal notices:</p><p class="legal-page__links"><a href="https://www.minecraft.net/eula" target="_blank" rel="noopener noreferrer">Minecraft EULA</a><a href="https://www.minecraft.net/terms" target="_blank" rel="noopener noreferrer">Minecraft Terms of Use</a></p>',
       'legal.cookiesNote':
-        'No non-essential cookies: no analytics cookie banner. If we add optional analytics later, we will ask for consent first.',
+        'This site uses no non-essential cookies and shows no analytics banner. If optional analytics are added later, clear consent will be requested first.',
       'legal.close': 'Close',
       'legal.nav': 'Legal & privacy',
       'faq.tag': 'FAQ',
       'faq.title': 'Frequently asked questions',
       'faq.lead':
-        'Launcher, server, downloads, licence, SmartScreen, collaborations — quick answers in one place.',
+        'Launcher, downloads, licence, SmartScreen, collaborations — quick answers in one place.',
       'faq.q1': 'What is SOLEA PIXEL?',
       'faq.a1':
         'We are a small team of young creators in the Minecraft space. Follow us on social media or hop into Discord to be part of the journey.',
@@ -329,7 +347,7 @@
         'Paid or monetised servers depend on how you use SOLEA PIXEL content. Read the <a href="/license/" target="_blank" rel="noopener noreferrer">SPL licence</a> (commercial use & modpack sections) before charging players or selling access.',
       'faq.q16': 'What if SmartScreen blocks the installer?',
       'faq.a16':
-        'That is common for newer Windows installers. Open <a href="#about-smartscreen-title">About this project</a> and follow the SmartScreen steps there, or use the in-page help for the full explanation.',
+        'That is common for newer Windows installers. Open <a href="/#features">About this project</a> and follow the SmartScreen steps there, or use the in-page help for the full explanation.',
       'license.pageTitle': 'SOLEA PIXEL — SPL License',
       'license.metaDescription':
         'Solea Pixel License (SPL) v1.0 — permissions, attribution, launcher and modpack rules. Official legal text.',
@@ -340,7 +358,7 @@
       'license.tocNav': 'License sections',
       'license.heroLede':
         'Terms for SOLEA PIXEL content, the launcher, modpacks, distribution, and commercial use — organised in clear sections below.',
-      'license.sourceLabel': 'Source file',
+      'license.sourceLabel': 'Official text',
       'license.back': 'Back to site',
       'license.source': 'View on GitHub',
       'license.toc1': 'Definitions',
@@ -667,11 +685,21 @@
       'page.title': 'SOLEA PIXEL — Launcher Minecraft',
       'meta.description':
         'SOLEA PIXEL : launcher Minecraft gratuit pour installer nos modpacks via Modrinth. Téléchargement Windows & macOS, FAQ, licence SPL et communauté Discord.',
+      'downloads.pageTitle': 'Téléchargements — SOLEA PIXEL',
+      'downloads.metaDescription':
+        'Télécharge le launcher officiel SOLEA PIXEL pour Windows et macOS. Installateur direct, builds stables pour les modpacks Modrinth.',
+      'faq.pageTitle': 'FAQ — SOLEA PIXEL',
+      'faq.metaDescription':
+        'Questions fréquentes sur le launcher Solea Pixel, les téléchargements, la connexion Microsoft, Modrinth, la licence SPL et SmartScreen.',
+      'legal.pageTitle': 'Mentions & confidentialité — SOLEA PIXEL',
+      'legal.metaDescription':
+        'Mentions légales SOLEA PIXEL, confidentialité, et liens légaux officiels Minecraft de Mojang et Microsoft.',
       'nav.home': 'Accueil',
       'nav.news': 'Actu',
       'nav.about': 'À propos',
       'nav.downloads': 'Téléchargements',
       'nav.faq': 'FAQ',
+      'nav.legal': 'Légal',
       'nav.discover': 'Découvrir',
       'nav.content': 'Contenu',
       'discover.pageTitle': 'SOLEA PIXEL — Découvrir',
@@ -734,7 +762,7 @@
       'page404.lead':
         'Cette adresse n’existe pas sur ce site. Vérifie l’URL ou utilise les liens ci-dessous.',
       'page404.pathLabel': 'Chemin demandé',
-      'page404.homeBtn': "Retour à l'accueil",
+      'page404.homeBtn': 'Retour à l’accueil',
       'page404.licenseBtn': 'Licence SPL',
       'page404.easterGoldenAria': 'Secret doré — essaie de l’attraper',
       'page404.easterTitle': 'Bravo !',
@@ -776,12 +804,12 @@
       'hub.slide0.h1b': 'LAUNCHER',
       'hub.slide0.lead':
         'Retrouvez les modpacks officiels de **SOLEA PIXEL STUDIO** ainsi que ceux de notre collaborateur **CobbleStudio**. Télécharge le launcher dès maintenant si tu ne l’as pas encore fait.',
-      'hub.slide0.imgAlt': 'Launcher Solea Pixel — accueil PORTAL, actus et annonce CobbleStudio',
+      'hub.slide0.imgAlt': 'Launcher Solea Pixel — accueil, actus et liens',
       'hub.slide1.h1a': 'SOLEA PIXEL',
       'hub.slide1.h1b': 'LAUNCHER',
       'hub.slide1.lead':
         'Retrouvez les modpacks officiels de **SOLEA PIXEL STUDIO** ainsi que ceux de notre collaborateur **CobbleStudio**. Télécharge le launcher dès maintenant si tu ne l’as pas encore fait.',
-      'hub.slide1.imgAlt': 'Launcher Solea Pixel — carrousel PORTAL avec les packs CobbleStudio',
+      'hub.slide1.imgAlt': 'Launcher Solea Pixel — carrousel des modpacks',
       'hub.btnDl': 'Télécharger',
       'nav.menuOpen': 'Ouvrir le menu',
       'nav.menuClose': 'Fermer le menu',
@@ -822,16 +850,15 @@
       'downloads.tag': 'Téléchargements',
       'downloads.title': 'Téléchargements',
       'downloads.lead':
-        'Chaîne stable : **Windows** (installateur NSIS) et **macOS** (DMG arm64 en priorité). Les boutons téléchargent le fichier directement — sans passer par la page GitHub.',
+        'Installateur Windows ou DMG macOS, téléchargé directement.',
       'downloads.stable': 'Stable',
       'downloads.beta': 'Bêta',
-      'downloads.betaSoon': 'Pas encore de canal bêta séparé — suivez les annonces sur Discord.',
+      'downloads.betaSoon': 'Il n’y a pas encore de canal bêta séparé. Les annonces de version sont publiées sur Discord.',
       'downloads.win': 'Windows (x64)',
       'downloads.winHint': 'x64 · installateur NSIS',
       'downloads.winBtn': "Télécharger l'installateur",
       'downloads.mac': 'macOS',
-      'downloads.macHint':
-        'DMG **arm64** (Apple Silicon) quand il est joint à la release ; DMG **x64** (Intel) aussi sur GitHub si présent.',
+      'downloads.macHint': 'DMG Apple Silicon. La version Intel est sur GitHub si elle est disponible.',
       'downloads.macBtn': 'Télécharger le DMG',
       'downloads.linux': 'Linux',
       'downloads.na': 'Pas encore disponible',
@@ -839,12 +866,12 @@
       'downloads.req1': 'Windows 10 ou 11 (64 bits)',
       'downloads.req2': 'Environ 400 Mo d’espace disque pour le launcher',
       'downloads.req3': 'Internet pour le premier lancement et les installs Modrinth',
-      'downloads.afterTitle': 'Installation & mises à jour',
+      'downloads.afterTitle': 'Installation',
       'downloads.afterBody':
-        'Les builds Windows sont signés quand ils sont publiés. Si SmartScreen s’affiche, utilise « Plus d’infos » puis « Exécuter quand même » seulement si tu fais confiance à Solea Pixel. Le launcher peut se mettre à jour via le même canal que cette page.',
+        'Les builds Windows sont signés à la publication. Si SmartScreen s’affiche, ouvre « Plus d’infos », puis « Exécuter quand même » seulement si tu fais confiance à Solea Pixel. Le launcher se met à jour tout seul.',
       'downloads.helpTitle': 'Besoin d’aide ?',
       'downloads.helpBody':
-        'Consulte la <a href="#faq">FAQ</a> ou demande sur <a href="https://discord.gg/DCHQMzTAa8" target="_blank" rel="noopener noreferrer">Discord</a>.',
+        'Consulte la <a href="/faq/">FAQ</a> ou demande sur <a href="https://discord.gg/DCHQMzTAa8" target="_blank" rel="noopener noreferrer">Discord</a>.',
       'downloads.platformsAria': 'Options de téléchargement par plateforme',
       'about.tag': 'À propos',
       'about.title': 'Qui sommes-nous',
@@ -929,20 +956,28 @@
       'engage.bug': 'Signaler un bug',
       'engage.bugSub': 'Sur Discord',
       'legal.title': 'Mentions & confidentialité',
+      'legal.lead':
+        'Éditeur du site, droits SOLEA PIXEL, données utilisées et mentions officielles de Minecraft.',
+      'legal.rightsTitle': 'Droits SOLEA PIXEL',
+      'legal.rightsBody':
+        '<p>Le nom Solea Pixel, le logo, l’interface du launcher, l’identité du site et les contenus Solea Pixel Studio appartiennent à Solea Pixel / Solea Pixel Studio, sauf mention contraire.</p><ul><li>La copie, la redistribution ou la revente de la marque, de l’interface ou des assets propriétaires demande une autorisation.</li><li>Les mods et bibliothèques tiers restent soumis à leurs propres licences.</li></ul>',
       'legal.mentionsTitle': 'Éditeur / projet',
       'legal.mentionsBody':
-        'Solea Pixel est un projet communautaire indépendant. Minecraft est une marque de Mojang AB. Solea Pixel n’est pas affilié à Mojang AB ni Microsoft.',
+        '<p>Solea Pixel est un projet communautaire indépendant. Il édite ce site et présente le launcher SOLEA PIXEL.</p><ul><li>Minecraft est une marque de Mojang AB.</li><li>Solea Pixel n’est affilié ni à Mojang AB, ni à Microsoft.</li></ul>',
       'legal.privacyTitle': 'Confidentialité',
       'legal.privacyBody':
-        'Ce site n’utilise pas de traceurs publicitaires. Nous appelons l’API GitHub au chargement <strong>uniquement pour la ligne de version</strong> de l’installateur, et pouvons enregistrer ton <strong>choix de langue</strong> en local (localStorage). Aucun compte n’est requis pour consulter les pages.',
+        '<p>Ce site n’utilise pas de traceurs publicitaires et ne demande aucun compte.</p><ul><li>L’API GitHub sert <strong>uniquement</strong> à afficher la dernière version de l’installateur sur la page Téléchargements.</li><li>Le <strong>choix de langue</strong> peut être enregistré dans le navigateur (localStorage).</li></ul>',
+      'legal.minecraftTitle': 'Mentions légales Minecraft',
+      'legal.minecraftBody':
+        '<p>Minecraft® est une marque de Mojang Synergies AB.</p><p>Les conditions et mentions officielles Mojang / Microsoft sont disponibles ici :</p><p class="legal-page__links"><a href="https://www.minecraft.net/eula" target="_blank" rel="noopener noreferrer">EULA Minecraft</a><a href="https://www.minecraft.net/terms" target="_blank" rel="noopener noreferrer">Conditions d’utilisation Minecraft</a></p>',
       'legal.cookiesNote':
-        'Pas de cookies non essentiels : pas de bannière « cookies » pour de l’analyse. Si nous ajoutons un outil d’analytics optionnel plus tard, nous demanderons un consentement clair.',
+        'Ce site n’utilise pas de cookies non essentiels et n’affiche aucune bannière d’analyse. Si un outil de mesure optionnel est ajouté plus tard, un consentement clair sera demandé.',
       'legal.close': 'Fermer',
       'legal.nav': 'Mentions & confidentialité',
       'faq.tag': 'FAQ',
       'faq.title': 'Questions fréquentes',
       'faq.lead':
-        'Launcher, serveur, téléchargements, licence, SmartScreen, collaborations — les réponses regroupées ici.',
+        'Launcher, téléchargements, licence, SmartScreen, collaborations — les réponses regroupées ici.',
       'faq.q1': "Qu'est-ce que SOLEA PIXEL ?",
       'faq.a1':
         'Nous sommes une petite organisation de jeunes créateurs autour de Minecraft. Rejoins-nous sur les réseaux ou directement sur Discord.',
@@ -989,7 +1024,7 @@
         'Les serveurs payants ou monétisés dépendent de la façon dont tu utilises le contenu SOLEA PIXEL. Lis la <a href="/license/" target="_blank" rel="noopener noreferrer">licence SPL</a> (usage commercial & modpacks) avant de faire payer des joueurs ou de vendre un accès.',
       'faq.q16': 'Que faire si SmartScreen bloque l’installateur ?',
       'faq.a16':
-        'C’est fréquent pour les installateurs récents sur Windows. Ouvre <a href="#about-smartscreen-title">À propos du projet</a> et suis la section SmartScreen, ou utilise l’aide détaillée depuis cette même zone.',
+        'C’est fréquent pour les installateurs récents sur Windows. Ouvre <a href="/#features">À propos du projet</a> et suis la section SmartScreen, ou utilise l’aide détaillée depuis cette même zone.',
       'license.pageTitle': 'SOLEA PIXEL — Licence SPL',
       'license.metaDescription':
         'Licence Solea Pixel (SPL) v1.0 — autorisations, attribution, règles du launcher et des modpacks. Texte juridique officiel.',
@@ -1000,7 +1035,7 @@
       'license.tocNav': 'Sections de la licence',
       'license.heroLede':
         'Conditions pour le contenu SOLEA PIXEL, le launcher, les modpacks, la distribution et l’usage commercial — présentées en sections claires ci-dessous.',
-      'license.sourceLabel': 'Fichier source',
+      'license.sourceLabel': 'Texte officiel',
       'license.back': 'Retour au site',
       'license.source': 'Voir sur GitHub',
       'content.pageTitle': 'SOLEA PIXEL — Hub contenu',
@@ -1355,26 +1390,18 @@
   function applyI18n() {
     document.documentElement.lang = currentLang === 'fr' ? 'fr' : 'en'
     const profile = document.documentElement.dataset.i18nProfile
-    const desc =
-      profile === 'license'
-        ? t('license.metaDescription')
-        : profile === 'error404'
-          ? t('page404.metaDescription')
-          : profile === 'contentHub'
-            ? t('content.metaDescription')
-            : profile === 'discover'
-              ? t('discover.metaDescription')
-              : t('meta.description')
-    const shareTitle =
-      profile === 'license'
-        ? t('license.pageTitle')
-        : profile === 'error404'
-          ? t('page404.docTitle')
-          : profile === 'contentHub'
-            ? t('content.pageTitle')
-            : profile === 'discover'
-              ? t('discover.pageTitle')
-              : t('page.title')
+    const profileMeta = {
+      license: ['license.metaDescription', 'license.pageTitle'],
+      error404: ['page404.metaDescription', 'page404.docTitle'],
+      contentHub: ['content.metaDescription', 'content.pageTitle'],
+      discover: ['discover.metaDescription', 'discover.pageTitle'],
+      downloads: ['downloads.metaDescription', 'downloads.pageTitle'],
+      faq: ['faq.metaDescription', 'faq.pageTitle'],
+      legal: ['legal.metaDescription', 'legal.pageTitle'],
+    }
+    const picked = profileMeta[profile]
+    const desc = picked ? t(picked[0]) : t('meta.description')
+    const shareTitle = picked ? t(picked[1]) : t('page.title')
     const meta = document.querySelector('meta[name="description"]')
     if (meta) meta.setAttribute('content', desc)
     document.querySelector('meta[property="og:description"]')?.setAttribute('content', desc)

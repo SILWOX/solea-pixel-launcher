@@ -160,6 +160,20 @@ export function PortalIconMusic({ className }: { className?: string }) {
   )
 }
 
+export function PortalIconSearch({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden>
+      <circle cx="11" cy="11" r="6.25" stroke="currentColor" strokeWidth="1.8" />
+      <path
+        d="M16.2 16.2 20 20"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
+
 /** Flocon — toggle neige Noël (màj temporaire) */
 export function PortalIconSnow({ className }: { className?: string }) {
   return (

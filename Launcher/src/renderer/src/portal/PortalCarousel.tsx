@@ -113,6 +113,11 @@ export function PortalCarousel({
           className={`portal-carousel__track${switching ? ' is-switching' : ''}`}
           role="list"
         >
+          {!packs.length ? (
+            <p className="portal-carousel__empty" role="status">
+              {t('portal.searchEmpty')}
+            </p>
+          ) : null}
           {windowPacks.map(({ pack, offset, absIndex }) => {
             const theme = isModpackId(pack.id) ? MODPACK_THEME[pack.id] : null
             const isCenter = offset === 0
@@ -141,7 +146,16 @@ export function PortalCarousel({
                   className="portal-card__art"
                   style={theme ? { backgroundImage: `url(${theme.wallpaper})` } : undefined}
                   aria-hidden
-                />
+                >
+                  {theme?.sidebarIcon ? (
+                    <img
+                      className="portal-card__logo"
+                      src={theme.sidebarIcon}
+                      alt=""
+                      draggable={false}
+                    />
+                  ) : null}
+                </div>
                 <div className="portal-card__meta">
                   <p className="portal-card__name">{pack.displayName}</p>
                   {visibleTags.length > 0 ? (

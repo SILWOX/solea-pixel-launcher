@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-i18n-profile="error404">
+<html lang="en" spellcheck="false" data-i18n-profile="error404">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,18 +9,21 @@
       content="The page you requested was not found on Solea Pixel. Return to the home page or open the SPL license."
     />
     <title data-i18n="page404.docTitle">SOLEA PIXEL — Page not found</title>
-    <link rel="icon" type="image/png" href="/assets/logo.png" sizes="32x32" />
+    <link rel="icon" type="image/png" href="/assets/logo.png?v=s" sizes="32x32" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Press+Start+2P&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Syne:wght@600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Press+Start+2P&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/styles.css" />
     <link rel="stylesheet" href="/error404-fx.css" />
-    <link rel="stylesheet" href="/error404-v3.css" />
+    <link rel="stylesheet" href="/error404-v3.css?v=red6" />
+    <link rel="stylesheet" href="/styles-controls.css?v=jeune3" />
+    <link rel="stylesheet" href="/site-fit.css?v=fit7" />
+    <script src="/site-fit.js?v=fit7"></script>
   </head>
-  <body class="page-error">
+  <body class="page-error" spellcheck="false">
     <a class="skip-link" href="#page-error-main" data-i18n="page404.skip">Skip to content</a>
     <div class="ambient" aria-hidden="true">
       <div class="ambient__base"></div>
@@ -63,11 +66,16 @@
       <header class="page-error__top">
         <a class="nav-brand page-error__brand" href="/">
           <span class="nav-brand__mark">
-            <img src="/assets/logo.png" width="44" height="44" alt="" />
+            <img src="/assets/logo.png?v=s" width="44" height="44" alt="" />
           </span>
           <span class="nav-brand__type">
-            <span class="nav-brand__solea">SOLEA</span>
-            <span class="nav-brand__pixel">PIXEL</span>
+            <img
+              class="nav-brand__wordmark"
+              src="/assets/solea-pixel-wordmark.png?v=mojang"
+              width="220"
+              height="36"
+              alt="SOLEA PIXEL"
+            />
           </span>
         </a>
         <div class="page-error__lang-wrap">
@@ -259,7 +267,7 @@
 
     <script src="/i18n.js"></script>
     <script src="/error404-chapters.js"></script>
-    <script src="/error404-particles.js"></script>
+    <script src="/error404-particles.js?v=fit5"></script>
     <script>
       document.addEventListener('DOMContentLoaded', () => {
         if (window.SoleaI18n) window.SoleaI18n.init()
@@ -276,6 +284,6 @@
     <script src="/error404-void-sequel.js"></script>
     <script src="/error404-void-maze.js"></script>
     <script src="/error404-void-phase2.js"></script>
-    <script src="/error404-easter.js"></script>
+    <script src="/error404-easter.js?v=fit3"></script>
   </body>
 </html>

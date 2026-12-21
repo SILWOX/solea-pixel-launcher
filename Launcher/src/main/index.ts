@@ -132,9 +132,12 @@ import {
   getModpackActivityMap,
   recordModpackLastInstall,
   recordModpackLastPlay,
+  addModpackPlaySeconds,
   clearAllModpackActivity
 } from './modpackActivity.js'
 import { getQuickLaunchHint } from './quickLaunchHint.js'
+import { listRecentGames } from './recentGames.js'
+import { listModpackPlayHours } from './modpackPlaytime.js'
 import {
   syncLauncherMetaOnStartup,
   getLauncherMeta,
@@ -227,6 +230,19 @@ function getInstanceRoot(): string {
 
 function getInstanceRootForModpack(modpackId: ModpackId): string {
   return resolveInstanceRootForModpack(modpackId, loadSettings())
+}
+
+let packPlaySession: { id: ModpackId; startedAt: number } | null = null
+
+function beginPackPlaySession(id: ModpackId): void {
+  packPlaySession = { id, startedAt: Date.now() }
+}
+
+function flushPackPlaySession(): void {
+  const cur = packPlaySession
+  packPlaySession = null
+  if (!cur) return
+  addModpackPlaySeconds(cur.id, (Date.now() - cur.startedAt) / 1000)
 }
 
 function buildSettingsWithParentForModpack(
@@ -466,6 +482,7 @@ function runMinecraftGameWorker(
     }
 
     const onGameExitedUi = () => {
+      flushPackPlaySession()
       mainWindow?.webContents.send('game-exited')
       const st = loadSettings()
       if (st.discordRichPresence) {
@@ -641,6 +658,8 @@ function fitLauncherWindowSize(width: number, height: number): { width: number; 
 }
 
 let mainWindow: BrowserWindow | null = null
+let fakeInstallerWindow: BrowserWindow | null = null
+let fakeUninstallerWindow: BrowserWindow | null = null
 let discordPresenceRetryInterval: ReturnType<typeof setInterval> | null = null
 /** Évite une boucle : le 2ᵉ `before-quit` doit laisser la fermeture se terminer après nettoyage RPC. */
 let isQuittingPastDiscordCleanup = false
@@ -1124,16 +1143,31 @@ app.whenReady().then(() => {
   if (process.platform === 'win32') {
     app.setAppUserModelId(app.isPackaged ? 'fr.solea.pixel.launcher' : 'fr.solea.pixel.launcher.dev')
   }
-  createWindow()
-  setupAutoUpdater(mainWindow, loadSettings().updateChannel)
+  const fakeInstallerEnv = process.env.SOLEA_FAKE_INSTALLER
+  const fakeInstallerOnly =
+    (fakeInstallerEnv === '1' || fakeInstallerEnv === 'update') && process.env.SOLEA_TEST_MODE !== '1'
+  if (fakeInstallerOnly) {
+    openFakeInstallerWindow(fakeInstallerEnv === 'update' ? 'update' : 'install')
+  } else {
+    createWindow()
+    setupAutoUpdater(mainWindow, loadSettings().updateChannel)
 
-  discordPresenceRetryInterval = setInterval(() => {
-    if (!loadSettings().discordRichPresence) return
-    void reconnectDiscordRpcIfNeeded().then(() => void setMenuPresence(discordPresenceForActivePack()))
-  }, 30_000)
+    discordPresenceRetryInterval = setInterval(() => {
+      if (!loadSettings().discordRichPresence) return
+      void reconnectDiscordRpcIfNeeded().then(() => void setMenuPresence(discordPresenceForActivePack()))
+    }, 30_000)
+
+    if (fakeInstallerEnv === '1' || fakeInstallerEnv === 'update') {
+      openFakeInstallerWindow(fakeInstallerEnv === 'update' ? 'update' : 'install')
+    }
+  }
 
   app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow()
+    if (BrowserWindow.getAllWindows().length === 0) {
+      if (fakeInstallerOnly) {
+        openFakeInstallerWindow(fakeInstallerEnv === 'update' ? 'update' : 'install')
+      } else createWindow()
+    }
   })
 })
 
@@ -1436,6 +1470,10 @@ ipcMain.handle('modpack:quick-launch-hint', async (_e, rawId: unknown) => {
   if (!existsSync(join(root, '.solea-installed.json'))) return null
   return getQuickLaunchHint(root, spec.displayName)
 })
+
+ipcMain.handle('modpack:recent-games', () => listRecentGames(getInstanceRootForModpack, 5))
+
+ipcMain.handle('modpack:play-hours', () => listModpackPlayHours(getInstanceRootForModpack))
 
 ipcMain.handle('launcher:get-meta', () => getLauncherMeta())
 
@@ -1826,7 +1864,137 @@ function openDebugToolsWindow(): { ok: true } {
   return { ok: true }
 }
 
+/** Standalone custom setup UI — fake install / update only (no disk writes). */
+function openFakeInstallerWindow(flow: 'install' | 'update' = 'install'): { ok: true } {
+  if (fakeInstallerWindow && !fakeInstallerWindow.isDestroyed()) {
+    fakeInstallerWindow.focus()
+    return { ok: true }
+  }
+  const isUpdate = flow === 'update'
+  const title = isUpdate ? 'Mise à jour de Solea Pixel' : 'Installation de Solea Pixel'
+  const iconPath = getAppIconPath()
+  const icon = iconPath ? nativeImage.createFromPath(iconPath) : undefined
+  fakeInstallerWindow = new BrowserWindow({
+    width: 1020,
+    height: 660,
+    minWidth: 820,
+    minHeight: 560,
+    resizable: true,
+    maximizable: false,
+    show: false,
+    frame: false,
+    title,
+    backgroundColor: '#0a0c10',
+    autoHideMenuBar: true,
+    ...(icon && !icon.isEmpty() ? { icon } : {}),
+    webPreferences: {
+      preload: join(mainDir, '../preload/index.mjs'),
+      contextIsolation: true,
+      sandbox: false
+    }
+  })
+  if (process.platform === 'win32' && icon && !icon.isEmpty()) {
+    fakeInstallerWindow.setIcon(icon)
+  }
+  fakeInstallerWindow.webContents.on('page-title-updated', (event) => {
+    event.preventDefault()
+  })
+  fakeInstallerWindow.setTitle(title)
+  fakeInstallerWindow.on('ready-to-show', () => {
+    if (process.platform === 'win32' && icon && !icon.isEmpty()) {
+      fakeInstallerWindow?.setIcon(icon)
+    }
+    fakeInstallerWindow?.show()
+    fakeInstallerWindow?.focus()
+  })
+  fakeInstallerWindow.on('closed', () => {
+    fakeInstallerWindow = null
+    if (
+      (process.env.SOLEA_FAKE_INSTALLER === '1' || process.env.SOLEA_FAKE_INSTALLER === 'update') &&
+      BrowserWindow.getAllWindows().length === 0
+    ) {
+      app.quit()
+    }
+  })
+  const query = isUpdate
+    ? { solea: 'installer', flow: 'update' }
+    : { solea: 'installer' }
+  if (process.env.ELECTRON_RENDERER_URL) {
+    const base = process.env.ELECTRON_RENDERER_URL.replace(/\/$/, '')
+    const qs = new URLSearchParams(query).toString()
+    void fakeInstallerWindow.loadURL(`${base}/index.html?${qs}`)
+  } else {
+    void fakeInstallerWindow.loadFile(join(mainDir, '../renderer/index.html'), { query })
+  }
+  return { ok: true }
+}
+
 ipcMain.handle('debug-window:open', () => openDebugToolsWindow())
+ipcMain.handle('installer:open-fake', (_e, flow?: unknown) =>
+  openFakeInstallerWindow(flow === 'update' ? 'update' : 'install')
+)
+
+/** Custom uninstaller UI — fake when `fake=1` (test mode); no disk deletes. */
+function openFakeUninstallerWindow(opts?: { fake?: boolean }): { ok: true } {
+  if (fakeUninstallerWindow && !fakeUninstallerWindow.isDestroyed()) {
+    fakeUninstallerWindow.focus()
+    return { ok: true }
+  }
+  const fake = opts?.fake !== false
+  const iconPath = getAppIconPath()
+  const icon = iconPath ? nativeImage.createFromPath(iconPath) : undefined
+  fakeUninstallerWindow = new BrowserWindow({
+    width: 1020,
+    height: 660,
+    minWidth: 820,
+    minHeight: 560,
+    resizable: true,
+    maximizable: false,
+    show: false,
+    frame: false,
+    title: 'Désinstallation de Solea Pixel',
+    backgroundColor: '#0a0808',
+    autoHideMenuBar: true,
+    ...(icon && !icon.isEmpty() ? { icon } : {}),
+    webPreferences: {
+      preload: join(mainDir, '../preload/index.mjs'),
+      contextIsolation: true,
+      sandbox: false
+    }
+  })
+  if (process.platform === 'win32' && icon && !icon.isEmpty()) {
+    fakeUninstallerWindow.setIcon(icon)
+  }
+  fakeUninstallerWindow.webContents.on('page-title-updated', (event) => {
+    event.preventDefault()
+  })
+  fakeUninstallerWindow.setTitle('Désinstallation de Solea Pixel')
+  fakeUninstallerWindow.on('ready-to-show', () => {
+    if (process.platform === 'win32' && icon && !icon.isEmpty()) {
+      fakeUninstallerWindow?.setIcon(icon)
+    }
+    fakeUninstallerWindow?.show()
+    fakeUninstallerWindow?.focus()
+  })
+  fakeUninstallerWindow.on('closed', () => {
+    fakeUninstallerWindow = null
+  })
+  const query: Record<string, string> = { solea: 'uninstaller' }
+  if (fake) query.fake = '1'
+  if (process.env.ELECTRON_RENDERER_URL) {
+    const base = process.env.ELECTRON_RENDERER_URL.replace(/\/$/, '')
+    const qs = new URLSearchParams(query).toString()
+    void fakeUninstallerWindow.loadURL(`${base}/index.html?${qs}`)
+  } else {
+    void fakeUninstallerWindow.loadFile(join(mainDir, '../renderer/index.html'), { query })
+  }
+  return { ok: true }
+}
+
+ipcMain.handle('uninstaller:open', () => {
+  // Always open custom UI as fake for now (no disk deletes). Test mode uses the same safe path.
+  return openFakeUninstallerWindow({ fake: true })
+})
 
 ipcMain.handle('debug:get-snapshot', async () =>
   getDebugSnapshot(getInstanceRoot, isAnySoleaMinecraftRunning)
@@ -2098,6 +2266,7 @@ ipcMain.handle('game:launch', async () => {
     await new Promise<void>((r) => setImmediate(r))
     await runMinecraftGameWorker(launchOpts as unknown as Record<string, unknown>, 'launch')
     recordModpackLastPlay(spec.id)
+    beginPackPlaySession(spec.id)
 
     if (settings.discordRichPresence) {
       void initDiscordRpcIfNeeded().then(() =>

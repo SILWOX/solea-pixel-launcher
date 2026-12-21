@@ -12,6 +12,8 @@
     "site:serve": "npm --prefix Website run dev",
     "dev": "npm --prefix Launcher run dev",
     "dev:test": "npm --prefix Launcher run dev:test",
+    "dev:installer": "npm --prefix Launcher run dev:installer",
+    "dev:installer:update": "npm --prefix Launcher run dev:installer:update",
     "build": "npm --prefix Launcher run build",
     "preview": "npm --prefix Launcher run preview",
     "dist": "npm --prefix Launcher run dist",

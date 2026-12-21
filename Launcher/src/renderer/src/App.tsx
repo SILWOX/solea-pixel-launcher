@@ -38,6 +38,7 @@ import './portalChrome.css'
 import './login-v3.css'
 import './portalV1-refonte.css'
 import { MODPACK_THEME, MODPACK_HOME_LEAD_KEY, isModpackId, type ModpackIdUi } from './modpackTheme'
+import { pickModpackSuggestions } from './modpackSuggestions'
 import { useShellViewTransition } from './useShellViewTransition'
 import { AccountSkinViewer } from './AccountSkinViewer'
 import { AccountCapeModal } from './AccountCapeModal'
@@ -95,6 +96,7 @@ import {
   type PortalDownloadJob,
   type PortalDownloadRecent
 } from './portal'
+import { filterPacksBySearch } from './portal/packSearch'
 
 const DOWNLOAD_RECENT_KEY = 'solea.portal.downloadRecent'
 const DOWNLOAD_RECENT_CLEARED_KEY = 'solea.portal.downloadRecentClearedAt'
@@ -203,6 +205,7 @@ const FAKE_INSTALL_DEBUG_FILES = [
 function normalizeModpackDisplayName(id: string | null | undefined, displayName: string | null | undefined): string {
   if ((id ?? '').toLowerCase() === 'aeloria') return 'Better MC'
   if ((id ?? '').toLowerCase() === 'solea-optimised') return 'SOLEA OPTIMISED'
+  if ((id ?? '').toLowerCase() === 'bloodalypse') return 'BLOODALYPSE'
   if ((id ?? '').toLowerCase() === 'earthmc') return 'EarthMC'
   return displayName ?? ''
 }
@@ -756,6 +759,7 @@ function emptySettings(): LauncherSettingsUI {
       'mythic-trials-2': { ...packs },
       aeloria: { ...packs },
       'solea-optimised': { ...packs },
+      bloodalypse: { ...packs },
       earthmc: { ...packs }
     },
     uiLanguage: 'en',
@@ -1701,7 +1705,7 @@ function LoginGate({
 }
 
 export function App() {
-  const { t, setLocale, formatPercent, formatDate } = useI18n()
+  const { t, locale, setLocale, formatPercent, formatDate } = useI18n()
   const { pushToast } = useToast()
   const [screen, setScreen] = useState<'boot' | 'login' | 'app'>('boot')
   const [testMode, setTestMode] = useState(false)
@@ -1710,6 +1714,7 @@ export function App() {
   const [view, setView] = useState<'home' | 'news' | 'settings' | 'account' | 'screenshots'>('news')
   const [portalSection, setPortalSection] = useState<'home' | 'carousel'>('home')
   const [portalCarouselIndex, setPortalCarouselIndex] = useState(0)
+  const [portalPackSearchQuery, setPortalPackSearchQuery] = useState('')
   const [portalAccountOpen, setPortalAccountOpen] = useState(false)
   /** Pack settings popup (PORTAL) — null = closed. */
   const [packSettingsPackId, setPackSettingsPackId] = useState<ModpackIdUi | null>(null)
@@ -1799,10 +1804,16 @@ export function App() {
   const [modpackActivityById, setModpackActivityById] = useState<
     Record<string, { lastPlayAt?: string; lastInstallAt?: string }>
   >({})
-  const [quickLaunchHint, setQuickLaunchHint] = useState<{
-    kind: 'world' | 'server' | 'instance'
-    label: string
-  } | null>(null)
+  const [recentGames, setRecentGames] = useState<
+    {
+      modpackId: string
+      worldName: string | null
+      worldFolder: string | null
+      atMs: number
+      kind: 'world' | 'server' | 'pack'
+    }[]
+  >([])
+  const [playHoursById, setPlayHoursById] = useState<Record<string, number>>({})
   const [bootProgress, setBootProgress] = useState(0)
   const [bootDots, setBootDots] = useState(1)
   const [accountSkinKey, setAccountSkinKey] = useState(0)
@@ -2023,12 +2034,16 @@ export function App() {
   }, [allModpacksAction])
 
   const refreshModpackActivity = useCallback(async () => {
-    const [m, meta] = await Promise.all([
+    const [m, meta, recent, hours] = await Promise.all([
       window.solea.getModpackActivity(),
-      window.solea.getLauncherMeta()
+      window.solea.getLauncherMeta(),
+      window.solea.getRecentGames().catch(() => []),
+      window.solea.getModpackPlayHours().catch(() => ({}))
     ])
     setModpackActivityById(m)
     setLauncherMeta(meta)
+    setRecentGames(recent)
+    setPlayHoursById(hours)
   }, [])
 
   const refreshAuth = useCallback(async () => {
@@ -2202,7 +2217,7 @@ export function App() {
       bootSplashUrl,
       logoUrl,
       soleaLoginLogoUrl,
-      ...Object.values(MODPACK_THEME).flatMap((t) => [t.wallpaper, t.sidebarIcon])
+      ...Object.values(MODPACK_THEME).flatMap((t) => [t.wallpaper, t.sidebarIcon, t.banner])
     ])
     const imgs: HTMLImageElement[] = []
     for (const src of urls) {
@@ -2314,17 +2329,45 @@ export function App() {
     return () => window.clearTimeout(refreshTimer)
   }, [screen, loadAccounts, refreshAllModpacksAction])
 
+  const portalCarouselPacks = useMemo(
+    () => modpacksList.filter((m) => isModpackId(m.id)),
+    [modpacksList]
+  )
+
+  useEffect(() => {
+    if (portalSection !== 'carousel' && portalPackSearchQuery) {
+      setPortalPackSearchQuery('')
+    }
+  }, [portalSection, portalPackSearchQuery])
+
+  /** Tape → le carrousel se place sur le premier pack qui match (reste dessus à la fermeture). */
+  useEffect(() => {
+    const q = portalPackSearchQuery.trim()
+    if (!q || portalCarouselPacks.length === 0) return
+    const matches = filterPacksBySearch(portalCarouselPacks, q)
+    if (!matches.length) return
+    const idx = portalCarouselPacks.findIndex((m) => m.id === matches[0]!.id)
+    if (idx >= 0) setPortalCarouselIndex(idx)
+  }, [portalPackSearchQuery, portalCarouselPacks])
+
+  useEffect(() => {
+    if (portalCarouselPacks.length === 0) return
+    if (portalCarouselIndex >= portalCarouselPacks.length) {
+      setPortalCarouselIndex(0)
+    }
+  }, [portalCarouselPacks, portalCarouselIndex])
+
   /** Prefetch wallpaper + focused pack action-info while browsing the carousel. */
   useEffect(() => {
     if (screen !== 'app' || view !== 'news' || portalSection !== 'carousel') return
-    const packs = modpacksList.filter((m) => isModpackId(m.id))
+    const packs = portalCarouselPacks
     if (!packs.length) return
     const focused = packs[((portalCarouselIndex % packs.length) + packs.length) % packs.length]
     if (!focused || !isModpackId(focused.id)) return
     const wall = MODPACK_THEME[focused.id].wallpaper
     const img = new Image()
     img.src = wall
-  }, [screen, view, portalSection, portalCarouselIndex, modpacksList])
+  }, [screen, view, portalSection, portalCarouselIndex, portalCarouselPacks])
 
   useEffect(() => {
     if (screen !== 'app') return
@@ -2418,8 +2461,11 @@ export function App() {
   }
 
   useEffect(() => {
-    return window.solea.onGameExited(() => setLaunchPhase('idle'))
-  }, [])
+    return window.solea.onGameExited(() => {
+      setLaunchPhase('idle')
+      void refreshModpackActivity()
+    })
+  }, [refreshModpackActivity])
 
   useEffect(() => {
     setPortalAmbientSuspendedByGame(launchPhase === 'launching' || launchPhase === 'running')
@@ -2429,11 +2475,14 @@ export function App() {
     if (launchPhase !== 'running') return
     const id = window.setInterval(() => {
       void window.solea.isGameRunning().then((run) => {
-        if (!run) setLaunchPhase('idle')
+        if (!run) {
+          setLaunchPhase('idle')
+          void refreshModpackActivity()
+        }
       })
     }, 2500)
     return () => window.clearInterval(id)
-  }, [launchPhase])
+  }, [launchPhase, refreshModpackActivity])
 
   useEffect(() => {
     void window.solea.getMemoryStats().then(
@@ -2731,41 +2780,38 @@ export function App() {
     return { lastPlay: fmt(a?.lastPlayAt), lastLauncherUpdate }
   }, [activeModpackId, modpackActivityById, launcherMeta, formatDate])
 
-  const quickLaunchPick = useMemo(() => {
-    if (!allModpacksAction?.length) return null
-    const candidates = allModpacksAction.filter(
-      (p) => isModpackId(p.id) && !p.needsInstall && !p.error
-    )
-    if (candidates.length === 0) return null
-    let best: { id: ModpackIdUi; lastPlayAt: string; displayName: string } | null = null
-    for (const p of candidates) {
-      const lp = modpackActivityById[p.id]?.lastPlayAt
-      if (!lp) continue
-      if (!best || new Date(lp).getTime() > new Date(best.lastPlayAt).getTime()) {
-        best = { id: p.id as ModpackIdUi, lastPlayAt: lp, displayName: p.displayName }
-      }
-    }
-    return best
-  }, [allModpacksAction, modpackActivityById])
-
-  const quickLaunchAnyInstalled = useMemo(() => {
-    if (!allModpacksAction?.length) return false
-    return allModpacksAction.some((p) => isModpackId(p.id) && !p.needsInstall && !p.error)
-  }, [allModpacksAction])
-
-  useEffect(() => {
-    if (!quickLaunchPick) {
-      setQuickLaunchHint(null)
-      return
-    }
-    let cancelled = false
-    void window.solea.getQuickLaunchHint(quickLaunchPick.id).then((h) => {
-      if (!cancelled) setQuickLaunchHint(h)
+  const portalRecentGames = useMemo(() => {
+    const byId = new Map((allModpacksAction ?? []).map((p) => [p.id, p] as const))
+    return recentGames.flatMap((g) => {
+      if (!isModpackId(g.modpackId)) return []
+      const pack = byId.get(g.modpackId)
+      if (pack && (pack.needsInstall || pack.error)) return []
+      const world = g.worldName?.trim()
+      return [
+        {
+          key: `${g.modpackId}:${g.kind}:${g.worldFolder ?? ''}:${g.atMs}`,
+          packId: g.modpackId,
+          displayName: pack?.displayName ?? g.modpackId,
+          logo: MODPACK_THEME[g.modpackId].sidebarIcon,
+          worldLabel: world || t('portal.lastWorldNone')
+        }
+      ]
     })
-    return () => {
-      cancelled = true
-    }
-  }, [quickLaunchPick])
+  }, [allModpacksAction, recentGames, t])
+
+  const portalSuggestions = useMemo(() => {
+    return pickModpackSuggestions({
+      packs: portalCarouselPacks,
+      playHoursById,
+      recentPackIds: recentGames.map((g) => g.modpackId),
+      lastPlayAtById: Object.fromEntries(
+        Object.entries(modpackActivityById).map(([id, rec]) => [id, rec.lastPlayAt])
+      ),
+      logoOf: (id) => MODPACK_THEME[id].sidebarIcon,
+      wallpaperOf: (id) => MODPACK_THEME[id].wallpaper,
+      limit: 4
+    })
+  }, [portalCarouselPacks, playHoursById, recentGames, modpackActivityById])
 
   const setNum = (key: keyof LauncherSettingsUI, v: string, allowNull = false) => {
     if (allowNull && v === '') {
@@ -3411,10 +3457,10 @@ export function App() {
     }
   }
 
-  const onQuickLaunchFromNews = () => {
-    if (!quickLaunchPick) return
+  const onPlayRecent = (packId: string) => {
+    if (!isModpackId(packId)) return
     tryLeaveSettings(async () => {
-      await runSelectModpack(quickLaunchPick.id)
+      await runSelectModpack(packId)
       await onLaunchOrClose()
     })
   }
@@ -3827,6 +3873,10 @@ export function App() {
         onRemoveAccount={(uuid) => void onRemoveAccount(uuid)}
         hideAccount={Boolean(activeAcc?.offline) && accounts.length === 0}
         hideSkins={Boolean(activeAcc?.offline)}
+        showPackSearch={view === 'news' && portalSection === 'carousel'}
+        packSearchQuery={portalPackSearchQuery}
+        onPackSearchQueryChange={setPortalPackSearchQuery}
+        onPackSearchDismiss={() => setPortalPackSearchQuery('')}
       />
 
       <div
@@ -4057,18 +4107,16 @@ export function App() {
               t={t}
               versionLabel={LAUNCHER_VERSION_DISPLAY}
               changelog={LAUNCHER_CHANGELOG}
-              lastPlayed={
-                quickLaunchPick && isModpackId(quickLaunchPick.id)
-                  ? {
-                      id: quickLaunchPick.id,
-                      displayName: quickLaunchPick.displayName,
-                      wallpaper: MODPACK_THEME[quickLaunchPick.id].wallpaper,
-                      lastPlayLabel: formatDate(new Date(quickLaunchPick.lastPlayAt)),
-                      hint: quickLaunchHint?.label ?? null
-                    }
-                  : null
-              }
-              onPlayLast={onQuickLaunchFromNews}
+              recentGames={portalRecentGames}
+              suggestions={portalSuggestions}
+              locale={locale}
+              reduceMotion={reduceMotionEffective}
+              onPlayRecent={onPlayRecent}
+              onOpenSuggestion={(id) => {
+                if (!isModpackId(id)) return
+                void playUiSound('click', uiSoundPrefs)
+                selectModpack(id)
+              }}
               social={newsHubSocialRows().map((row) => ({
                 id: row.id,
                 url: row.url,
@@ -4090,13 +4138,11 @@ export function App() {
             />
             <PortalCarousel
               t={t}
-              packs={modpacksList
-                .filter((m) => isModpackId(m.id))
-                .map((m) => ({
-                  id: m.id,
-                  displayName: m.displayName,
-                  description: t(MODPACK_HOME_LEAD_KEY[m.id as ModpackIdUi])
-                }))}
+              packs={portalCarouselPacks.map((m) => ({
+                id: m.id,
+                displayName: m.displayName,
+                description: t(MODPACK_HOME_LEAD_KEY[m.id as ModpackIdUi])
+              }))}
               index={portalCarouselIndex}
               onIndexChange={setPortalCarouselIndex}
               onSelectPlay={(id) => {
@@ -4695,6 +4741,18 @@ export function App() {
                         onClick={() => void window.solea.openUserDataFolder()}
                       >
                         {t('settings.userData')}
+                      </button>
+                    </div>
+                    <div className="portal-settings__danger-zone">
+                      <p className="portal-settings__danger-hint">{t('settings.uninstallLauncherHint')}</p>
+                      <button
+                        type="button"
+                        className="portal-settings__uninstall-btn portal-rift-hover"
+                        onClick={() => {
+                          void window.solea.openLauncherUninstaller({ fake: testMode || undefined })
+                        }}
+                      >
+                        {t('settings.uninstallLauncher')}
                       </button>
                     </div>
                   </section>

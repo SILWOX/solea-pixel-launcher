@@ -484,28 +484,28 @@ html[data-ui-v3='1'][data-ui-preset='solea_pixel']
   color: var(--v3-text);
 }
 
-/* Jouer â€” or abeille uniquement hors pages modpack thÃ©matisÃ©es */
+/* Jouer — tokens thème (nouveaux packs inclus via --accent / --v4-gold sur .theme-*). */
 html[data-ui-v3='1']:not([data-ui-preset='solea_pixel'])
   .app-chrome
-  .shell-main:not(.settings-mode):not(.theme-palamod):not(.theme-wither-storm):not(.theme-mythic-trials-1):not(.theme-mythic-trials-2):not(.theme-aeloria):not(.theme-solea-optimised):not(.theme-earthmc)
+  .shell-main:not(.settings-mode)
   .btn-play:not(.btn-play-close) {
   background: linear-gradient(
     152deg,
-    var(--accent-bee-bright, #ffe082) 0%,
-    var(--accent-bee, #ffd54a) 32%,
-    var(--accent-bee-deep, #ffb300) 68%,
-    var(--accent-bee-amber, #ffab00) 100%
+    var(--v4-gold-bright, var(--accent-bee-bright, #ffe082)) 0%,
+    var(--v4-gold, var(--accent-bee, #ffd54a)) 32%,
+    var(--v4-gold-deep, var(--accent-bee-deep, #ffb300)) 68%,
+    var(--accent-bee-amber, var(--v4-gold-deep, #ffab00)) 100%
   );
-  border: 1px solid color-mix(in srgb, var(--accent-bee, #ffd54a) 72%, rgba(255, 255, 255, 0.38));
+  border: 1px solid color-mix(in srgb, var(--portal-accent, var(--accent-bee, #ffd54a)) 72%, rgba(255, 255, 255, 0.38));
   color: var(--v3-primary-btn-fg, #1a1008);
   text-shadow: var(--v3-primary-btn-text-shadow, 0 1px 0 rgba(255, 255, 255, 0.42));
   font-weight: 800;
   letter-spacing: 0.02em;
   box-shadow:
-    0 14px 40px color-mix(in srgb, var(--accent-bee, #ffd54a) 44%, transparent),
+    0 14px 40px color-mix(in srgb, var(--accent-glow, var(--accent-bee, #ffd54a)) 44%, transparent),
     0 5px 16px rgba(0, 0, 0, 0.32),
     inset 0 1px 0 rgba(255, 255, 255, 0.5),
-    inset 0 -2px 0 color-mix(in srgb, var(--accent-bee-deep, #ffb300) 55%, transparent);
+    inset 0 -2px 0 color-mix(in srgb, var(--v4-gold-deep, var(--accent-bee-deep, #ffb300)) 55%, transparent);
 }
 
 /* Enregistrer (réglages) — accent thème / or studio */
@@ -557,15 +557,16 @@ html[data-ui-v3='1'][data-ui-preset='solea_pixel'] .app-chrome .shell-main.setti
     inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
+/* Défaut via tokens thème — les .theme-* (dont nouveaux packs) surchargent via --accent / --v4-gold. */
 html[data-ui-v3='1'][data-ui-preset='solea_pixel']
   .app-chrome
-  .shell-main:not(.settings-mode):not(.theme-palamod):not(.theme-wither-storm):not(.theme-mythic-trials-1):not(.theme-mythic-trials-2):not(.theme-aeloria):not(.theme-solea-optimised):not(.theme-earthmc)
+  .shell-main:not(.settings-mode)
   .btn-play:not(.btn-play-close) {
   background: linear-gradient(
     180deg,
     color-mix(in srgb, var(--accent-orange) 88%, white 12%) 0%,
     var(--accent-orange, #ff6a1a) 48%,
-    var(--accent-bee-deep, #e85a10) 100%
+    var(--accent-bee-deep, var(--v4-gold-deep, #e85a10)) 100%
   );
   border: 1px solid color-mix(in srgb, var(--accent-orange) 65%, rgba(255, 255, 255, 0.2));
   color: #fff;
@@ -579,7 +580,7 @@ html[data-ui-v3='1'][data-ui-preset='solea_pixel']
 
 html[data-ui-v3='1']:not([data-ui-preset='solea_pixel'])
   .app-chrome
-  .shell-main:not(.settings-mode):not(.theme-palamod):not(.theme-wither-storm):not(.theme-mythic-trials-1):not(.theme-mythic-trials-2):not(.theme-aeloria):not(.theme-solea-optimised):not(.theme-earthmc)
+  .shell-main:not(.settings-mode)
   .btn-play:not(.btn-play-close) {
   color: var(--v3-primary-btn-fg, #1a1008);
   text-shadow: var(--v3-primary-btn-text-shadow, 0 1px 0 rgba(255, 255, 255, 0.38));
@@ -588,7 +589,7 @@ html[data-ui-v3='1']:not([data-ui-preset='solea_pixel'])
 
 html[data-ui-v3='1'][data-ui-preset='solea_pixel']
   .app-chrome
-  .shell-main:not(.settings-mode):not(.theme-palamod):not(.theme-wither-storm):not(.theme-mythic-trials-1):not(.theme-mythic-trials-2):not(.theme-aeloria):not(.theme-solea-optimised):not(.theme-earthmc)
+  .shell-main:not(.settings-mode)
   .btn-play:not(.btn-play-close) {
   color: #fff;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
@@ -652,12 +653,19 @@ html[data-ui-v3='1'] .app-chrome .shell-main.theme-earthmc .btn-play:not(.btn-pl
   box-shadow: 0 10px 38px rgba(6, 182, 212, 0.44);
 }
 
+html[data-ui-v3='1'] .app-chrome .shell-main.theme-bloodalypse .btn-play:not(.btn-play-close) {
+  background: linear-gradient(180deg, #f87171 0%, #dc2626 52%, #991b1b 100%);
+  border: 1px solid color-mix(in srgb, #dc2626 62%, rgba(255, 255, 255, 0.22));
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 10px 38px rgba(220, 38, 38, 0.44);
+}
+
 .app-chrome[data-ui-v3='1'] .shell-main:not(.settings-mode) .btn-play .btn-play-label {
   color: inherit;
   text-shadow: inherit;
 }
 
-.app-chrome[data-ui-v3='1'] .btn-play:hover,
 .app-chrome[data-ui-v3='1'] .btn-save:hover,
 .app-chrome[data-ui-v3='1'] .btn-muted:hover,
 .app-chrome[data-ui-v3='1'] .btn-check-update:hover,
@@ -668,18 +676,26 @@ html[data-ui-v3='1'] .app-chrome .shell-main.theme-earthmc .btn-play:not(.btn-pl
   box-shadow: var(--v3-shadow-md);
 }
 
-/* Pack PORTAL : jamais de lift (rim blanc reste aligné). */
+/* Lift hors .portal-pack uniquement */
+.app-chrome[data-ui-v3='1'] .btn-play:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--v3-border-strong);
+  box-shadow: var(--v3-shadow-md);
+}
+
+/* Pack PORTAL : jamais de lift (rim blanc reste aligné) — tout nouveau pack inclus. */
 .app-chrome[data-ui-v3='1'] .portal-pack .btn-play:hover,
 .app-chrome[data-ui-v3='1'] .portal-pack .btn-play:focus-visible,
 .app-chrome[data-ui-v3='1'] .portal-pack .btn-play:active,
 .app-chrome[data-ui-v3='1'] .portal-pack .home-action-deck .play-row .btn-play:hover:not(:disabled),
-.app-chrome[data-ui-v3='1'] .portal-pack .home-action-deck .play-row .btn-play:active:not(:disabled) {
+.app-chrome[data-ui-v3='1'] .portal-pack .home-action-deck .play-row .btn-play:active:not(:disabled),
+.app-chrome[data-ui-v3='1'] .portal-pack .portal-cta-rim:hover .btn-play:not(:disabled) {
   transform: none !important;
 }
 
 html[data-ui-v3='1']:not([data-ui-preset='solea_pixel'])
   .app-chrome
-  .shell-main:not(.settings-mode):not(.theme-palamod):not(.theme-wither-storm):not(.theme-mythic-trials-1):not(.theme-mythic-trials-2):not(.theme-aeloria):not(.theme-solea-optimised):not(.theme-earthmc)
+  .shell-main:not(.settings-mode)
   .home-action-deck
   .play-row
   .btn-play:hover:not(:disabled) {
@@ -693,7 +709,7 @@ html[data-ui-v3='1']:not([data-ui-preset='solea_pixel'])
 
 html[data-ui-v3='1'][data-ui-preset='solea_pixel']
   .app-chrome
-  .shell-main:not(.settings-mode):not(.theme-palamod):not(.theme-wither-storm):not(.theme-mythic-trials-1):not(.theme-mythic-trials-2):not(.theme-aeloria):not(.theme-solea-optimised):not(.theme-earthmc)
+  .shell-main:not(.settings-mode)
   .home-action-deck
   .play-row
   .btn-play:hover:not(:disabled) {
@@ -702,6 +718,11 @@ html[data-ui-v3='1'][data-ui-preset='solea_pixel']
     0 20px 50px color-mix(in srgb, var(--accent-orange) 45%, transparent),
     0 8px 24px rgba(0, 0, 0, 0.42),
     inset 0 1px 0 rgba(255, 255, 255, 0.34);
+}
+
+html[data-ui-v3='1'] .app-chrome .portal-pack .home-action-deck .play-row .btn-play:hover:not(:disabled) {
+  transform: none !important;
+  filter: brightness(1.06);
 }
 
 .app-chrome[data-ui-v3='1'] .btn-play:focus-visible,

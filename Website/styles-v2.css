@@ -409,20 +409,30 @@ html[data-active-section='features'] .site-v2 .ambient-blob--about {
 .site-v2 .tilt-frame {
   width: 100%;
   border-radius: 20px;
-  border: 1px solid var(--v2-edge-strong);
-  box-shadow:
-    0 12px 32px rgba(0, 0, 0, 0.28),
-    0 0 28px rgba(255, 180, 40, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  border: 0;
+  outline: none;
+  box-shadow: none;
   /* Cadre décoratif uniquement — ne clippe jamais mockup / infobulles */
   overflow: visible;
-  background: rgba(8, 6, 10, 0.35);
+  background: transparent;
   padding: 0.7rem;
+}
+
+.site-v2 .tilt-wrap:hover .tilt-frame,
+.site-v2 .tilt-wrap:focus-visible .tilt-frame,
+.site-v2 .tilt-wrap:focus-within .tilt-frame {
+  border: 0;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
 }
 
 .site-v2 .tilt-inner {
   overflow: visible;
   transform-origin: 50% 45%;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
 }
 
 .site-v2 .tilt-mockup {
@@ -438,9 +448,7 @@ html[data-active-section='features'] .site-v2 .ambient-blob--about {
   transform-origin: 50% 40%;
   box-shadow:
     0 28px 56px rgba(0, 0, 0, 0.62),
-    0 10px 24px rgba(0, 0, 0, 0.4),
-    0 0 0 1px rgba(255, 196, 74, 0.16),
-    0 0 40px rgba(255, 160, 40, 0.12);
+    0 10px 24px rgba(0, 0, 0, 0.4);
 }
 
 .site-v2 .tilt-mockup__img {
@@ -450,7 +458,7 @@ html[data-active-section='features'] .site-v2 .ambient-blob--about {
 }
 
 .site-v2 .tilt-mockup--rotate {
-  aspect-ratio: 1024 / 575;
+  aspect-ratio: 16 / 9;
 }
 
 .site-v2 .tilt-mockup--rotate .tilt-mockup__img {
@@ -625,7 +633,9 @@ html[data-active-section='features'] .site-v2 .ambient-blob--about {
   .site-v2 .tilt-frame {
     padding: 0;
     overflow: hidden;
-    background: #0a080c;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
   }
 
   .site-v2 .tilt-mockup {

@@ -224,11 +224,6 @@
         moved: false,
       }
       suppressClick = false
-      try {
-        track.setPointerCapture(e.pointerId)
-      } catch {
-        /* ignore */
-      }
     })
 
     track.addEventListener('selectstart', (e) => {
@@ -240,13 +235,20 @@
 
     track.addEventListener('pointermove', (e) => {
       if (!drag || e.pointerId !== drag.pid) return
-      const dx = e.clientX - drag.x
-      if (!drag.moved && Math.abs(dx) < DRAG_THRESHOLD) return
+      const fitScale =
+        window.SoleaSiteFit && typeof window.SoleaSiteFit.scale === 'function' ? window.SoleaSiteFit.scale() : 1
+      const dx = (e.clientX - drag.x) / (fitScale || 1)
+      if (!drag.moved && Math.abs(e.clientX - drag.x) < DRAG_THRESHOLD) return
       if (!drag.moved) {
         drag.moved = true
         suppressClick = true
         state.dragging = true
         track.classList.add('is-dragging')
+        try {
+          track.setPointerCapture(e.pointerId)
+        } catch {
+          /* ignore */
+        }
         try {
           window.getSelection && window.getSelection().removeAllRanges()
         } catch {

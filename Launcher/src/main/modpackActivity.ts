@@ -6,6 +6,7 @@ import type { ModpackId } from './modpacks.js'
 export type ModpackActivityRecord = {
   lastPlayAt?: string
   lastInstallAt?: string
+  playSeconds?: number
 }
 
 type ActivityFile = Partial<Record<ModpackId, ModpackActivityRecord>>
@@ -39,6 +40,15 @@ export function recordModpackLastPlay(modpackId: ModpackId): void {
   const all = readAll()
   const cur = all[modpackId] ?? {}
   all[modpackId] = { ...cur, lastPlayAt: new Date().toISOString() }
+  writeAll(all)
+}
+
+export function addModpackPlaySeconds(modpackId: ModpackId, seconds: number): void {
+  if (!Number.isFinite(seconds) || seconds < 8) return
+  const all = readAll()
+  const cur = all[modpackId] ?? {}
+  const prev = typeof cur.playSeconds === 'number' && Number.isFinite(cur.playSeconds) ? cur.playSeconds : 0
+  all[modpackId] = { ...cur, playSeconds: Math.round(prev + seconds) }
   writeAll(all)
 }
 

@@ -409,8 +409,12 @@ function initTilt() {
     if (!e.isPrimary) return
     const r = wrap.getBoundingClientRect()
     if (r.width < 1 || r.height < 1) return
-    ax = (e.clientX - r.left) / r.width - 0.5
-    ay = (e.clientY - r.top) / r.height - 0.5
+    const p =
+      window.SoleaSiteFit && typeof window.SoleaSiteFit.point === 'function'
+        ? window.SoleaSiteFit.point(e.clientX, e.clientY)
+        : { x: e.clientX, y: e.clientY }
+    ax = (p.x - r.left) / r.width - 0.5
+    ay = (p.y - r.top) / r.height - 0.5
     pointerInside = true
     schedule()
   }
@@ -443,6 +447,10 @@ function scrollSectionToTop(el, root, behavior) {
 function openLegalDialog() {
   const dialog = document.getElementById('legal-dialog')
   if (!dialog) return
+  if (dialog.open) {
+    dialog.querySelector('.legal-dialog__close')?.focus()
+    return
+  }
   if (typeof dialog.showModal === 'function') {
     dialog.showModal()
   } else {
@@ -463,6 +471,10 @@ function initLegalDialog() {
   dialog.querySelectorAll('[data-legal-dismiss]').forEach((btn) => {
     btn.addEventListener('click', () => dialog.close())
   })
+
+  /* footer-solea.js may already bind the same opener */
+  if (window.__soleaLegalModalBound) return
+  window.__soleaLegalModalBound = true
 
   document.body.addEventListener('click', (e) => {
     const trigger = e.target.closest('a.js-legal-modal-open')
@@ -502,9 +514,38 @@ function initSmartscreenHelpDialog() {
   })
 }
 
+function redirectMovedHashes() {
+  const raw = (location.hash || '').replace(/^#/, '')
+  const dest =
+    raw === 'downloads' ? '/downloads/' : raw === 'faq' ? '/faq/' : raw === 'legal' ? '/legal/' : ''
+  if (!dest) return false
+  if (!document.getElementById('hub')) return false
+  location.replace(dest)
+  return true
+}
+
 function initSnapPage() {
   const root = document.querySelector('.snap-root')
   if (!root) return
+  if (redirectMovedHashes()) return
+
+  /* Pages séparées : garder le scroll interne, sans réécrire l’URL en #hub. */
+  if (!document.getElementById('hub')) {
+    const navEl = document.querySelector('.nav')
+    const forwardWheelToRoot = (e) => {
+      if (e.ctrlKey || e.metaKey) return
+      if ([...document.querySelectorAll('dialog')].some((d) => d.open)) return
+      e.preventDefault()
+      root.scrollTop += e.deltaY
+    }
+    navEl?.addEventListener('wheel', forwardWheelToRoot, { passive: false })
+    const syncStandaloneNav = () => {
+      document.documentElement.toggleAttribute('data-nav-scrolled', root.scrollTop >= 56)
+    }
+    root.addEventListener('scroll', () => requestAnimationFrame(syncStandaloneNav), { passive: true })
+    syncStandaloneNav()
+    return
+  }
 
   if ('scrollRestoration' in history) {
     history.scrollRestoration = 'manual'
@@ -688,6 +729,7 @@ function initSnapPage() {
     snapToHomeUnlessDeepLink()
   })
   window.addEventListener('hashchange', () => {
+    if (redirectMovedHashes()) return
     const raw = (location.hash || '').replace(/^#/, '')
     if (!raw) {
       root.scrollTop = 0
@@ -697,8 +739,7 @@ function initSnapPage() {
       return
     }
     if (raw === 'legal') {
-      openLegalDialog()
-      replaceLocationHash(activeSectionId || 'hub')
+      location.replace('/legal/')
       return
     }
     const el = document.getElementById(raw)
@@ -842,7 +883,7 @@ function initSectionInview(sectionId, inviewClass) {
   window.setTimeout(() => {
     if (el.classList.contains(inviewClass)) return
     const r = el.getBoundingClientRect()
-    const vh = window.innerHeight || 0
+    const vh = window.SoleaSiteFit ? window.SoleaSiteFit.height() : window.innerHeight || 0
     if (r.top < vh * 0.92 && r.bottom > vh * 0.08) mark()
   }, 450)
 }
@@ -860,6 +901,7 @@ function initFaqAriaExpanded() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  if (redirectMovedHashes()) return
   if (window.SoleaI18n) window.SoleaI18n.init()
   initLegalDialog()
   initSmartscreenHelpDialog()

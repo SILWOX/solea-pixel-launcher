@@ -1,30 +1,25 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-i18n-profile="legal">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Mentions &amp; confidentialité — SOLEA PIXEL</title>
-    <meta
-      name="description"
-      content="Mentions légales et confidentialité Solea Pixel : éditeur du projet, absence de traceurs publicitaires, API GitHub pour la version, choix de langue local."
-    />
+    <meta name="description" content="Mentions légales SOLEA PIXEL, confidentialité, et liens légaux officiels Minecraft de Mojang et Microsoft." />
+    <title data-i18n="legal.pageTitle">Mentions & confidentialité — SOLEA PIXEL</title>
     <link rel="canonical" href="https://soleapixel.com/legal/" />
-    <link rel="icon" type="image/png" href="/assets/logo.png" sizes="32x32" />
-    <link rel="apple-touch-icon" href="/assets/logo.png" />
+    <link rel="icon" type="image/png" href="/assets/logo.png?v=s" sizes="32x32" />
+    <link rel="icon" type="image/png" href="/assets/logo.png?v=s" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/assets/logo.png?v=s" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#ffd54a" />
     <meta property="og:site_name" content="SOLEA PIXEL" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://soleapixel.com/legal/" />
     <meta property="og:title" content="Mentions & confidentialité — SOLEA PIXEL" />
-    <meta
-      property="og:description"
-      content="Mentions légales et confidentialité du site Solea Pixel."
-    />
-    <meta name="theme-color" content="#ffd54a" />
+    <meta property="og:description" content="Mentions légales SOLEA PIXEL, confidentialité, et liens légaux officiels Minecraft de Mojang et Microsoft." />
     <meta property="og:image" content="https://soleapixel.com/assets/og-discord.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Mentions & confidentialité — SOLEA PIXEL" />
-    <meta name="twitter:description" content="Mentions légales et confidentialité du site Solea Pixel." />
-    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:description" content="Mentions légales SOLEA PIXEL, confidentialité, et liens légaux officiels Minecraft de Mojang et Microsoft." />
     <meta name="twitter:image" content="https://soleapixel.com/assets/og-discord.jpg" />
     <script type="application/ld+json">
       {
@@ -32,97 +27,224 @@
         "@type": "WebPage",
         "name": "Mentions & confidentialité — SOLEA PIXEL",
         "url": "https://soleapixel.com/legal/",
-        "description": "Mentions légales et confidentialité Solea Pixel.",
-        "isPartOf": {
-          "@type": "WebSite",
-          "name": "SOLEA PIXEL",
-          "url": "https://soleapixel.com/"
-        },
+        "description": "Mentions légales SOLEA PIXEL et liens légaux Minecraft.",
+        "isPartOf": { "@id": "https://soleapixel.com/#website" },
         "inLanguage": "fr"
       }
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Syne:wght@600;700;800&family=Chakra+Petch:wght@500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/styles.css" />
     <link rel="stylesheet" href="/styles-renewal.css" />
     <link rel="stylesheet" href="/styles-v2.css" />
-    <link rel="stylesheet" href="/seo-pages.css" />
+    <link rel="stylesheet" href="/styles-portal26.css" />
+    <link rel="stylesheet" href="/footer-solea.css" />
+    <link rel="stylesheet" href="/styles-controls.css?v=jeune3" />
+    <link rel="stylesheet" href="/site-fit.css?v=fit7" />
+    <script src="/site-fit.js?v=fit7"></script>
   </head>
-  <body class="site-renewal site-v2 seo-page">
+  <body class="site-renewal site-v2 site-portal26">
+    <a class="skip-link" href="#contenu-principal" data-i18n="nav.skip">Skip to content</a>
     <div class="ambient" aria-hidden="true">
       <div class="ambient__base"></div>
+      <div class="ambient__glows" aria-hidden="true">
+        <span class="ambient-glow ambient-glow--gold"></span>
+        <span class="ambient-glow ambient-glow--violet"></span>
+        <span class="ambient-glow ambient-glow--red"></span>
+      </div>
+      <div class="ambient__blobs">
+        <div class="ambient-blob ambient-blob--orange"></div>
+        <div class="ambient-blob ambient-blob--blue"></div>
+        <div class="ambient-blob ambient-blob--green"></div>
+        <div class="ambient-blob ambient-blob--violet"></div>
+        <div class="ambient-blob ambient-blob--about ambient-blob--about-1" aria-hidden="true"></div>
+        <div class="ambient-blob ambient-blob--about ambient-blob--about-2" aria-hidden="true"></div>
+        <div class="ambient-blob ambient-blob--about ambient-blob--about-3" aria-hidden="true"></div>
+        <div class="ambient-blob ambient-blob--about ambient-blob--about-4" aria-hidden="true"></div>
+        <div class="ambient-blob ambient-blob--about ambient-blob--about-5" aria-hidden="true"></div>
+        <div class="ambient-blob ambient-blob--about ambient-blob--about-6" aria-hidden="true"></div>
+      </div>
+      <canvas id="solea-ambient-net" class="ambient-net" aria-hidden="true" width="300" height="150"></canvas>
+      <canvas id="solea-hub-stars" class="hub-stars" aria-hidden="true" width="300" height="150"></canvas>
+      <canvas id="solea-hub-bg-fx" class="hub-bg-fx" aria-hidden="true" width="300" height="150"></canvas>
       <div class="ambient__grain"></div>
     </div>
 
-    <header class="seo-top">
-      <a class="seo-top__brand" href="/">
-        <img src="/assets/logo.png" width="36" height="36" alt="" />
-        <span>SOLEA PIXEL</span>
-      </a>
-      <nav class="seo-top__nav" aria-label="Navigation">
-        <a href="/">Accueil</a>
-        <a href="/#features">À propos</a>
-        <a href="/downloads/">Téléchargements</a>
-        <a href="/faq/">FAQ</a>
-        <a href="/#discover">Découvrir</a>
-        <a href="/license/">Licence SPL</a>
-      </nav>
-    </header>
+    <div class="page">
+      <header class="nav" role="banner">
+        <div class="nav__rail" aria-hidden="true"></div>
+        <div class="nav__glow" aria-hidden="true"></div>
+        <a class="nav-brand" href="/" data-i18n-aria="nav.home">
+          <span class="nav-brand__mark">
+            <img src="/assets/logo.png?v=s" width="44" height="44" alt="" />
+          </span>
+          <span class="nav-brand__type">
+            <img
+              class="nav-brand__wordmark"
+              src="/assets/solea-pixel-wordmark.png?v=mojang"
+              width="220"
+              height="36"
+              alt="SOLEA PIXEL"
+            />
+          </span>
+        </a>
+        <button
+          type="button"
+          class="nav-burger"
+          id="nav-burger"
+          aria-controls="site-nav-dock"
+          aria-expanded="false"
+          data-i18n-aria="nav.menuOpen"
+        >
+          <span class="nav-burger__bars" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </span>
+        </button>
+        <div class="nav__center" id="site-nav-panel">
+          <nav class="nav-links nav-dock" id="site-nav-dock" aria-label="Navigation">
+            <a href="/" data-i18n="nav.home">Home</a>
+            <a href="/#discover" data-i18n="nav.discover">Discover</a>
+            <a href="/#features" data-i18n="nav.about">About</a>
+            <a href="/downloads/" data-i18n="nav.downloads">Downloads</a>
+            <a href="/faq/" data-i18n="nav.faq">FAQ</a>
+            <a href="/legal/" class="is-active" aria-current="page" data-i18n="nav.legal">Legal</a>
+          </nav>
+        </div>
+        <div class="nav-actions">
+          <!-- URLs alignées sur Launcher/src/renderer/src/App.tsx → NEWS_HUB_SOCIAL_DEF -->
+          <div class="nav-social-wrap">
+            <nav class="nav-social" data-i18n-aria="nav.socialToolbar">
+            <a
+              class="btn btn-social btn-social--modrinth"
+              href="https://modrinth.com/organization/soleapixel"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-i18n-aria="nav.ariaModrinth"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M12 2l8 4.6v10.8L12 22l-8-4.6V6.6L12 2zm0 2.2L6.2 7.35v9.3L12 19.8l5.8-4.15v-9.3L12 4.2zm0 3.1l4.65 2.65v5.1L12 17.7l-4.65-2.65v-5.1L12 7.3z"
+                />
+              </svg>
+            </a>
+            <a
+              class="btn btn-social btn-social--youtube"
+              href="https://www.youtube.com/@LORD_RYVEN"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-i18n-aria="nav.ariaYoutube"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 00.5 6.2 30 30 0 000 12a30 30 0 00.5 5.8 3 3 0 002.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 002.1-2.1 30 30 0 00.5-5.8 30 30 0 00-.5-5.8zM9.6 15.5V8.5L15.8 12l-6.2 3.5z"
+                />
+              </svg>
+            </a>
+            <a
+              class="btn btn-social btn-social--x"
+              href="https://x.com/Silwox_OFF"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-i18n-aria="nav.ariaX"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"
+                />
+              </svg>
+            </a>
+            <a
+              class="btn btn-social btn-social--discord"
+              href="https://discord.gg/DCHQMzTAa8"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-i18n-aria="nav.ariaDiscord"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"
+                />
+              </svg>
+            </a>
+            <a
+              class="btn btn-social btn-social--bmc"
+              href="https://buymeacoffee.com/silwox"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-i18n-aria="nav.ariaBmc"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M6 9h11v1.2c0 2.2-1.5 4-3.4 4.3l-.3 2.5H9.7l-.3-2.5C7.5 14.2 6 12.4 6 10.2V9zm2 .8v.4c0 1.4.9 2.6 2.2 2.9h3.6c1.3-.3 2.2-1.5 2.2-2.9v-.4H8zm12.2-.5h1.1c.6 0 1 .5 1 1.1 0 .6-.4 1.1-1 1.1h-1.1V9.3zM7.5 6h9v1.2h-9V6z"
+                />
+              </svg>
+            </a>
+          </nav>
+          </div>
+          <div class="nav-lang-wrap">
+            <div class="lang-switch" role="group" aria-label="Language">
+              <span class="lang-switch__globe" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M2 12h20M12 2a14 14 0 010 20M12 2a14 14 0 000 20" />
+                </svg>
+              </span>
+              <div class="lang-switch__pair">
+                <button type="button" class="lang-btn" id="lang-en" aria-pressed="true">EN</button>
+                <button type="button" class="lang-btn" id="lang-fr" aria-pressed="false">FR</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
 
-    <main class="seo-main" id="contenu-principal">
-      <p class="seo-eyebrow">Légal</p>
-      <h1>Mentions &amp; confidentialité</h1>
-      <p class="seo-lead">
-        Informations sur l’éditeur du projet et le traitement minimal des données sur ce site.
-      </p>
+      <main class="snap-root" id="contenu-principal" role="main" tabindex="-1">
+        <section class="site-section site-section--legal" id="legal" aria-labelledby="legal-heading">
+          <div class="site-section__inner legal-shell">
+            <div class="legal-board">
+              <header class="section-head">
+                <span class="section-head__tag" data-i18n="nav.legal">Legal</span>
+                <div class="section-head__line" aria-hidden="true"></div>
+                <h1 class="section-head__title" id="legal-heading" data-i18n="legal.title">Legal & privacy</h1>
+                <p class="section-head__lead" data-i18n="legal.lead"></p>
+              </header>
+              <div class="legal-page__grid">
+                <article class="legal-page__block">
+                  <h2 class="legal-page__h" data-i18n="legal.rightsTitle">SOLEA PIXEL rights</h2>
+                  <div class="legal-page__p" data-i18n="legal.rightsBody" data-i18n-html></div>
+                </article>
+                <article class="legal-page__block">
+                  <h2 class="legal-page__h" data-i18n="legal.mentionsTitle">Publisher</h2>
+                  <div class="legal-page__p" data-i18n="legal.mentionsBody" data-i18n-html></div>
+                </article>
+                <article class="legal-page__block">
+                  <h2 class="legal-page__h" data-i18n="legal.privacyTitle">Privacy</h2>
+                  <div class="legal-page__p" data-i18n="legal.privacyBody" data-i18n-html></div>
+                </article>
+                <article class="legal-page__block">
+                  <h2 class="legal-page__h" data-i18n="legal.minecraftTitle">Minecraft legal</h2>
+                  <div class="legal-page__p" data-i18n="legal.minecraftBody" data-i18n-html></div>
+                </article>
+              </div>
+              <div class="legal-page__foot">
+                <p class="legal-page__note" data-i18n="legal.cookiesNote"></p>
+                <a class="legal-page__license" href="/license/" data-i18n="footer.linkLicense">SPL license</a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
 
-      <article class="seo-card">
-        <h2>Éditeur / projet</h2>
-        <p>
-          Solea Pixel est un projet communautaire indépendant. Minecraft est une marque de Mojang AB.
-          Solea Pixel n’est pas affilié à Mojang AB ni Microsoft.
-        </p>
-      </article>
-      <article class="seo-card">
-        <h2>Confidentialité</h2>
-        <p>
-          Ce site n’utilise pas de traceurs publicitaires. Nous appelons l’API GitHub au chargement
-          uniquement pour la ligne de version de l’installateur, et pouvons enregistrer ton choix de
-          langue en local (localStorage).
-        </p>
-      </article>
-      <article class="seo-card">
-        <h2>Cookies</h2>
-        <p>
-          Pas de cookies non essentiels : pas de bannière « cookies » pour de l’analyse. Si un outil
-          d’analytics optionnel est ajouté plus tard, un consentement clair sera demandé.
-        </p>
-      </article>
-      <article class="seo-card">
-        <h2>Licence des contenus</h2>
-        <p>
-          Le cadre d’usage du launcher et des contenus Solea est décrit dans la
-          <a href="/license/">licence SPL</a>.
-        </p>
-      </article>
-    </main>
-
-    <footer class="seo-footer">
-      <p class="seo-footer__label">Plan du site</p>
-      <nav class="seo-footer__nav" aria-label="Plan du site">
-        <a href="/">Accueil</a>
-        <a href="/#features">À propos</a>
-        <a href="/downloads/">Téléchargements</a>
-        <a href="/faq/">FAQ</a>
-        <a href="/#discover">Découvrir</a>
-        <a href="/license/">Licence SPL</a>
-        <a href="/legal/">Mentions &amp; confidentialité</a>
-        <a href="https://discord.gg/DCHQMzTAa8" rel="noopener noreferrer">Discord</a>
-      </nav>
-    </footer>
+    <script src="/i18n.js"></script>
+    <script src="/footer-solea.js" defer></script>
+    <script src="/ambient-net.js?v=fit5" defer></script>
+    <script src="/hub-stars.js?v=fit5" defer></script>
+    <script src="/hub-bg-fx.js?v=fit5" defer></script>
+    <script src="/main.js?v=fit3" defer></script>
   </body>
 </html>

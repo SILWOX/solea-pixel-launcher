@@ -14,6 +14,7 @@ import {
   PortalIconDownload,
   PortalIconGear,
   PortalIconMusic,
+  PortalIconSearch,
   PortalIconSkin,
   PortalIconSnow,
   PortalIconUser
@@ -58,6 +59,13 @@ type Props = {
   hideAccount?: boolean
   /** Compte hors ligne : pas de page skin (Microsoft). */
   hideSkins?: boolean
+  /** Afficher la recherche uniquement sur le carrousel modpacks. */
+  showPackSearch?: boolean
+  /** Recherche live (nom / #tags) → dirige le carrousel. */
+  packSearchQuery?: string
+  onPackSearchQueryChange?: (query: string) => void
+  /** Ferme la barre : reset query, garde le pack centré. */
+  onPackSearchDismiss?: () => void
 }
 
 export function PortalChrome({
@@ -85,13 +93,58 @@ export function PortalChrome({
   onAddAccount,
   onRemoveAccount,
   hideAccount,
-  hideSkins
+  hideSkins,
+  showPackSearch = false,
+  packSearchQuery = '',
+  onPackSearchQueryChange,
+  onPackSearchDismiss
 }: Props) {
   const flyoutAnchorRef = useRef<HTMLDivElement>(null)
   const flyoutRef = useRef<HTMLDivElement>(null)
   const musicAnchorRef = useRef<HTMLDivElement>(null)
   const musicFlyoutRef = useRef<HTMLDivElement>(null)
+  const searchWrapRef = useRef<HTMLDivElement>(null)
+  const searchInputRef = useRef<HTMLInputElement>(null)
   const [flyoutPos, setFlyoutPos] = useState<{ top: number; left: number } | null>(null)
+  const [packSearchOpen, setPackSearchOpen] = useState(false)
+
+  const closePackSearch = () => {
+    setPackSearchOpen(false)
+    onPackSearchDismiss?.()
+  }
+
+  useEffect(() => {
+    if (!showPackSearch && packSearchOpen) closePackSearch()
+  }, [showPackSearch]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!packSearchOpen) return
+    const id = window.setTimeout(() => searchInputRef.current?.focus(), 40)
+    return () => window.clearTimeout(id)
+  }, [packSearchOpen])
+
+  useEffect(() => {
+    if (!packSearchOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        closePackSearch()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [packSearchOpen]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!packSearchOpen) return
+    const onDoc = (e: MouseEvent) => {
+      const target = e.target as Node
+      if (searchWrapRef.current?.contains(target)) return
+      closePackSearch()
+    }
+    document.addEventListener('mousedown', onDoc)
+    return () => document.removeEventListener('mousedown', onDoc)
+  }, [packSearchOpen]) // eslint-disable-line react-hooks/exhaustive-deps
   const [xmasSnow, setXmasSnow] = useState(() => {
     try {
       const raw = localStorage.getItem(XMAS_SNOW_KEY)
@@ -484,6 +537,45 @@ export function PortalChrome({
       ) : null}
 
       <div className="portal-chrome__cluster portal-chrome__cluster--br">
+        {showPackSearch && onPackSearchQueryChange ? (
+          <div
+            ref={searchWrapRef}
+            className={`portal-chrome__search${packSearchOpen ? ' is-open' : ''}`}
+          >
+            <input
+              ref={searchInputRef}
+              id="portal-pack-search-input"
+              type="search"
+              className="portal-chrome__search-input"
+              value={packSearchQuery}
+              onChange={(e) => onPackSearchQueryChange(e.target.value)}
+              placeholder={t('portal.searchPlaceholder')}
+              aria-label={t('portal.searchPlaceholder')}
+              tabIndex={packSearchOpen ? 0 : -1}
+              autoComplete="off"
+              spellCheck={false}
+              aria-hidden={!packSearchOpen}
+            />
+            <button
+              type="button"
+              className={`portal-chrome__search-toggle portal-rift-hover${
+                packSearchOpen ? ' is-active' : ''
+              }`}
+              aria-label={packSearchOpen ? t('portal.searchClose') : t('portal.search')}
+              title={packSearchOpen ? t('portal.searchClose') : t('portal.search')}
+              aria-expanded={packSearchOpen}
+              aria-controls="portal-pack-search-input"
+              onClick={() => {
+                setMusicOpen(false)
+                onCloseAccount()
+                if (packSearchOpen) closePackSearch()
+                else setPackSearchOpen(true)
+              }}
+            >
+              <PortalIconSearch />
+            </button>
+          </div>
+        ) : null}
         <button
           type="button"
           className={`portal-chrome__btn portal-chrome__btn--dock portal-chrome__btn--xmas portal-rift-hover${
@@ -495,6 +587,7 @@ export function PortalChrome({
           onClick={() => {
             setMusicOpen(false)
             onCloseAccount()
+            closePackSearch()
             toggleXmasSnow()
           }}
         >

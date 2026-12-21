@@ -1,7 +1,7 @@
 export { PortalChrome } from './PortalChrome'
 export type { PortalAccountRow } from './PortalChrome'
 export { PortalHome } from './PortalHome'
-export type { PortalSocialRow } from './PortalHome'
+export type { PortalSocialRow, PortalRecentGame } from './PortalHome'
 export { PortalCarousel } from './PortalCarousel'
 export type { PortalCarouselPack } from './PortalCarousel'
 export { PortalPackPage } from './PortalPackPage'

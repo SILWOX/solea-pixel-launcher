@@ -42,6 +42,18 @@ const api = {
       kind: 'world' | 'server' | 'instance'
       label: string
     } | null>,
+  getRecentGames: () =>
+    ipcRenderer.invoke('modpack:recent-games') as Promise<
+      {
+        modpackId: string
+        worldName: string | null
+        worldFolder: string | null
+        atMs: number
+        kind: 'world' | 'server' | 'pack'
+      }[]
+    >,
+  getModpackPlayHours: () =>
+    ipcRenderer.invoke('modpack:play-hours') as Promise<Record<string, number>>,
   getLauncherMeta: () =>
     ipcRenderer.invoke('launcher:get-meta') as Promise<{
       knownVersion?: string
@@ -291,6 +303,9 @@ const api = {
     return () => ipcRenderer.removeListener('updater:error', listener)
   },
   openDebugWindow: () => ipcRenderer.invoke('debug-window:open') as Promise<{ ok: true }>,
+  /** Ouvre l’uninstallateur custom. En test mode → toujours factice (aucun fichier supprimé). */
+  openLauncherUninstaller: (opts?: { fake?: boolean }) =>
+    ipcRenderer.invoke('uninstaller:open', opts) as Promise<{ ok: true }>,
   getDebugSnapshot: () => ipcRenderer.invoke('debug:get-snapshot'),
   reloadMainLauncher: () =>
     ipcRenderer.invoke('debug:reload-main') as Promise<{ ok: true } | { ok: false; error: string }>,

@@ -6,6 +6,8 @@ import { LogConsoleApp } from './LogConsoleApp'
 import { DebugApp } from './DebugApp'
 import { AlreadyRunningApp } from './AlreadyRunningApp'
 import { CrashReporterApp } from './CrashReporterApp'
+import { SoleaInstallerApp } from './SoleaInstallerApp'
+import { SoleaUninstallerApp } from './SoleaUninstallerApp'
 import { I18nProvider } from './i18n/I18nContext'
 import { ToastProvider } from './ui/ToastContext'
 import './typography.css'
@@ -15,7 +17,23 @@ import './theme.css'
 const soleaMode = new URLSearchParams(window.location.search).get('solea')
 const rootEl = document.getElementById('root')!
 
-if (soleaMode === 'log') {
+if (soleaMode === 'installer') {
+  ReactDOM.createRoot(rootEl).render(
+    <React.StrictMode>
+      <I18nProvider>
+        <SoleaInstallerApp />
+      </I18nProvider>
+    </React.StrictMode>
+  )
+} else if (soleaMode === 'uninstaller') {
+  ReactDOM.createRoot(rootEl).render(
+    <React.StrictMode>
+      <I18nProvider>
+        <SoleaUninstallerApp />
+      </I18nProvider>
+    </React.StrictMode>
+  )
+} else if (soleaMode === 'log') {
   ReactDOM.createRoot(rootEl).render(
     <React.StrictMode>
       <I18nProvider>
