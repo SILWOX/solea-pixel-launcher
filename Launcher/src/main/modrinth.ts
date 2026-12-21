@@ -10,6 +10,7 @@ import {
   existsSync,
   createWriteStream
 } from 'fs'
+import { mkdir, rename, rm, writeFile } from 'fs/promises'
 import { dirname, join, normalize, sep } from 'path'
 import { availableParallelism, cpus } from 'node:os'
 import { pipeline } from 'node:stream/promises'
@@ -25,6 +26,12 @@ import {
 import { waitWhileInstallPaused } from './installPauseGate.js'
 
 const API = 'https://api.modrinth.com/v2'
+
+function yieldToEventLoop(): Promise<void> {
+  return new Promise((resolve) => {
+    setImmediate(resolve)
+  })
+}
 
 const VERSION_LIST_TTL_MS = 5 * 60 * 1000
 const versionListCache = new Map<string, { at: number; data: ModrinthVersion[] }>()
@@ -100,7 +107,7 @@ function integrityVerifyConcurrency(): number {
 }
 
 async function downloadToFile(url: string, dest: string, expectedSha512?: string): Promise<void> {
-  mkdirSync(dirname(dest), { recursive: true })
+  await mkdir(dirname(dest), { recursive: true })
   if (expectedSha512 && existsSync(dest)) {
     const ok = await verifySha512(dest, expectedSha512)
     if (ok) return
@@ -114,16 +121,16 @@ async function downloadToFile(url: string, dest: string, expectedSha512?: string
 
   if (smallFile) {
     const buf = Buffer.from(await res.arrayBuffer())
-    writeFileSync(dest, buf)
+    await writeFile(dest, buf)
   } else {
     if (!res.body) throw new Error(`Réponse vide: ${url}`)
     const tmp = `${dest}.solea-dl`
     try {
       await pipeline(Readable.fromWeb(res.body as import('stream/web').ReadableStream), createWriteStream(tmp))
-      renameSync(tmp, dest)
+      await rename(tmp, dest)
     } catch (e) {
       try {
-        rmSync(tmp, { force: true })
+        await rm(tmp, { force: true })
       } catch {
         /* ignore */
       }
@@ -134,7 +141,7 @@ async function downloadToFile(url: string, dest: string, expectedSha512?: string
   if (expectedSha512) {
     const ok = await verifySha512(dest, expectedSha512)
     if (!ok) {
-      rmSync(dest, { force: true })
+      await rm(dest, { force: true })
       throw new Error(`Hash SHA-512 incorrect pour le fichier téléchargé.`)
     }
   }
@@ -177,6 +184,69 @@ function fetchProjectVersionsCacheKey(projectSlug: string, filters?: FetchProjec
     : ''
   if (!gv && !ld) return projectSlug
   return `${projectSlug}::gv:${gv ?? ''}::ld:${ld}`
+}
+
+export async function listCompatibleProjectVersions(
+  projectSlug: string,
+  gameVersion: string,
+  loader: string
+): Promise<ModrinthVersion[]> {
+  const collected: ModrinthVersion[] = []
+  for (let offset = 0; offset < 500; offset += 100) {
+    const url = new URL(`${API}/project/${encodeURIComponent(projectSlug)}/version`)
+    url.searchParams.set('limit', '100')
+    url.searchParams.set('offset', String(offset))
+    url.searchParams.set('game_versions', JSON.stringify([gameVersion]))
+    url.searchParams.set('loaders', JSON.stringify([loader.toLowerCase()]))
+    const res = await fetch(url.toString())
+    if (!res.ok) throw new Error(`Modrinth API: ${res.status} pour le projet « ${projectSlug} »`)
+    const batch = (await res.json()) as ModrinthVersion[]
+    collected.push(...batch)
+    if (batch.length < 100) break
+  }
+  let compatible = collected.filter(
+    (v) => v.game_versions.includes(gameVersion) && v.loaders.includes(loader.toLowerCase())
+  )
+  if (compatible.length === 0) {
+    const wide = await fetchProjectVersions(projectSlug)
+    compatible = wide.filter(
+      (v) => v.game_versions.includes(gameVersion) && v.loaders.includes(loader.toLowerCase())
+    )
+  }
+  compatible.sort((a, b) => new Date(b.date_published).getTime() - new Date(a.date_published).getTime())
+  return compatible
+}
+
+async function resolveInstallVersion(options: {
+  projectSlug: string
+  gameVersion: string
+  loader: string
+  versionId?: string
+}): Promise<ModrinthVersion> {
+  const { projectSlug, gameVersion, loader, versionId } = options
+  if (versionId?.trim()) {
+    const wanted = versionId.trim()
+    const listed = await listCompatibleProjectVersions(projectSlug, gameVersion, loader)
+    const hit = listed.find((v) => v.id === wanted)
+    if (hit) return hit
+    const byId = await fetchModrinthVersionById(wanted)
+    if (
+      byId &&
+      byId.game_versions.includes(gameVersion) &&
+      byId.loaders.includes(loader.toLowerCase())
+    ) {
+      return byId
+    }
+    throw new Error('Cette version Modrinth ne correspond pas à ce modpack.')
+  }
+  const versions = await fetchProjectVersions(projectSlug)
+  const latest = pickLatestVersion(versions, gameVersion, loader)
+  if (!latest) {
+    throw new Error(
+      `Aucune version Modrinth pour ${gameVersion} + ${loader}. Vérifiez le projet « ${projectSlug} ».`
+    )
+  }
+  return latest
 }
 
 export async function fetchProjectVersions(
@@ -382,13 +452,13 @@ function overridePrefixesForProfile(installProfile: 'client' | 'server'): string
   return ['overrides/', 'client-overrides/']
 }
 
-function applyMrpackOverrides(options: {
+async function applyMrpackOverrides(options: {
   zip: AdmZip
   instanceRoot: string
   installProfile: 'client' | 'server'
   isUpdate: boolean
   onProgress?: (p: InstallProgress) => void
-}): number {
+}): Promise<number> {
   const { zip, instanceRoot, installProfile, isUpdate, onProgress } = options
   const prefixes = overridePrefixesForProfile(installProfile)
   const entries = zip.getEntries().filter((e) => {
@@ -400,6 +470,7 @@ function applyMrpackOverrides(options: {
   let written = 0
   const total = entries.length
   for (const e of entries) {
+    await waitWhileInstallPaused()
     const name = normalizeMrpackRelPath(e.entryName)
     const prefix = prefixes.find((p) => name.startsWith(p))!
     const rel = name.slice(prefix.length)
@@ -408,8 +479,8 @@ function applyMrpackOverrides(options: {
     if (isUpdate && shouldPreserveUserPathOnModpackUpdate(normRel)) continue
 
     const out = join(instanceRoot, normRel.split('/').join(sep))
-    mkdirSync(dirname(out), { recursive: true })
-    writeFileSync(out, e.getData())
+    await mkdir(dirname(out), { recursive: true })
+    await writeFile(out, e.getData())
     written++
     onProgress?.({
       phase: 'overrides',
@@ -417,6 +488,7 @@ function applyMrpackOverrides(options: {
       total: Math.max(total, 1),
       detail: normRel
     })
+    if (written % 3 === 0) await yieldToEventLoop()
   }
   return written
 }
@@ -432,25 +504,28 @@ export async function installMrpackFromModrinth(options: {
   downloadConcurrency?: number
   /** Client (défaut) ou profil serveur (.mrpack env.server). Si aucun fichier serveur, repli sur le client. */
   installProfile?: 'client' | 'server'
+  /** Version Modrinth précise. Absent = dernière version compatible. */
+  versionId?: string
   onProgress?: (p: InstallProgress) => void
 }): Promise<{ version: ModrinthVersion; index: MrpackIndex }> {
   const { projectSlug, gameVersion, loader, instanceRoot, onProgress } = options
   const installProfile = options.installProfile ?? 'client'
   const downloadConcurrency = Math.min(48, Math.max(1, options.downloadConcurrency ?? 6))
   onProgress?.({ phase: 'versions', current: 0, total: 1, detail: 'Récupération des versions…' })
-  const versions = await fetchProjectVersions(projectSlug)
-  const version = pickLatestVersion(versions, gameVersion, loader)
-  if (!version) {
-    throw new Error(
-      `Aucune version Modrinth pour ${gameVersion} + ${loader}. Vérifiez le projet « ${projectSlug} ».`
-    )
-  }
+  const version = await resolveInstallVersion({
+    projectSlug,
+    gameVersion,
+    loader,
+    versionId: options.versionId
+  })
   const packFile = getPrimaryMrpackFile(version)
   if (!packFile?.url) throw new Error('Aucun fichier .mrpack principal sur cette version.')
 
   onProgress?.({ phase: 'mrpack', current: 0, total: 1, detail: 'Téléchargement du pack…' })
   const mrpackBuf = Buffer.from(await (await fetch(packFile.url)).arrayBuffer())
+  await yieldToEventLoop()
   const zip = new AdmZip(mrpackBuf)
+  await yieldToEventLoop()
   const indexEntry = zip.getEntry('modrinth.index.json')
   if (!indexEntry) throw new Error('modrinth.index.json manquant dans le .mrpack')
   const index = JSON.parse(indexEntry.getData().toString('utf8')) as MrpackIndex
@@ -524,7 +599,7 @@ export async function installMrpackFromModrinth(options: {
   })
 
   onProgress?.({ phase: 'overrides', current: 0, total: 1, detail: 'Application des overrides…' })
-  applyMrpackOverrides({
+  await applyMrpackOverrides({
     zip,
     instanceRoot,
     installProfile,
@@ -581,18 +656,18 @@ export async function installModJarFromModrinth(options: {
   loader: string
   loaderBuild?: string
   instanceRoot: string
+  versionId?: string
   onProgress?: (p: InstallProgress) => void
 }): Promise<{ version: ModrinthVersion }> {
   const { projectSlug, gameVersion, loader, instanceRoot, onProgress } = options
   const loaderBuild = options.loaderBuild?.trim() ?? ''
   onProgress?.({ phase: 'versions', current: 0, total: 1, detail: 'Récupération des versions…' })
-  const versions = await fetchProjectVersions(projectSlug)
-  const version = pickLatestVersion(versions, gameVersion, loader)
-  if (!version) {
-    throw new Error(
-      `Aucune version Modrinth pour ${gameVersion} + ${loader}. Vérifiez le projet « ${projectSlug} ».`
-    )
-  }
+  const version = await resolveInstallVersion({
+    projectSlug,
+    gameVersion,
+    loader,
+    versionId: options.versionId
+  })
   const modFile = getPrimaryModJarFile(version)
   if (!modFile?.url) throw new Error('Aucun fichier .jar principal sur cette version Modrinth.')
 
@@ -664,6 +739,7 @@ export async function installFromModrinth(options: {
   loaderBuild?: string
   downloadConcurrency?: number
   installProfile?: 'client' | 'server'
+  versionId?: string
   onProgress?: (p: InstallProgress) => void
 }): Promise<{ version: ModrinthVersion; index?: MrpackIndex }> {
   if (options.modrinthKind === 'mod') {
@@ -678,6 +754,7 @@ export async function installFromModrinth(options: {
       loader: options.loader,
       loaderBuild: build,
       instanceRoot: options.instanceRoot,
+      versionId: options.versionId,
       onProgress: options.onProgress
     })
     return { version }
@@ -761,6 +838,8 @@ export async function verifyInstanceIntegrity(instanceRoot: string): Promise<Int
 export type ModpackActionInfo = {
   needsInstall: boolean
   needsUpdate: boolean
+  needsVersionChange?: boolean
+  installedVersionId?: string
   installedVersionNumber?: string
   latestVersionNumber?: string
   error?: string
@@ -771,8 +850,12 @@ export async function getModpackActionInfo(options: {
   projectSlug: string
   gameVersion: string
   loader: string
+  followLatest?: boolean
+  pinnedVersionId?: string
 }): Promise<ModpackActionInfo> {
   const { instanceRoot, projectSlug, gameVersion, loader } = options
+  const followLatest = options.followLatest !== false
+  const pinnedVersionId = options.pinnedVersionId?.trim() || ''
   const installedPath = join(instanceRoot, '.solea-installed.json')
 
   const readLatestNumber = async (): Promise<string | undefined> => {
@@ -818,14 +901,27 @@ export async function getModpackActionInfo(options: {
       return {
         needsInstall: false,
         needsUpdate: false,
+        installedVersionId: installed.versionId,
         installedVersionNumber: installed.versionNumber,
         error: 'Aucune version compatible sur Modrinth.'
+      }
+    }
+
+    if (!followLatest) {
+      return {
+        needsInstall: false,
+        needsUpdate: false,
+        needsVersionChange: Boolean(pinnedVersionId && pinnedVersionId !== installed.versionId),
+        installedVersionId: installed.versionId,
+        installedVersionNumber: installed.versionNumber,
+        latestVersionNumber: latest.version_number
       }
     }
 
     return {
       needsInstall: false,
       needsUpdate: latest.id !== installed.versionId,
+      installedVersionId: installed.versionId,
       installedVersionNumber: installed.versionNumber,
       latestVersionNumber: latest.version_number
     }

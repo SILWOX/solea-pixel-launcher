@@ -725,6 +725,8 @@ export const FR: Record<string, string> = {
   'home.ctaUpdateTitle': 'Une mise à jour est disponible pour ce modpack.',
   'home.ctaInstallAction': 'Installer',
   'home.ctaUpdateAction': 'Télécharger la mise à jour',
+  'home.ctaVersionTitle': 'La version choisie n’est pas encore installée.',
+  'home.ctaVersionAction': 'Installer cette version',
   'home.updatesModalEyebrow': 'Modpacks',
   'home.updatesModalTitle': 'Mises à jour disponibles',
   'home.updatesModalLead':
@@ -863,6 +865,7 @@ export const FR: Record<string, string> = {
   'portal.install.eyebrow': 'Transfert',
   'portal.install.downloadEyebrow': 'Téléchargement',
   'portal.install.working': 'En cours…',
+  'portal.install.openDownloads': 'Téléchargements',
   'portal.fakeSetup.eyebrow': 'Simulateur',
   'portal.fakeSetup.title': 'Solea Pixel Setup',
   'portal.fakeSetup.welcome':
@@ -930,7 +933,7 @@ export const FR: Record<string, string> = {
   'installer.update.welcomeEyebrow': 'Mise à jour',
   'installer.update.welcomeTitle': 'Une nouvelle version est prête',
   'installer.update.welcomeLead':
-    'Solea Pixel 26.6.0 remplace ta version actuelle. Tes comptes, packs et réglages restent en place.',
+    'Solea Pixel 26.6.1 remplace ta version actuelle. Tes comptes, packs et réglages restent en place.',
   'installer.update.bullet1': 'Remplace uniquement les fichiers du launcher',
   'installer.update.bullet2': 'Conserve instances, comptes et préférences',
   'installer.update.bullet3': 'Redémarrage rapide une fois terminé',
@@ -940,7 +943,7 @@ export const FR: Record<string, string> = {
   'installer.update.doneEyebrow': 'À jour',
   'installer.update.doneTitle': 'Mise à jour terminée',
   'installer.update.doneLead':
-    'Solea Pixel 26.6.0 est prêt (factice). Ferme cette fenêtre — rien n’a été modifié sur le disque.',
+    'Solea Pixel 26.6.1 est prêt (factice). Ferme cette fenêtre — rien n’a été modifié sur le disque.',
   'installer.update.start': 'Mettre à jour',
   'installer.update.finish': 'Lancer Solea Pixel',
   'debug.minecraft': 'Minecraft',
@@ -1441,6 +1444,18 @@ export const FR: Record<string, string> = {
   'settings.gameArgsSub': 'Avancé — une ligne par argument (ce modpack uniquement)',
   'settings.install': 'Installation',
   'settings.installSub': 'Réinstaller ou retirer ce modpack du disque',
+  'settings.packFollowLatest': 'Mettre à jour le modpack',
+  'settings.packFollowLatestSub':
+    'Coché par défaut : le pack suit les nouvelles versions et le launcher te prévient. Décoche pour rester sur une version précise.',
+  'settings.packFollowLatestPinned': 'Ce pack reste sur la version choisie.',
+  'settings.packVersionPick': 'Version du modpack',
+  'settings.packVersionLoading': 'Chargement des versions…',
+  'settings.packVersionEmpty': 'Aucune version compatible sur Modrinth.',
+  'settings.packVersionInstall': 'Installer cette version',
+  'settings.packVersionLatest': 'Dernière',
+  'settings.packVersionInstalled': 'Installée',
+  'settings.packVersionCurrent': 'Version installée : {{version}}',
+  'settings.packVersionSaved': 'Version du pack enregistrée.',
   'settings.instancePath': 'Dossier d’installation de l’instance',
   'settings.instancePathDefault': 'Par défaut (dossier du launcher)',
   'settings.instancePathBadgeDefault': 'Dossier du launcher',

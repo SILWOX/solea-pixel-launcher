@@ -704,6 +704,8 @@ export const EN: Record<string, string> = {
   'home.ctaUpdateTitle': 'An update is available for this modpack.',
   'home.ctaInstallAction': 'Install now',
   'home.ctaUpdateAction': 'Download update',
+  'home.ctaVersionTitle': 'The chosen version is not installed yet.',
+  'home.ctaVersionAction': 'Install this version',
   'home.updatesModalEyebrow': 'Modpacks',
   'home.updatesModalTitle': 'Updates available',
   'home.updatesModalLead':
@@ -841,6 +843,7 @@ export const EN: Record<string, string> = {
   'portal.install.eyebrow': 'Transfer',
   'portal.install.downloadEyebrow': 'Download',
   'portal.install.working': 'Working…',
+  'portal.install.openDownloads': 'Downloads',
   'portal.fakeSetup.eyebrow': 'Simulator',
   'portal.fakeSetup.title': 'Solea Pixel Setup',
   'portal.fakeSetup.welcome':
@@ -908,7 +911,7 @@ export const EN: Record<string, string> = {
   'installer.update.welcomeEyebrow': 'Update',
   'installer.update.welcomeTitle': 'A new version is ready',
   'installer.update.welcomeLead':
-    'Solea Pixel 26.6.0 replaces your current build. Accounts, packs, and settings stay untouched.',
+    'Solea Pixel 26.6.1 replaces your current build. Accounts, packs, and settings stay untouched.',
   'installer.update.bullet1': 'Replaces launcher files only',
   'installer.update.bullet2': 'Keeps instances, accounts, and preferences',
   'installer.update.bullet3': 'Quick restart when finished',
@@ -918,7 +921,7 @@ export const EN: Record<string, string> = {
   'installer.update.doneEyebrow': 'Up to date',
   'installer.update.doneTitle': 'Update complete',
   'installer.update.doneLead':
-    'Solea Pixel 26.6.0 is ready (fake). Close this window — nothing was changed on disk.',
+    'Solea Pixel 26.6.1 is ready (fake). Close this window — nothing was changed on disk.',
   'installer.update.start': 'Update now',
   'installer.update.finish': 'Launch Solea Pixel',
   'debug.minecraft': 'Minecraft',
@@ -1408,6 +1411,18 @@ export const EN: Record<string, string> = {
   'settings.gameArgsSub': 'Advanced — one argument per line (this modpack only)',
   'settings.install': 'Installation',
   'settings.installSub': 'Reinstall or remove this modpack from disk',
+  'settings.packFollowLatest': 'Update the modpack',
+  'settings.packFollowLatestSub':
+    'Checked by default: the pack follows new versions and the launcher notifies you. Uncheck to stay on a specific version.',
+  'settings.packFollowLatestPinned': 'This pack stays on the chosen version.',
+  'settings.packVersionPick': 'Modpack version',
+  'settings.packVersionLoading': 'Loading versions…',
+  'settings.packVersionEmpty': 'No compatible version on Modrinth.',
+  'settings.packVersionInstall': 'Install this version',
+  'settings.packVersionLatest': 'Latest',
+  'settings.packVersionInstalled': 'Installed',
+  'settings.packVersionCurrent': 'Installed version: {{version}}',
+  'settings.packVersionSaved': 'Pack version saved.',
   'settings.instancePath': 'Instance install folder',
   'settings.instancePathDefault': 'Default (launcher data folder)',
   'settings.instancePathBadgeDefault': 'Launcher folder',

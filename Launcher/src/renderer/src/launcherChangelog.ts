@@ -13,6 +13,16 @@ export type LauncherChangelogEntry = {
 
 export const LAUNCHER_CHANGELOG: LauncherChangelogEntry[] = [
   {
+    version: '26.6.1',
+    date: '2026-12-21',
+    fixed: [
+      '**Auto-update:** launch no longer stacks two update-check errors. GitHub Latest must include Windows `latest.yml`; **26.6.1** is published with that feed.'
+    ],
+    changed: [
+      '**Release branding:** footer and Home badge show **26.6.1 | Release** (package **26.6.1**).'
+    ]
+  },
+  {
     version: '26.6',
     date: '2026-12-14',
     added: [

@@ -492,27 +492,29 @@ export function PortalChrome({
           >
             <PortalIconGear />
           </button>
-          <button
-            type="button"
-            className={`portal-chrome__btn portal-chrome__btn--dock portal-chrome__btn--downloads portal-rift-hover${
-              downloadsActive ? ' is-active' : ''
-            }`}
-            aria-label={t('portal.downloads')}
-            title={t('portal.downloads')}
-            aria-pressed={downloadsActive ? true : undefined}
-            onClick={() => {
-              setMusicOpen(false)
-              onCloseAccount()
-              onOpenDownloads()
-            }}
-          >
-            <PortalIconDownload />
+          <span className="portal-chrome__downloads-wrap">
+            <button
+              type="button"
+              className={`portal-chrome__btn portal-chrome__btn--dock portal-chrome__btn--downloads portal-rift-hover${
+                downloadsActive ? ' is-active' : ''
+              }`}
+              aria-label={t('portal.downloads')}
+              title={t('portal.downloads')}
+              aria-pressed={downloadsActive ? true : undefined}
+              onClick={() => {
+                setMusicOpen(false)
+                onCloseAccount()
+                onOpenDownloads()
+              }}
+            >
+              <PortalIconDownload />
+            </button>
             {downloadsBadge > 0 ? (
               <span className="portal-chrome__dock-badge" aria-hidden>
                 {downloadsBadge > 9 ? '9+' : downloadsBadge}
               </span>
             ) : null}
-          </button>
+          </span>
           <div className="portal-chrome__music-wrap" ref={musicAnchorRef}>
             <button
               type="button"
@@ -542,38 +544,40 @@ export function PortalChrome({
             ref={searchWrapRef}
             className={`portal-chrome__search${packSearchOpen ? ' is-open' : ''}`}
           >
-            <input
-              ref={searchInputRef}
-              id="portal-pack-search-input"
-              type="search"
-              className="portal-chrome__search-input"
-              value={packSearchQuery}
-              onChange={(e) => onPackSearchQueryChange(e.target.value)}
-              placeholder={t('portal.searchPlaceholder')}
-              aria-label={t('portal.searchPlaceholder')}
-              tabIndex={packSearchOpen ? 0 : -1}
-              autoComplete="off"
-              spellCheck={false}
-              aria-hidden={!packSearchOpen}
-            />
-            <button
-              type="button"
-              className={`portal-chrome__search-toggle portal-rift-hover${
-                packSearchOpen ? ' is-active' : ''
-              }`}
-              aria-label={packSearchOpen ? t('portal.searchClose') : t('portal.search')}
-              title={packSearchOpen ? t('portal.searchClose') : t('portal.search')}
-              aria-expanded={packSearchOpen}
-              aria-controls="portal-pack-search-input"
-              onClick={() => {
-                setMusicOpen(false)
-                onCloseAccount()
-                if (packSearchOpen) closePackSearch()
-                else setPackSearchOpen(true)
-              }}
-            >
-              <PortalIconSearch />
-            </button>
+            <div className="portal-chrome__search-clip">
+              <input
+                ref={searchInputRef}
+                id="portal-pack-search-input"
+                type="search"
+                className="portal-chrome__search-input"
+                value={packSearchQuery}
+                onChange={(e) => onPackSearchQueryChange(e.target.value)}
+                placeholder={t('portal.searchPlaceholder')}
+                aria-label={t('portal.searchPlaceholder')}
+                tabIndex={packSearchOpen ? 0 : -1}
+                autoComplete="off"
+                spellCheck={false}
+                aria-hidden={!packSearchOpen}
+              />
+              <button
+                type="button"
+                className={`portal-chrome__search-toggle${
+                  packSearchOpen ? ' is-active' : ''
+                }`}
+                aria-label={packSearchOpen ? t('portal.searchClose') : t('portal.search')}
+                title={packSearchOpen ? t('portal.searchClose') : t('portal.search')}
+                aria-expanded={packSearchOpen}
+                aria-controls="portal-pack-search-input"
+                onClick={() => {
+                  setMusicOpen(false)
+                  onCloseAccount()
+                  if (packSearchOpen) closePackSearch()
+                  else setPackSearchOpen(true)
+                }}
+              >
+                <PortalIconSearch />
+              </button>
+            </div>
           </div>
         ) : null}
         <button

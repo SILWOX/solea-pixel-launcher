@@ -288,7 +288,7 @@ export function SoleaUninstallerApp() {
           </div>
 
           <footer className="sp-un__foot">
-            <span className="sp-un__ver">Solea Pixel 26.6</span>
+            <span className="sp-un__ver">Solea Pixel 26.6.1</span>
             <div className="sp-un__actions">
               {step === 'welcome' ? (
                 <>

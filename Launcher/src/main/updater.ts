@@ -42,18 +42,31 @@ export function setupAutoUpdater(mainWindow: BrowserWindow | null, channel: 'sta
   autoUpdater.on('update-downloaded', () => {
     wc?.send('updater:downloaded')
   })
-  autoUpdater.on('error', (err) => {
-    const raw = err?.message ? String(err.message) : 'Update check failed'
+  let lastErrorAt = 0
+  const reportError = (rawInput: string) => {
+    const now = Date.now()
+    if (now - lastErrorAt < 4000) return
+    lastErrorAt = now
+    const raw = rawInput.trim() || 'Update check failed'
     // GitHub « latest » parfois une rebuild mac sans latest.yml → 404 illisible pour l’utilisateur.
     const missingYml = /cannot find [`']?latest\.yml[`']?/i.test(raw) || /latest\.yml.*404/i.test(raw)
     const msg = missingYml
       ? 'Update feed incomplete on GitHub Latest (missing latest.yml). Publish the newest Windows release as Latest, or try again later.'
       : raw
     wc?.send('updater:error', msg)
+  }
+
+  autoUpdater.on('error', (err) => {
+    reportError(err?.message ? String(err.message) : 'Update check failed')
   })
 
   setTimeout(() => {
-    void autoUpdater.checkForUpdates().catch(() => wc?.send('updater:error', 'checkForUpdates failed'))
+    void autoUpdater.checkForUpdates().catch((err: unknown) => {
+      // electron-updater émet déjà « error » avec le détail ; le catch ne doit pas empiler un 2e toast.
+      if (Date.now() - lastErrorAt < 4000) return
+      const raw = err instanceof Error ? err.message : 'checkForUpdates failed'
+      reportError(raw)
+    })
   }, 8000)
 }
 

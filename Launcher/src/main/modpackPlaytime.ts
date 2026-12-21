@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'fs'
 import { join } from 'path'
 import { MODPACKS, type ModpackId } from './modpacks.js'
 import { getModpackActivityMap } from './modpackActivity.js'
+import { modpackPlayIsCurrent } from './recentGames.js'
 
 const TICKS_PER_HOUR = 20 * 60 * 60
 
@@ -53,7 +54,8 @@ export function listModpackPlayHours(
   for (const spec of MODPACKS) {
     const root = getInstanceRoot(spec.id)
     const fromWorlds = existsSync(join(root, '.solea-installed.json')) ? readInstancePlayHours(root) : 0
-    const fromSessions = (activity[spec.id]?.playSeconds ?? 0) / 3600
+    const played = modpackPlayIsCurrent(root, activity[spec.id]?.lastPlayAt)
+    const fromSessions = played ? (activity[spec.id]?.playSeconds ?? 0) / 3600 : 0
     const hours = Math.max(fromWorlds, fromSessions)
     if (hours > 0) out[spec.id] = Math.round(hours * 100) / 100
   }

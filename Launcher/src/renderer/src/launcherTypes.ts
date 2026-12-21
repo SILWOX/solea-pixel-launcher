@@ -65,6 +65,10 @@ export type LauncherSettingsUI = {
   modpackProfiles: Record<string, ModpackGameProfileUI>
   /** Parent absolu pour `{parent}/.soleapixel/instances/…` ; vide = défaut sous le dossier du launcher. */
   modpackInstanceParentPath: Partial<Record<string, string>>
+  /** false = le pack reste sur la version choisie. Absent = suit les mises à jour. */
+  modpackFollowLatest: Partial<Record<string, boolean>>
+  /** Version Modrinth épinglée quand le suivi des mises à jour est décoché. */
+  modpackPinnedVersionId: Partial<Record<string, string>>
   /** RAM, résolution et args dédiés au hub Minecraft vanilla. */
   vanillaGameProfile: ModpackGameProfileUI
   /** Dernière version Minecraft choisie dans le hub (id manifest). */
@@ -106,7 +110,10 @@ export type ModpackActionInfoRow = {
   displayName: string
   needsInstall: boolean
   needsUpdate: boolean
+  /** Version épinglée différente de celle installée. */
+  needsVersionChange?: boolean
   error?: string
+  installedVersionId?: string
   installedVersionNumber?: string
   latestVersionNumber?: string
 }

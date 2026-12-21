@@ -66,6 +66,7 @@ import {
   installFromModrinth,
   verifyInstanceIntegrity,
   getModpackActionInfo,
+  listCompatibleProjectVersions,
   resolveNeoForgeBuildForInstance,
   type InstallProgress,
   type IntegrityResult
@@ -173,7 +174,9 @@ type ModpackAllActionRow = {
   displayName: string
   needsInstall: boolean
   needsUpdate: boolean
+  needsVersionChange?: boolean
   error?: string
+  installedVersionId?: string
   installedVersionNumber?: string
   latestVersionNumber?: string
 }
@@ -327,6 +330,8 @@ async function runModpackInstallForSpec(
   const downloadConcurrency = st.networkSlowDownloads
     ? Math.min(2, Math.max(1, st.downloadThreads))
     : Math.max(1, Math.min(48, st.downloadThreads))
+  const followLatest = st.modpackFollowLatest?.[spec.id] !== false
+  const pinnedVersionId = followLatest ? undefined : st.modpackPinnedVersionId?.[spec.id]
   await installFromModrinth({
     projectSlug: spec.projectSlug,
     gameVersion: spec.gameVersion,
@@ -335,6 +340,7 @@ async function runModpackInstallForSpec(
     loaderBuild: spec.loaderBuild,
     instanceRoot,
     downloadConcurrency,
+    versionId: pinnedVersionId,
     onProgress: sendProgress
   })
 }
@@ -1512,6 +1518,7 @@ ipcMain.handle('settings:save', async (_e, partial: Partial<LauncherSettings>) =
   const next = mergeLauncherSettingsPatch(cur, partial as Record<string, unknown>)
   const r = saveSettings(next)
   if (r.ok) {
+    invalidateModpackAllActionCache()
     if (next.discordRichPresence) {
       void initDiscordRpcIfNeeded().then(() => void setMenuPresence(discordPresenceForActivePack()))
     } else {
@@ -1732,14 +1739,40 @@ ipcMain.handle('modpack:verify-for', async (_e, id: unknown) => {
   return verifyInstanceIntegrity(root)
 })
 
+ipcMain.handle('modpack:list-versions', async (_e, id: unknown) => {
+  if (typeof id !== 'string') return { ok: false as const, error: 'Modpack invalide.', versions: [] }
+  const resolved = resolveModpackId(id)
+  const spec = getModpackSpec(resolved)
+  try {
+    const versions = await listCompatibleProjectVersions(spec.projectSlug, spec.gameVersion, spec.loader)
+    return {
+      ok: true as const,
+      versions: versions.map((v) => ({
+        id: v.id,
+        versionNumber: v.version_number,
+        datePublished: v.date_published
+      }))
+    }
+  } catch (e) {
+    return {
+      ok: false as const,
+      error: e instanceof Error ? e.message : String(e),
+      versions: []
+    }
+  }
+})
+
 ipcMain.handle('modpack:action-info', async () => {
   const spec = getActiveModpackSpec()
   try {
+    const st = loadSettings()
     return await getModpackActionInfo({
       instanceRoot: getInstanceRoot(),
       projectSlug: spec.projectSlug,
       gameVersion: spec.gameVersion,
-      loader: spec.loader
+      loader: spec.loader,
+      followLatest: st.modpackFollowLatest?.[spec.id] !== false,
+      pinnedVersionId: st.modpackPinnedVersionId?.[spec.id]
     })
   } catch (e) {
     return {
@@ -1761,6 +1794,7 @@ ipcMain.handle('modpack:all-action-info', async (_e, forceRefresh?: unknown) => 
     return { packs: modpackAllActionCache.packs }
   }
   const packs: ModpackAllActionRow[] = []
+  const st = loadSettings()
   for (const m of MODPACKS) {
     try {
       const root = getInstanceRootForModpack(m.id)
@@ -1768,14 +1802,18 @@ ipcMain.handle('modpack:all-action-info', async (_e, forceRefresh?: unknown) => 
         instanceRoot: root,
         projectSlug: m.projectSlug,
         gameVersion: m.gameVersion,
-        loader: m.loader
+        loader: m.loader,
+        followLatest: st.modpackFollowLatest?.[m.id] !== false,
+        pinnedVersionId: st.modpackPinnedVersionId?.[m.id]
       })
       packs.push({
         id: m.id,
         displayName: m.displayName,
         needsInstall: info.needsInstall,
         needsUpdate: info.needsUpdate,
+        needsVersionChange: info.needsVersionChange,
         error: info.error,
+        installedVersionId: info.installedVersionId,
         installedVersionNumber: info.installedVersionNumber,
         latestVersionNumber: info.latestVersionNumber
       })

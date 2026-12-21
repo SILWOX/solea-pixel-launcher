@@ -154,12 +154,19 @@ export type SoleaApi = {
   getModpackActionInfo: () => Promise<{
     needsInstall: boolean
     needsUpdate: boolean
+    needsVersionChange?: boolean
+    installedVersionId?: string
     installedVersionNumber?: string
     latestVersionNumber?: string
     error?: string
   }>
   getAllModpacksActionInfo: (forceRefresh?: boolean) => Promise<{
     packs: import('./launcherTypes').ModpackActionInfoRow[]
+  }>
+  listModpackVersions: (id: string) => Promise<{
+    ok: boolean
+    error?: string
+    versions: { id: string; versionNumber: string; datePublished: string }[]
   }>
   isGameRunning: () => Promise<boolean>
   stopGame: () => Promise<{ ok: true } | { ok: false; error: string }>

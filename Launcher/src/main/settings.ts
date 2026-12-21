@@ -83,6 +83,13 @@ export interface LauncherSettings {
    * `{parent}/.soleapixel/instances/{slug}`. Absent = défaut sous userData (`instances/{slug}`).
    */
   modpackInstanceParentPath: Partial<Record<string, string>>
+  /**
+   * false = le pack ne suit plus la dernière version Modrinth.
+   * Absent ou true = mises à jour suivies (défaut).
+   */
+  modpackFollowLatest: Partial<Record<string, boolean>>
+  /** Version Modrinth épinglée quand `modpackFollowLatest` vaut false. */
+  modpackPinnedVersionId: Partial<Record<string, string>>
   /** UI */
   uiLanguage: UiLanguage
   uiTheme: UiTheme
@@ -141,6 +148,8 @@ export const DEFAULT_SETTINGS: LauncherSettings = {
   activeModpackId: 'palamod-recreated',
   modpackProfiles: {},
   modpackInstanceParentPath: {},
+  modpackFollowLatest: {},
+  modpackPinnedVersionId: {},
   uiLanguage: 'en',
   uiTheme: 'dark',
   uiAccentHex: SOLEA_ACCENT_BEE_GOLD,
@@ -243,6 +252,26 @@ export function mergeLauncherSettingsPatch(
         }
       }
       patch = { ...patch, modpackInstanceParentPath: merged }
+    }
+  }
+  if (Object.prototype.hasOwnProperty.call(patch, 'modpackFollowLatest')) {
+    const raw = patch.modpackFollowLatest
+    if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+      const merged: Record<string, boolean> = {}
+      for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+        if (v === false) merged[k] = false
+      }
+      patch = { ...patch, modpackFollowLatest: merged }
+    }
+  }
+  if (Object.prototype.hasOwnProperty.call(patch, 'modpackPinnedVersionId')) {
+    const raw = patch.modpackPinnedVersionId
+    if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+      const merged: Record<string, string> = {}
+      for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+        if (typeof v === 'string' && v.trim()) merged[k] = v.trim()
+      }
+      patch = { ...patch, modpackPinnedVersionId: merged }
     }
   }
   const clean: Record<string, unknown> = {}
@@ -558,6 +587,23 @@ export function saveSettings(s: LauncherSettings): { ok: true } | { ok: false; e
   if (!next.modpackInstanceParentPath || typeof next.modpackInstanceParentPath !== 'object') {
     next.modpackInstanceParentPath = {}
   }
+  if (!next.modpackFollowLatest || typeof next.modpackFollowLatest !== 'object') {
+    next.modpackFollowLatest = {}
+  }
+  if (!next.modpackPinnedVersionId || typeof next.modpackPinnedVersionId !== 'object') {
+    next.modpackPinnedVersionId = {}
+  }
+  const followLatest: Record<string, boolean> = {}
+  const pinnedVersions: Record<string, string> = {}
+  for (const m of MODPACKS) {
+    if (next.modpackFollowLatest[m.id] === false) followLatest[m.id] = false
+    const pinned = next.modpackPinnedVersionId[m.id]
+    if (followLatest[m.id] === false && typeof pinned === 'string' && pinned.trim()) {
+      pinnedVersions[m.id] = pinned.trim()
+    }
+  }
+  next.modpackFollowLatest = followLatest
+  next.modpackPinnedVersionId = pinnedVersions
   const parentPathsOk = validateModpackInstanceParentPaths(next)
   if (!parentPathsOk.ok) {
     return { ok: false, error: parentPathsOk.error }

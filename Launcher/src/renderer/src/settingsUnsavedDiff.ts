@@ -161,6 +161,11 @@ export function buildUnsavedSettingsSections(
     const pbPath = baseline.modpackInstanceParentPath?.[id]?.trim() ?? ''
     const pcPath = current.modpackInstanceParentPath?.[id]?.trim() ?? ''
     if (pbPath !== pcPath) items.push(t('settings.instancePath'))
+    const followB = baseline.modpackFollowLatest?.[id] !== false
+    const followC = current.modpackFollowLatest?.[id] !== false
+    const pinB = baseline.modpackPinnedVersionId?.[id] ?? ''
+    const pinC = current.modpackPinnedVersionId?.[id] ?? ''
+    if (followB !== followC || pinB !== pinC) items.push(t('settings.packFollowLatest'))
     if (items.length) {
       const name = modpacksList.find((m) => m.id === id)?.displayName ?? id
       sections.push({

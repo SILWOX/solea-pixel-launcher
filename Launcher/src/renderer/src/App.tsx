@@ -786,6 +786,8 @@ function emptySettings(): LauncherSettingsUI {
     uiLiquidGlass: false,
     uiSettingsShell: 'portal',
     modpackInstanceParentPath: {},
+    modpackFollowLatest: {},
+    modpackPinnedVersionId: {},
     vanillaGameProfile: { ...packs },
     vanillaHubLastSelectedVersion: null
   }
@@ -811,6 +813,8 @@ function normalizeLauncherSettingsUi(s: LauncherSettingsUI): LauncherSettingsUI 
     uiSettingsShell: legacy ? 'legacy' : 'portal',
     vanillaHubLastSelectedVersion:
       typeof hubV === 'string' ? (hubV.trim() || null) : hubV === null || hubV === undefined ? null : null,
+    modpackFollowLatest: s.modpackFollowLatest ?? {},
+    modpackPinnedVersionId: s.modpackPinnedVersionId ?? {}
   })
 }
 
@@ -856,13 +860,19 @@ function applyLauncherTabDefaults(s: LauncherSettingsUI): LauncherSettingsUI {
 function applyModpackTabDefaults(s: LauncherSettingsUI, packId: ModpackIdUi): LauncherSettingsUI {
   const nextPath = { ...s.modpackInstanceParentPath }
   delete nextPath[packId]
+  const nextFollow = { ...s.modpackFollowLatest }
+  delete nextFollow[packId]
+  const nextPin = { ...s.modpackPinnedVersionId }
+  delete nextPin[packId]
   return {
     ...s,
     modpackProfiles: {
       ...s.modpackProfiles,
       [packId]: emptyPackProfile()
     },
-    modpackInstanceParentPath: nextPath
+    modpackInstanceParentPath: nextPath,
+    modpackFollowLatest: nextFollow,
+    modpackPinnedVersionId: nextPin
   }
 }
 
@@ -1180,6 +1190,16 @@ function formatBytes(n: number): string {
   if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} Ko`
   if (n < 1024 ** 3) return `${(n / 1024 / 1024).toFixed(1)} Mo`
   return `${(n / 1024 ** 3).toFixed(2)} Go`
+}
+
+function formatPackVersionDate(iso: string, lang: string): string {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return iso.slice(0, 10)
+  return d.toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric'
+  })
 }
 
 const MIN_BOOT_MS = 1100
@@ -1722,6 +1742,13 @@ export function App() {
   const [shortcutCapture, setShortcutCapture] = useState<null | 'open' | 'news' | 'account'>(null)
   /** Onglet modpack dont le panneau lourd (RAM, etc.) est monté — retardé pour éviter le freeze au clic. */
   const [modpackSettingsReadyId, setModpackSettingsReadyId] = useState<ModpackIdUi | null>(null)
+  const [packVersionChoices, setPackVersionChoices] = useState<
+    { id: string; versionNumber: string; datePublished: string }[]
+  >([])
+  const [packVersionsBusy, setPackVersionsBusy] = useState(false)
+  const [packVersionError, setPackVersionError] = useState<string | null>(null)
+  const [packVersionDraft, setPackVersionDraft] = useState('')
+  const packVersionListRef = useRef<HTMLDivElement>(null)
   const modpackPanelRaf2Ref = useRef(0)
   const settingsDebugTapRef = useRef({ n: 0, until: 0 })
   const [accounts, setAccounts] = useState<{ uuid: string; name: string; offline: boolean }[]>([])
@@ -1865,6 +1892,7 @@ export function App() {
         loading: true,
         needsInstall: false,
         needsUpdate: false,
+        needsVersionChange: false,
         error: undefined as string | undefined
       }
     }
@@ -1874,6 +1902,7 @@ export function App() {
         loading: false,
         needsInstall: true,
         needsUpdate: false,
+        needsVersionChange: false,
         error: undefined as string | undefined
       }
     }
@@ -1881,6 +1910,7 @@ export function App() {
       loading: false,
       needsInstall: cur.needsInstall,
       needsUpdate: cur.needsUpdate,
+      needsVersionChange: Boolean(cur.needsVersionChange),
       error: cur.error
     }
   }, [allModpacksAction, activeModpackId])
@@ -1908,7 +1938,8 @@ export function App() {
     void window.solea.setDiscordLauncherScreenLabel(label)
   }, [screen, view, settings.discordRichPresence, t])
 
-  const packNeedsAction = modpackUi.needsInstall || modpackUi.needsUpdate
+  const packNeedsAction =
+    modpackUi.needsInstall || modpackUi.needsUpdate || modpackUi.needsVersionChange
 
   const reportInstanceSelectOptions = useMemo(
     () =>
@@ -2525,6 +2556,76 @@ export function App() {
   }, [modpackSettingsReadyId])
 
   useEffect(() => {
+    if (!modpackSettingsReadyId || !isModpackId(modpackSettingsReadyId)) {
+      setPackVersionChoices([])
+      setPackVersionError(null)
+      setPackVersionDraft('')
+      return
+    }
+    if (settings.modpackFollowLatest?.[modpackSettingsReadyId] !== false) {
+      setPackVersionChoices([])
+      setPackVersionError(null)
+      return
+    }
+    const packId = modpackSettingsReadyId
+    const row = allModpacksAction?.find((p) => p.id === packId)
+    setPackVersionDraft(
+      settings.modpackPinnedVersionId?.[packId] || row?.installedVersionId || ''
+    )
+    let cancelled = false
+    setPackVersionsBusy(true)
+    setPackVersionError(null)
+    void window.solea.listModpackVersions(packId).then((r) => {
+      if (cancelled) return
+      setPackVersionsBusy(false)
+      if (!r.ok) {
+        setPackVersionChoices([])
+        setPackVersionError(r.error ?? t('settings.packVersionEmpty'))
+        return
+      }
+      setPackVersionChoices(r.versions)
+      setPackVersionDraft((cur) => cur || r.versions[0]?.id || '')
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [
+    modpackSettingsReadyId,
+    settings.modpackFollowLatest,
+    settings.modpackPinnedVersionId,
+    allModpacksAction,
+    t
+  ])
+
+  useLayoutEffect(() => {
+    const list = packVersionListRef.current
+    if (!list || !packVersionDraft || packVersionsBusy) return
+    const selected = list.querySelector<HTMLElement>('.modpack-version-policy__option.is-selected')
+    if (!selected) return
+    const listRect = list.getBoundingClientRect()
+    const selectedRect = selected.getBoundingClientRect()
+    if (selectedRect.top < listRect.top + 4) {
+      list.scrollTop -= listRect.top - selectedRect.top + 6
+    } else if (selectedRect.bottom > listRect.bottom - 4) {
+      list.scrollTop += selectedRect.bottom - listRect.bottom + 6
+    }
+    const view = list.getBoundingClientRect()
+    const clippedTop = [...list.querySelectorAll<HTMLElement>('.modpack-version-policy__option')].find(
+      (el) => {
+        const rect = el.getBoundingClientRect()
+        return rect.top < view.top - 0.5 && rect.bottom > view.top + 0.5
+      }
+    )
+    if (clippedTop) {
+      const nextTop = clippedTop.getBoundingClientRect().bottom - view.top + list.scrollTop + 2
+      const selectedAfter = selected.getBoundingClientRect()
+      if (selectedAfter.bottom - (nextTop - list.scrollTop) <= view.bottom - 2) {
+        list.scrollTop = nextTop
+      }
+    }
+  }, [packVersionDraft, packVersionChoices, packVersionsBusy])
+
+  useEffect(() => {
     if (!packSettingsPackId || !isModpackId(packSettingsPackId)) {
       setPackInstanceDetails(null)
       return
@@ -2634,7 +2735,13 @@ export function App() {
   }, [screen, reduceMotionEffective])
 
   useEffect(() => {
-    const off = window.solea.onInstallProgress((p) => {
+    let raf = 0
+    let latest: Parameters<Parameters<typeof window.solea.onInstallProgress>[0]>[0] | null = null
+    const flush = () => {
+      raf = 0
+      const p = latest
+      latest = null
+      if (!p) return
       if (fakeInstallActiveRef.current) return
       if (p.source === 'vanilla') return
       const isUninstall = p.task === 'uninstall' || p.phase === 'uninstall'
@@ -2667,8 +2774,15 @@ export function App() {
           )
         )
       }
+    }
+    const off = window.solea.onInstallProgress((p) => {
+      latest = p
+      if (!raf) raf = requestAnimationFrame(flush)
     })
-    return off
+    return () => {
+      off()
+      if (raf) cancelAnimationFrame(raf)
+    }
   }, [t])
 
   useEffect(() => {
@@ -2805,7 +2919,12 @@ export function App() {
       playHoursById,
       recentPackIds: recentGames.map((g) => g.modpackId),
       lastPlayAtById: Object.fromEntries(
-        Object.entries(modpackActivityById).map(([id, rec]) => [id, rec.lastPlayAt])
+        Object.entries(modpackActivityById).map(([id, rec]) => [
+          id,
+          (playHoursById[id] ?? 0) > 0 || recentGames.some((g) => g.modpackId === id)
+            ? rec.lastPlayAt
+            : undefined
+        ])
       ),
       logoOf: (id) => MODPACK_THEME[id].sidebarIcon,
       wallpaperOf: (id) => MODPACK_THEME[id].wallpaper,
@@ -3045,7 +3164,8 @@ export function App() {
     (packId: ModpackIdUi, kind?: 'install' | 'update') => {
       const row = allModpacksAction?.find((p) => p.id === packId)
       const inferred: 'install' | 'update' =
-        kind ?? (row?.needsUpdate && !row?.needsInstall ? 'update' : 'install')
+        kind ??
+        ((row?.needsUpdate || row?.needsVersionChange) && !row?.needsInstall ? 'update' : 'install')
       const packName = modpacksList.find((m) => m.id === packId)?.displayName ?? packId
 
       const dup = downloadJobsRef.current.find(
@@ -3216,11 +3336,15 @@ export function App() {
         pushToast(info.error, 'error')
         return
       }
-      if (info.needsInstall || info.needsUpdate) {
+      if (settings.modpackFollowLatest?.[activeModpackId] === false) {
+        pushToast(t('settings.packFollowLatestPinned'), 'info', 4200)
+        return
+      }
+      if (info.needsInstall || info.needsUpdate || info.needsVersionChange) {
         pushToast(t('home.checkUpdateApplying'), 'info', 5200)
         enqueueInstallModpack(
           activeModpackId,
-          info.needsUpdate && !info.needsInstall ? 'update' : 'install'
+          (info.needsUpdate || info.needsVersionChange) && !info.needsInstall ? 'update' : 'install'
         )
         return
       }
@@ -3585,6 +3709,73 @@ export function App() {
     pushToast(t('updater.checking'), 'info', 2800)
   }
 
+  const persistPackVersionPolicy = async (
+    packId: ModpackIdUi,
+    followLatest: boolean,
+    pinnedVersionId: string | null
+  ) => {
+    const nextFollow = { ...(settings.modpackFollowLatest ?? {}) }
+    const nextPin = { ...(settings.modpackPinnedVersionId ?? {}) }
+    if (followLatest) {
+      delete nextFollow[packId]
+      delete nextPin[packId]
+    } else {
+      nextFollow[packId] = false
+      if (pinnedVersionId) nextPin[packId] = pinnedVersionId
+      else delete nextPin[packId]
+    }
+    setSettings((s) => ({
+      ...s,
+      modpackFollowLatest: nextFollow,
+      modpackPinnedVersionId: nextPin
+    }))
+    const r = await window.solea.saveSettings({
+      modpackFollowLatest: nextFollow,
+      modpackPinnedVersionId: nextPin
+    })
+    // Les cartes complètes remplacent l’état disque : une clé absente revient au défaut (suivre les mises à jour).
+    if (!r.ok) {
+      pushToast(r.error, 'error')
+      return false
+    }
+    settingsRef.current = {
+      ...settingsRef.current,
+      modpackFollowLatest: nextFollow,
+      modpackPinnedVersionId: nextPin
+    }
+    if (settingsBaselineRef.current) {
+      settingsBaselineRef.current = {
+        ...settingsBaselineRef.current,
+        modpackFollowLatest: nextFollow,
+        modpackPinnedVersionId: nextPin
+      }
+    }
+    await refreshAllModpacksAction({ force: true })
+    return true
+  }
+
+  const onTogglePackFollowLatest = async (packId: ModpackIdUi, followLatest: boolean) => {
+    const row = allModpacksAction?.find((p) => p.id === packId)
+    const pinned = followLatest
+      ? null
+      : settings.modpackPinnedVersionId?.[packId] || row?.installedVersionId || null
+    await persistPackVersionPolicy(packId, followLatest, pinned)
+  }
+
+  const onInstallPinnedPackVersion = async (packId: ModpackIdUi) => {
+    const versionId = packVersionDraft.trim()
+    if (!versionId) return
+    const saved = await persistPackVersionPolicy(packId, false, versionId)
+    if (!saved) return
+    const row = allModpacksAction?.find((p) => p.id === packId)
+    if (row?.installedVersionId === versionId && !row.needsInstall) {
+      pushToast(t('settings.packVersionSaved'), 'success')
+      return
+    }
+    closePackSettingsModal()
+    enqueueInstallModpack(packId, row?.needsInstall ? 'install' : 'update')
+  }
+
   const saveAllSettings = async () => {
     setSettingsFb(null)
     const r = await window.solea.saveSettings(serializeLauncherSettingsForIpc(settings))
@@ -3702,6 +3893,7 @@ export function App() {
     !modpackUi.error &&
     !modpackUi.needsInstall &&
     !modpackUi.needsUpdate &&
+    !modpackUi.needsVersionChange &&
     launchPhase === 'idle'
 
   const shellFooterLegalName = displayView === 'home' ? modpackName : t('home.footerProductName')
@@ -3921,7 +4113,14 @@ export function App() {
             footerLegal={t('home.footer', { name: shellFooterLegalName })}
             reduceMotion={reduceMotionEffective}
             refreshBusy={checkUpdateBusy}
-            showCheckUpdate={!modpackUi.loading && !modpackUi.needsInstall && !modpackUi.error}
+            showCheckUpdate={
+              !modpackUi.loading &&
+              !modpackUi.needsInstall &&
+              !modpackUi.error &&
+              settings.modpackFollowLatest?.[activeModpackId] !== false
+            }
+            showLaunchConsole={launchPhase === 'launching'}
+            onOpenLaunchConsole={() => void window.solea.openGameLogWindow()}
             downloadsBadge={
               downloadJobs.filter(
                 (j) => j.status === 'queued' || j.status === 'running' || j.status === 'paused'
@@ -3997,7 +4196,11 @@ export function App() {
                       {packNeedsAction ? (
                         <div className="play-row-primary">
                           <p className="home-pack-action-title">
-                            {modpackUi.needsInstall ? t('home.ctaInstallTitle') : t('home.ctaUpdateTitle')}
+                            {modpackUi.needsInstall
+                              ? t('home.ctaInstallTitle')
+                              : modpackUi.needsVersionChange
+                                ? t('home.ctaVersionTitle')
+                                : t('home.ctaUpdateTitle')}
                           </p>
                           <span className="portal-cta-rim">
                             <button
@@ -4013,7 +4216,11 @@ export function App() {
                               onClick={() => void onInstall()}
                             >
                               <span className="btn-play-label btn-play-label--wrap">
-                                {modpackUi.needsInstall ? t('home.ctaInstallAction') : t('home.ctaUpdateAction')}
+                                {modpackUi.needsInstall
+                                  ? t('home.ctaInstallAction')
+                                  : modpackUi.needsVersionChange
+                                    ? t('home.ctaVersionAction')
+                                    : t('home.ctaUpdateAction')}
                               </span>
                             </button>
                           </span>
@@ -4041,7 +4248,8 @@ export function App() {
                               phase === 'busy' ||
                               modpackUi.loading ||
                               modpackUi.needsInstall ||
-                              modpackUi.needsUpdate
+                              modpackUi.needsUpdate ||
+                              modpackUi.needsVersionChange
                             }
                             aria-describedby={homePackReadyA11y ? 'home-pack-ready-sr' : undefined}
                             aria-label={
@@ -4058,7 +4266,8 @@ export function App() {
                                 phase !== 'busy' &&
                                 !modpackUi.loading &&
                                 !modpackUi.needsInstall &&
-                                !modpackUi.needsUpdate
+                                !modpackUi.needsUpdate &&
+                                !modpackUi.needsVersionChange
                               ) {
                                 triggerPrimaryActionAck()
                               }
@@ -4087,15 +4296,6 @@ export function App() {
                     </div>
                   </div>
                 </div>
-                {launchPhase === 'launching' && (
-                  <button
-                    type="button"
-                    className="btn-quiet home-log-console-btn"
-                    onClick={() => void window.solea.openGameLogWindow()}
-                  >
-                    {t('home.logConsole')}
-                  </button>
-                )}
               </>
             }
           />
@@ -5413,6 +5613,107 @@ export function App() {
                         </p>
                       ) : null}
 
+                      {packInstanceDetails?.installed ? (
+                      <div
+                        className={`modpack-version-policy ${MODPACK_THEME[modpackSettingsReadyId].themeClass}`}
+                      >
+                        <SettingsToggle
+                          checked={settings.modpackFollowLatest?.[modpackSettingsReadyId] !== false}
+                          disabled={phase !== 'idle' || launchPhase !== 'idle'}
+                          label={t('settings.packFollowLatest')}
+                          description={t('settings.packFollowLatestSub')}
+                          onChange={(next) => void onTogglePackFollowLatest(modpackSettingsReadyId, next)}
+                        />
+                        {settings.modpackFollowLatest?.[modpackSettingsReadyId] === false ? (
+                          <div className="modpack-version-policy__pick">
+                            {allModpacksAction?.find((p) => p.id === modpackSettingsReadyId)
+                              ?.installedVersionNumber ? (
+                              <p className="modpack-maint-hint">
+                                {t('settings.packVersionCurrent', {
+                                  version:
+                                    allModpacksAction.find((p) => p.id === modpackSettingsReadyId)
+                                      ?.installedVersionNumber ?? ''
+                                })}
+                              </p>
+                            ) : null}
+                            <p className="modpack-version-policy__label" id="pack-version-pick-label">
+                              {t('settings.packVersionPick')}
+                            </p>
+                            {packVersionsBusy ? (
+                              <p className="modpack-maint-hint">{t('settings.packVersionLoading')}</p>
+                            ) : packVersionError ? (
+                              <p className="modpack-maint-hint" role="alert">
+                                {packVersionError}
+                              </p>
+                            ) : packVersionChoices.length === 0 ? (
+                              <p className="modpack-maint-hint">{t('settings.packVersionEmpty')}</p>
+                            ) : (
+                              <div
+                                ref={packVersionListRef}
+                                id="pack-version-pick"
+                                className="modpack-version-policy__list"
+                                role="listbox"
+                                aria-labelledby="pack-version-pick-label"
+                              >
+                                {packVersionChoices.map((v, index) => {
+                                  const installedId = allModpacksAction?.find(
+                                    (p) => p.id === modpackSettingsReadyId
+                                  )?.installedVersionId
+                                  const selected = packVersionDraft === v.id
+                                  return (
+                                    <button
+                                      key={v.id}
+                                      type="button"
+                                      role="option"
+                                      aria-selected={selected}
+                                      className={`modpack-version-policy__option${selected ? ' is-selected' : ''}`}
+                                      disabled={phase !== 'idle' || launchPhase !== 'idle'}
+                                      onClick={() => setPackVersionDraft(v.id)}
+                                    >
+                                      <span className="modpack-version-policy__meta">
+                                        <span className="modpack-version-policy__ver">{v.versionNumber}</span>
+                                        {v.datePublished ? (
+                                          <span className="modpack-version-policy__date">
+                                            {formatPackVersionDate(v.datePublished, settings.uiLanguage)}
+                                          </span>
+                                        ) : null}
+                                      </span>
+                                      <span className="modpack-version-policy__tags">
+                                        {index === 0 ? (
+                                          <span className="modpack-version-policy__tag">
+                                            {t('settings.packVersionLatest')}
+                                          </span>
+                                        ) : null}
+                                        {installedId === v.id ? (
+                                          <span className="modpack-version-policy__tag modpack-version-policy__tag--installed">
+                                            {t('settings.packVersionInstalled')}
+                                          </span>
+                                        ) : null}
+                                      </span>
+                                    </button>
+                                  )
+                                })}
+                              </div>
+                            )}
+                            <button
+                              type="button"
+                              className="btn-muted"
+                              disabled={
+                                !packVersionDraft ||
+                                packVersionsBusy ||
+                                phase !== 'idle' ||
+                                launchPhase !== 'idle' ||
+                                backgroundInstallOrUninstall
+                              }
+                              onClick={() => void onInstallPinnedPackVersion(modpackSettingsReadyId)}
+                            >
+                              {t('settings.packVersionInstall')}
+                            </button>
+                          </div>
+                        ) : null}
+                      </div>
+                      ) : null}
+
                       <div className="modpack-install-secondary">
                         <p className="modpack-install-secondary-title">{t('settings.installAfterTitle')}</p>
                         <div className="modpack-folder-help-row">
@@ -5840,6 +6141,26 @@ export function App() {
             percent={installPct}
             indeterminate={installIndeterminate}
             formatPercent={formatPercent}
+            paused={downloadJobs.some((j) => j.status === 'paused')}
+            onPause={
+              phase === 'installing'
+                ? () => {
+                    const job = downloadJobsRef.current.find((j) => j.status === 'running')
+                    if (job) void onPauseDownloadJob(job.jobId)
+                    else void window.solea.setModpackInstallPaused(true)
+                  }
+                : undefined
+            }
+            onResume={
+              phase === 'installing'
+                ? () => {
+                    const job = downloadJobsRef.current.find((j) => j.status === 'paused')
+                    if (job) void onResumeDownloadJob(job.jobId)
+                    else void window.solea.setModpackInstallPaused(false)
+                  }
+                : undefined
+            }
+            onOpenDownloads={phase === 'installing' ? () => setDownloadsOpen(true) : undefined}
           />
         ) : null}
         <PortalFakeSetupWizard

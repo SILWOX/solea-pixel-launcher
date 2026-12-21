@@ -1,6 +1,12 @@
 /** PORTAL UI 26.1 — page modpack (banner + CTA slot) */
 import type { ReactNode } from 'react'
-import { PortalIconBack, PortalIconDownload, PortalIconGear, PortalIconRefresh } from './PortalIcons'
+import {
+  PortalIconBack,
+  PortalIconConsole,
+  PortalIconDownload,
+  PortalIconGear,
+  PortalIconRefresh
+} from './PortalIcons'
 
 type Props = {
   t: (key: string, vars?: Record<string, string | number>) => string
@@ -13,11 +19,13 @@ type Props = {
   reduceMotion?: boolean
   refreshBusy?: boolean
   showCheckUpdate?: boolean
+  showLaunchConsole?: boolean
   downloadsBadge?: number
   onBack: () => void
   onPackSettings: () => void
   onOpenDownloads: () => void
   onRefresh: () => void
+  onOpenLaunchConsole?: () => void
   cta: ReactNode
   debugSlot?: ReactNode
 }
@@ -33,11 +41,13 @@ export function PortalPackPage({
   reduceMotion,
   refreshBusy,
   showCheckUpdate,
+  showLaunchConsole,
   downloadsBadge = 0,
   onBack,
   onPackSettings,
   onOpenDownloads,
   onRefresh,
+  onOpenLaunchConsole,
   cta,
   debugSlot
 }: Props) {
@@ -74,6 +84,19 @@ export function PortalPackPage({
         )}
         <p className="portal-pack__desc">{description}</p>
         <div className="portal-pack__cta-row">
+          {showLaunchConsole ? (
+            <span className="portal-cta-rim">
+              <button
+                type="button"
+                className="portal-pack__launch-console portal-rift-hover"
+                aria-label={t('home.logConsole')}
+                title={t('home.logConsole')}
+                onClick={onOpenLaunchConsole}
+              >
+                <PortalIconConsole />
+              </button>
+            </span>
+          ) : null}
           {cta}
           {showCheckUpdate ? (
             <span className="portal-cta-rim">
@@ -104,20 +127,22 @@ export function PortalPackPage({
         >
           <PortalIconGear />
         </button>
-        <button
-          type="button"
-          className="portal-pack__downloads-bl portal-pack__icon-btn portal-rift-hover"
-          aria-label={t('portal.downloads')}
-          title={t('portal.downloads')}
-          onClick={onOpenDownloads}
-        >
-          <PortalIconDownload />
+        <span className="portal-pack__downloads-wrap">
+          <button
+            type="button"
+            className="portal-pack__downloads-bl portal-pack__icon-btn portal-rift-hover"
+            aria-label={t('portal.downloads')}
+            title={t('portal.downloads')}
+            onClick={onOpenDownloads}
+          >
+            <PortalIconDownload />
+          </button>
           {downloadsBadge > 0 ? (
             <span className="portal-pack__dock-badge" aria-hidden>
               {downloadsBadge > 9 ? '9+' : downloadsBadge}
             </span>
           ) : null}
-        </button>
+        </span>
       </div>
 
       <footer className="portal-pack__footer" aria-label={versionLabel}>

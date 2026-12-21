@@ -94,15 +94,15 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: npm run predist && npm run build && npx electron-builder --mac --publish always
 
-      # Si on régénère seulement mac sur un ancien tag, ne pas laisser ce tag devenir Latest.
-      - name: Restore Latest to newest release that has latest.yml
-        if: github.event_name == 'workflow_dispatch' && inputs.platform == 'macos-only'
+      # electron-updater lit GitHub Latest et exige latest.yml. Un publish mac ne doit pas
+      # laisser Latest sur une release sans ce fichier (sinon toast d’erreur au lancement).
+      - name: Keep GitHub Latest on a release that has latest.yml
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           TAG=$(gh api "repos/${{ github.repository }}/releases?per_page=30" \
-            --jq '[.[] | select(.draft==false and .prerelease==false) | select(any(.assets[]; .name=="latest.yml"))] | sort_by(.tag_name | ltrimstr("v") | split(".") | map(tonumber)) | reverse | .[0].tag_name')
+            --jq '[.[] | select(.draft==false and .prerelease==false) | select(any(.assets[]; .name=="latest.yml"))] | sort_by(.tag_name | ltrimstr("v") | split(".") | map(tonumber) | . + [0,0,0] | .[0:3]) | reverse | .[0].tag_name')
           if [ -n "$TAG" ] && [ "$TAG" != "null" ]; then
             echo "Marking $TAG as Latest"
             gh release edit "$TAG" --repo "${{ github.repository }}" --latest

@@ -159,6 +159,12 @@ const api = {
   getModpackActionInfo: () => ipcRenderer.invoke('modpack:action-info'),
   getAllModpacksActionInfo: (forceRefresh?: boolean) =>
     ipcRenderer.invoke('modpack:all-action-info', Boolean(forceRefresh)),
+  listModpackVersions: (id: string) =>
+    ipcRenderer.invoke('modpack:list-versions', id) as Promise<{
+      ok: boolean
+      error?: string
+      versions: { id: string; versionNumber: string; datePublished: string }[]
+    }>,
   isGameRunning: () => ipcRenderer.invoke('game:is-running') as Promise<boolean>,
   stopGame: () =>
     ipcRenderer.invoke('game:stop') as Promise<{ ok: true } | { ok: false; error: string }>,

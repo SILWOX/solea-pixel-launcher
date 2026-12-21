@@ -4,6 +4,7 @@ out/
 dist/
 build/
 release/
+Launcher/release-26.6.1/
 *.log
 .DS_Store
 test/electron-user-data/

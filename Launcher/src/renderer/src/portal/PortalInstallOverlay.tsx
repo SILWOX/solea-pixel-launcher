@@ -1,4 +1,4 @@
-/** PORTAL UI — glass install / download progress overlay */
+/** PORTAL UI - glass install / download progress overlay */
 import { createPortal } from 'react-dom'
 
 type Props = {
@@ -9,6 +9,10 @@ type Props = {
   indeterminate?: boolean
   formatPercent: (n: number) => string
   mode?: 'install' | 'download' | 'uninstall'
+  paused?: boolean
+  onPause?: () => void
+  onResume?: () => void
+  onOpenDownloads?: () => void
 }
 
 export function PortalInstallOverlay({
@@ -18,10 +22,16 @@ export function PortalInstallOverlay({
   percent,
   indeterminate,
   formatPercent,
-  mode = 'install'
+  mode = 'install',
+  paused = false,
+  onPause,
+  onResume,
+  onOpenDownloads
 }: Props) {
   const pct = Math.max(0, Math.min(100, percent))
   if (typeof document === 'undefined') return null
+
+  const canPause = mode !== 'uninstall' && (paused ? Boolean(onResume) : Boolean(onPause))
 
   return createPortal(
     <div
@@ -62,7 +72,7 @@ export function PortalInstallOverlay({
         </div>
         <div className="portal-install-overlay__meta">
           <span className="portal-install-overlay__line" title={line || undefined}>
-            {line || t('portal.install.working')}
+            {paused ? t('portal.downloads.statusPaused') : line || t('portal.install.working')}
           </span>
           {!indeterminate ? (
             <span className="portal-install-overlay__pct" aria-hidden>
@@ -70,6 +80,28 @@ export function PortalInstallOverlay({
             </span>
           ) : null}
         </div>
+        {canPause || onOpenDownloads ? (
+          <div className="portal-install-overlay__actions">
+            {onOpenDownloads ? (
+              <button
+                type="button"
+                className="portal-install-overlay__btn portal-rift-hover"
+                onClick={onOpenDownloads}
+              >
+                {t('portal.install.openDownloads')}
+              </button>
+            ) : null}
+            {canPause ? (
+              <button
+                type="button"
+                className="portal-install-overlay__btn portal-rift-hover"
+                onClick={paused ? onResume : onPause}
+              >
+                {paused ? t('portal.downloads.resume') : t('portal.downloads.pause')}
+              </button>
+            ) : null}
+          </div>
+        ) : null}
       </div>
     </div>,
     document.body

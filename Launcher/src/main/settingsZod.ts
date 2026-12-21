@@ -76,6 +76,8 @@ export const launcherSettingsStoredSchema = z
     uiLiquidGlass: z.boolean().optional(),
     /** Dossiers parents par modpack pour instances hors userData. */
     modpackInstanceParentPath: z.record(z.string()).optional(),
+    modpackFollowLatest: z.record(z.string(), z.boolean()).optional(),
+    modpackPinnedVersionId: z.record(z.string(), z.string()).optional(),
     vanillaGameProfile: z
       .object({
         memoryMin: z.string().optional(),

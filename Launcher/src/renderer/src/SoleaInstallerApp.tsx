@@ -178,11 +178,11 @@ export function SoleaInstallerApp() {
             <p className="sp-setup__brand-sub">{t(k('brandSub'))}</p>
             {flow === 'update' ? (
               <div className="sp-setup__ver-chip">
-                <span>26.5.3</span>
+                <span>26.6.0</span>
                 <span className="sp-setup__ver-arrow" aria-hidden>
                   →
                 </span>
-                <span className="sp-setup__ver-new">26.6.0</span>
+                <span className="sp-setup__ver-new">26.6.1</span>
               </div>
             ) : null}
           </div>
@@ -355,7 +355,7 @@ export function SoleaInstallerApp() {
 
           <footer className="sp-setup__foot">
             <span className="sp-setup__ver">
-              {flow === 'update' ? '26.5.3 → 26.6.0' : 'Solea Pixel 26.6'}
+              {flow === 'update' ? '26.6.0 → 26.6.1' : 'Solea Pixel 26.6.1'}
             </span>
             <div className="sp-setup__actions">
               {step === 'welcome' ? (

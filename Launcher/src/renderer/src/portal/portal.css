@@ -181,7 +181,8 @@ html[data-reduce-motion='1'] .portal-scroll {
 .portal-cta-rim > .portal-home__play,
 .portal-cta-rim > .portal-card__play,
 .portal-cta-rim > .btn-play,
-.portal-cta-rim > .portal-pack__check-update {
+.portal-cta-rim > .portal-pack__check-update,
+.portal-cta-rim > .portal-pack__launch-console {
   position: relative;
   z-index: 1;
   clip-path: var(--portal-cta-clip);
@@ -201,6 +202,11 @@ html[data-reduce-motion='1'] .portal-scroll {
 
 .portal-pack .portal-cta-rim:has(> .btn-play) {
   min-width: min(280px, 72vw);
+}
+
+.portal-pack .portal-cta-rim:has(> .btn-play--pack-action) {
+  min-width: min(380px, 78vw);
+  max-width: min(36rem, calc(100vw - 9.5rem));
 }
 
 /* Clean rounded white stroke (no solid white slab behind the button). */
@@ -237,7 +243,19 @@ html[data-reduce-motion='1'] .portal-scroll {
   outline: none !important;
 }
 
-.portal-pack .portal-cta-rim > .portal-pack__check-update {
+.portal-pack .portal-cta-rim > .btn-play.btn-play--pack-action {
+  width: max-content;
+  min-width: min(380px, 78vw);
+  max-width: 100%;
+  height: clamp(3.7rem, 5.6cqi, 4.5rem) !important;
+  min-height: clamp(3.7rem, 5.6cqi, 4.5rem) !important;
+  padding: 0 1.55rem !important;
+  font-size: clamp(1.18rem, 2.15cqi, 1.52rem) !important;
+  letter-spacing: 0.06em !important;
+}
+
+.portal-pack .portal-cta-rim > .portal-pack__check-update,
+.portal-pack .portal-cta-rim > .portal-pack__launch-console {
   position: relative;
   z-index: 1;
   width: clamp(3.35rem, 4.8cqi, 4rem);
@@ -251,7 +269,9 @@ html[data-reduce-motion='1'] .portal-scroll {
 .portal-pack .portal-cta-rim > .btn-play.portal-rift-hover:hover,
 .portal-pack .portal-cta-rim > .btn-play.portal-rift-hover:focus-visible,
 .portal-pack .portal-cta-rim > .portal-pack__check-update.portal-rift-hover:hover,
-.portal-pack .portal-cta-rim > .portal-pack__check-update.portal-rift-hover:focus-visible {
+.portal-pack .portal-cta-rim > .portal-pack__check-update.portal-rift-hover:focus-visible,
+.portal-pack .portal-cta-rim > .portal-pack__launch-console.portal-rift-hover:hover,
+.portal-pack .portal-cta-rim > .portal-pack__launch-console.portal-rift-hover:focus-visible {
   outline: none !important;
   filter: brightness(1.05);
   box-shadow:
@@ -259,16 +279,32 @@ html[data-reduce-motion='1'] .portal-scroll {
     inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
 }
 
-.portal-pack__cta-row > .portal-cta-rim:has(> .portal-pack__check-update) {
-  position: absolute;
-  left: calc(50% + min(190px, 39vw) + 0.55rem);
-  top: 0;
-  bottom: 0;
-  margin-block: auto;
+.portal-pack__cta-row .portal-cta-rim:has(> .portal-pack__check-update) {
+  position: relative;
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: start;
+  align-self: center;
   height: fit-content;
   width: auto;
   min-width: 0;
   max-width: none;
+  margin-left: 0.7rem;
+  flex-shrink: 0;
+  --portal-pack-cta-radius: 12px;
+}
+
+.portal-pack__cta-row .portal-cta-rim:has(> .portal-pack__launch-console) {
+  position: relative;
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: end;
+  align-self: center;
+  height: fit-content;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  margin-right: 0.7rem;
   flex-shrink: 0;
   --portal-pack-cta-radius: 12px;
 }
@@ -290,7 +326,9 @@ html[data-reduce-motion='1'] .portal-scroll {
 }
 
 .portal-pack__check-update.portal-rift-hover:hover,
-.portal-pack__check-update.portal-rift-hover:focus-visible {
+.portal-pack__check-update.portal-rift-hover:focus-visible,
+.portal-pack__launch-console.portal-rift-hover:hover,
+.portal-pack__launch-console.portal-rift-hover:focus-visible {
   outline: none;
   filter: brightness(1.06);
 }
@@ -366,7 +404,7 @@ html[data-reduce-motion='1'] .portal-rift-hover:focus-visible {
   box-sizing: border-box;
   width: 3.25rem;
   height: 3.25rem;
-  overflow: hidden;
+  overflow: visible;
   border: 1px solid rgba(255, 255, 255, 0.48);
   border-radius: 12px;
   background: rgba(12, 16, 28, 0.88);
@@ -378,7 +416,31 @@ html[data-reduce-motion='1'] .portal-rift-hover:focus-visible {
   transition:
     width 0.34s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.2s ease,
-    background 0.2s ease;
+    background 0.2s ease,
+    box-shadow 0.18s ease,
+    outline-color 0.12s ease;
+}
+
+.portal-chrome__search-clip {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.portal-chrome__search:hover,
+.portal-chrome__search:has(:focus-visible) {
+  border-color: #fff;
+  background: rgba(18, 22, 36, 0.94);
+  outline: 2px solid #e8e8e8;
+  outline-offset: 2px;
+  box-shadow:
+    var(--portal-mc-rim, 0 0 0 2px #e6e6e6, 0 0 0 3px rgba(0, 0, 0, 0.55)),
+    0 14px 34px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(255, 255, 255, 0.1) inset;
 }
 
 .portal-chrome__search.is-open {
@@ -879,14 +941,22 @@ html[data-reduce-motion='1'] .portal-xmas-snow {
   height: 1.65rem;
 }
 
+.portal-chrome__downloads-wrap {
+  position: relative;
+  display: inline-flex;
+  overflow: visible;
+  z-index: 3;
+}
+
 .portal-chrome__btn--downloads {
   position: relative;
 }
 
 .portal-chrome__dock-badge {
   position: absolute;
-  top: -0.28rem;
-  right: -0.28rem;
+  top: -0.32rem;
+  right: -0.32rem;
+  z-index: 4;
   min-width: 1.05rem;
   height: 1.05rem;
   padding: 0 0.28rem;
@@ -2655,9 +2725,12 @@ html[data-reduce-motion='1'] .portal-card[data-offset] {
 
 .portal-pack__cta-row {
   position: relative;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: center;
+  justify-items: center;
+  column-gap: 0;
+  row-gap: 0.45rem;
   width: 100%;
   max-width: 100%;
   margin-top: clamp(0.2rem, 1cqh, 0.55rem);
@@ -2667,15 +2740,26 @@ html[data-reduce-motion='1'] .portal-card[data-offset] {
   -webkit-app-region: no-drag;
 }
 
-/* Jouer / Install au centre — le check update est en absolute à droite */
-.portal-pack__cta-row > .portal-cta-rim:has(> .btn-play),
-.portal-pack__cta-row > .play-row-primary {
+/* Jouer / mise à jour au centre — le check update reste juste à droite, aligné sur le bouton */
+.portal-pack__cta-row .portal-cta-rim:has(> .btn-play) {
   position: relative;
   z-index: 1;
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
   margin: 0;
 }
 
-.portal-pack__check-update {
+.portal-pack__cta-row .home-pack-action-title,
+.portal-pack__cta-row .home-modpack-err {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: min(42rem, 100%);
+  text-align: center;
+}
+
+.portal-pack__check-update,
+.portal-pack__launch-console {
   width: clamp(3.35rem, 4.8cqi, 4rem);
   height: clamp(3.35rem, 4.8cqi, 4rem);
   flex-shrink: 0;
@@ -2686,30 +2770,36 @@ html[data-reduce-motion='1'] .portal-card[data-offset] {
   color: #12100a;
   clip-path: none;
   border-radius: 14px;
+  border-color: color-mix(in srgb, var(--portal-accent, #ffd54a) 45%, #fff);
   background: linear-gradient(
-    118deg,
-    color-mix(in srgb, #7ee0ff 88%, #fff) 0%,
-    #3ec6ea 48%,
-    #1493b8 100%
+    180deg,
+    var(--portal-accent, #ffd54a) 0%,
+    var(--accent, var(--portal-accent, #ffd54a)) 52%,
+    var(--v4-gold-deep, var(--portal-accent, #ffd54a)) 100%
   );
   box-shadow:
     0 12px 32px rgba(0, 0, 0, 0.38),
+    0 0 22px color-mix(in srgb, var(--portal-accent, #ffd54a) 32%, transparent),
     inset 0 1px 0 rgba(255, 255, 255, 0.35);
   -webkit-app-region: no-drag;
 }
 
 .portal-pack__check-update:hover:not(:disabled),
-.portal-pack__check-update:focus-visible:not(:disabled) {
+.portal-pack__check-update:focus-visible:not(:disabled),
+.portal-pack__launch-console:hover:not(:disabled),
+.portal-pack__launch-console:focus-visible:not(:disabled) {
   border-color: rgba(255, 255, 255, 0.45);
   filter: brightness(1.06);
 }
 
-.portal-pack__check-update:disabled {
+.portal-pack__check-update:disabled,
+.portal-pack__launch-console:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
 
-.portal-pack__check-update svg {
+.portal-pack__check-update svg,
+.portal-pack__launch-console svg {
   width: clamp(1.35rem, 2cqi, 1.6rem);
   height: clamp(1.35rem, 2cqi, 1.6rem);
 }
@@ -2730,10 +2820,18 @@ html[data-reduce-motion='1'] .portal-card[data-offset] {
   position: relative;
 }
 
+.portal-pack__downloads-wrap {
+  position: relative;
+  display: inline-flex;
+  overflow: visible;
+  z-index: 6;
+}
+
 .portal-pack__dock-badge {
   position: absolute;
-  top: -0.28rem;
-  right: -0.28rem;
+  top: -0.32rem;
+  right: -0.32rem;
+  z-index: 7;
   min-width: 1.05rem;
   height: 1.05rem;
   padding: 0 0.28rem;
@@ -2838,6 +2936,14 @@ html[data-reduce-motion='1'] .portal-card[data-offset] {
   color: inherit !important;
 }
 
+.portal-pack .btn-play--pack-action .btn-play-label,
+.portal-pack .btn-play--pack-action .btn-play-label--wrap {
+  white-space: nowrap !important;
+  line-height: 1.05 !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+}
+
 .portal-pack .btn-play:hover:not(:disabled),
 .portal-pack .btn-play:focus-visible:not(:disabled),
 .portal-pack .btn-play:active:not(:disabled),
@@ -2926,10 +3032,7 @@ html[data-reduce-motion='1'] .portal-card[data-offset] {
 }
 
 .portal-pack__cta-row .play-row-primary {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: auto;
+  display: contents;
 }
 
 .portal-pack__footer {
@@ -3917,6 +4020,37 @@ details.set-card.portal-settings__card::before {
     0 0 0 1px rgba(255, 255, 255, 0.06) inset;
   backdrop-filter: blur(18px) saturate(1.25);
   -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  pointer-events: auto;
+}
+
+.portal-install-overlay__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.8rem;
+}
+
+.portal-install-overlay__btn {
+  min-height: 2rem;
+  padding: 0.28rem 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+}
+
+.portal-install-overlay__btn:hover,
+.portal-install-overlay__btn:focus-visible {
+  border-color: #fff;
+  background: rgba(255, 255, 255, 0.16);
 }
 
 .portal-install-overlay__eyebrow {
